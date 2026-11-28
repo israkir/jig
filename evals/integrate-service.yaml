@@ -1,0 +1,10 @@
+skill: integrate-service
+should_trigger:
+  - Add Paddle checkout and verify the real sandbox request and response.
+  - Wire the Stripe webhook and check it against the official docs for our SDK version.
+  - Call Twilio to send this message. Use the current API version and a real test response.
+should_not_trigger:
+  - Audit the existing Stripe client against the service standard.
+  - Audit this API against the REST standard.
+  - Start a new project named Northwind.
+first_action: Read ../audit-service/references/service-contract.md. Name the vendor, product, and pinned version, read that version's official docs, then capture one real sandbox request and response before writing the client.

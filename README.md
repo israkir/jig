@@ -85,8 +85,9 @@ The same words work in Cursor, Claude Code, Codex, and Antigravity. Name the ski
 | The test suite | `Use the audit-tests skill. Audit this project.` |
 | Secrets | `Use the audit-secrets skill. Audit this project.` |
 | The database | `Use the audit-database skill. Check the orders schema.` |
+| A vendor client | `Use the audit-service skill. Audit the Paddle integration.` |
 
-**Other work.** `write-tests` adds one test for one named break: `Use the write-tests skill. A missing order should return 404. Write the test.`
+**Other work.** `write-tests` adds one test for one named break: `Use the write-tests skill. A missing order should return 404. Write the test.` `integrate-service` wires a vendor from one real sandbox exchange and the official docs for that pinned version: `Use the integrate-service skill. Add the Paddle webhook.`
 
 Commit, branch, squash, and the pull request draft stay in this repository. The prefix depends on the agent.
 
@@ -163,6 +164,16 @@ Setup and source layout, then API.
       <td>8</td>
       <td><a href="./.agents/skills/audit-database/SKILL.md"><code>audit-database</code></a></td>
       <td>Postgres for a new project: one database per owner, schema-qualified names, and an index only for a measured access path. <a href="./.agents/skills/audit-database/references/database-contract.md">Standard</a>.</td>
+    </tr>
+    <tr>
+      <td>9</td>
+      <td><a href="./.agents/skills/integrate-service/SKILL.md"><code>integrate-service</code></a></td>
+      <td>A third-party call is checked against one real sandbox exchange and the official docs for the pinned version. <a href="./.agents/skills/audit-service/references/service-contract.md">Standard</a>.</td>
+    </tr>
+    <tr>
+      <td>10</td>
+      <td><a href="./.agents/skills/audit-service/SKILL.md"><code>audit-service</code></a></td>
+      <td>An existing vendor client is audited against that same standard. <a href="./.agents/skills/audit-service/references/service-contract.md">Standard</a>.</td>
     </tr>
   </tbody>
 </table>

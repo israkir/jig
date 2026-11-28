@@ -1,0 +1,10 @@
+skill: audit-service
+should_trigger:
+  - Audit this project's Paddle integration against the service standard.
+  - Check the Stripe client, the pinned SDK version, and the webhook signature.
+  - Does this Twilio integration match the official docs for the version we pin?
+should_not_trigger:
+  - Add Paddle checkout to this API.
+  - Audit this API against the REST standard.
+  - Start a new project named Northwind.
+first_action: Read references/service-contract.md, inventory each vendor client without calling production, build the rule table, and stop for approval before editing.
