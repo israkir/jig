@@ -12,7 +12,7 @@ One source of truth per fact. Short files. A command the agent can run to know w
 | A6 | Every skill description says what it does and when to use it, in the third person. `SKILL.md` stays under 500 lines. Detail goes in `references/` or `assets/`. |
 | A7 | A skill with side effects (commit, push, deploy, delete) is explicit-invoke only: `disable-model-invocation: true` and `agents/openai.yaml` with `allow_implicit_invocation: false`. |
 | V1 | One command verifies the whole project (`make check`). `AGENTS.md` tells the agent to run it after every change and before it reports done. |
-| V2 | CI runs the same command. The agent and CI cannot disagree. |
+| V2 | `.github/workflows/check.yml` runs the verify command and adds no other lint or test. The agent and CI cannot disagree. |
 | V3 | The command exits non-zero on failure and prints what failed. No interactive prompts. |
 | G1 | Commit, push, PR, deploy, and delete happen only when the user asks. |
 | G2 | No secrets in the tree. `.env` is ignored and `.env.example` is committed. |
@@ -21,4 +21,4 @@ One source of truth per fact. Short files. A command the agent can run to know w
 
 ## Evidence
 
-A1 and A2: line count and headings. A3 and A4: file contents and the tree listing. A5 and A7: `jig doctor` and frontmatter. V1 to V3: run the command and read the exit code. V2: the workflow file calls it.
+A1 and A2: line count and headings. A3 and A4: file contents and the tree listing. A5 and A7: `jig doctor` and frontmatter. V1 to V3: run the command and read the exit code. V2: `.github/workflows/check.yml` contains that command and no further lint or test step.

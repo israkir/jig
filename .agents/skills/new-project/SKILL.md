@@ -1,12 +1,12 @@
 ---
 name: new-project
-description: Scaffolds a minimal working API, web app, database, or any combination of them, with the shared layout and the colored Makefile, and SOPS with age when secrets are requested, then links the project so every agent can read the jig skills. Use when the user asks to start a project or to add one of those surfaces.
+description: Scaffolds a minimal working API, web app, database, or any combination of them, with the shared layout, the colored Makefile, and a workflow that runs make check, plus SOPS with age when secrets are requested, then links the project so every agent can read the jig skills. Use when the user asks to start a project or to add one of those surfaces.
 license: GPL-2.0
 compatibility: Cursor, Claude Code, ChatGPT Codex, and Antigravity via .agents/skills.
 metadata:
-  version: "1.8.0"
+  version: "1.10.0"
   category: dev
-  tags: project,scaffold,makefile,fastapi,nextjs,postgres,sops
+  tags: project,scaffold,makefile,fastapi,nextjs,postgres,sops,ci
 ---
 
 # New project
@@ -23,7 +23,7 @@ Use what the user named.
 | API, backend, or FastAPI | API |
 | Frontend, web, or Next.js | Web |
 | Database or Postgres | Database |
-| Secrets, production deployment, or SOPS | Secrets |
+| Secrets or SOPS | Secrets |
 
 A named subset is the whole job. Do not add a surface they left out. A new project that names no surface gets API, web, and database, and does not get Secrets.
 
@@ -40,13 +40,14 @@ The repository has none of these surfaces yet.
 3. Copy `assets/Makefile` to `Makefile`. Remove every target the project does not have, using the trim list in `references/makefile.md`.
 4. Write `AGENTS.md` from `assets/AGENTS.md` and `CLAUDE.md` from `assets/CLAUDE.md`. Replace `{{surfaces}}` with the chosen surfaces. Keep the Commands, Verify, Conventions, and Exceptions sections.
 5. Copy `assets/gitignore` to `.gitignore` and `assets/README.md` to `README.md`.
-6. `chmod +x postgres/initdb/00-init-database.sh` when the database surface is included.
-7. When the secrets surface is included, copy it from the map in `references/layout.md`. Append `assets/secrets/gitignore.lines` to `.gitignore`. Add the Secrets targets from `references/makefile.md`. Do not generate a private key.
-8. Raise the library floors in every copied manifest, as `references/libraries.md` describes.
+6. When the API, the web app, or secrets is included, copy `assets/github/workflows/check.yml` to `.github/workflows/check.yml`.
+7. `chmod +x postgres/initdb/00-init-database.sh` when the database surface is included.
+8. When the secrets surface is included, copy it from the map in `references/layout.md`. Append `assets/secrets/gitignore.lines` to `.gitignore`. Add the Secrets targets from `references/makefile.md`. Do not generate a private key.
+9. Raise the library floors in every copied manifest, as `references/libraries.md` describes.
 
 ## Existing repository
 
-Inventory first. Add a missing surface from the same assets. Keep a working target, app, or compose file. Add the missing help lines and recipes from `references/makefile.md`. Record the surfaces in `AGENTS.md`. When the new surface adds dependencies, raise those floors as `references/libraries.md` describes. Leave a floor the repository already had.
+Inventory first. Add a missing surface from the same assets. Keep a working target, app, or compose file. Add the missing help lines and recipes from `references/makefile.md`. When the API, the web app, or secrets is present and `.github/workflows/check.yml` is missing, copy `assets/github/workflows/check.yml` there. Record the surfaces in `AGENTS.md`. When the new surface adds dependencies, raise those floors as `references/libraries.md` describes. Leave a floor the repository already had.
 
 ## Link the project
 
@@ -59,6 +60,7 @@ From the repository root, run `make help` and confirm only the chosen surfaces a
 - API: `cd apps/api && uv sync && uv run pytest`
 - Web: `cd apps/web && npm install && npm run typecheck && npm test`
 - Database, when the API is present: `make storage-up && make be-migrate`
+- API, web, or secrets: `.github/workflows/check.yml` is present and its Check step is `make check`.
 - Secrets: `make check` runs `python3 infra/secrets/check_store.py`. Do not run `secrets-view`.
 
 Report the commands you ran and any failure. Do not describe a command you did not run as done.

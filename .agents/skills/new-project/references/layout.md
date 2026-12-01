@@ -27,6 +27,7 @@ apps/web/          web surface
 .env.example       secrets surface, non-secret settings only
 secrets/           secrets surface
 infra/secrets/     secrets surface
+.github/workflows/check.yml   API, web, or secrets
 ```
 
 Copy only the rows for the chosen surfaces.
@@ -46,6 +47,7 @@ Copy only the rows for the chosen surfaces.
 | Secrets | `assets/secrets/env.example` | `.env.example` |
 | Secrets | `assets/secrets/README.md` | `secrets/README.md` |
 | Secrets | `assets/secrets/infra/` | `infra/secrets/` |
+| API, web, or secrets | `assets/github/workflows/check.yml` | `.github/workflows/check.yml` |
 
 When the API is copied without the database, delete `apps/api/alembic.ini`, `apps/api/alembic/`, and `apps/api/src/app/infrastructure/db.py`. In `apps/api/pyproject.toml`, delete the `# surface: database` block. In `apps/api/src/app/api/routes.py`, delete the `psycopg` import, the `JSONResponse` import, the `ping` import, and `ready`. Leave `README.md` as copied. It tells a clone which tools to install from the directories that exist.
 
@@ -94,9 +96,23 @@ Objects are schema-qualified. The migration connection pins `search_path=public`
 
 Add Redis when the user asks for a queue, and a document store when they ask for documents. A fast-growing time series uses the monthly range partitions in the database standard. TimescaleDB is an exception recorded in that project's `AGENTS.md`. The image for that exception is `docker.io/timescale/timescaledb:2.31.0-pg18`.
 
+## Delivery
+
+Copy the workflow when the API, the web app, or secrets is included. A database alone has no `check` target and does not get the file.
+
+The workflow checks out the repository, installs whichever of `apps/api` and `apps/web` is present, and runs `make check`. That is the only test step. CI holds no age private key.
+
+Each process is a directory under `apps/` with one entrypoint. The host runs that entrypoint on `127.0.0.1`. Production includes the secrets surface and runs the same entrypoint with `APP_ENV=production`, the production store, and `sslmode=verify-full`.
+
+Add `apps/<name>/Dockerfile` when the user asks to ship that process. One file. The base image is pinned, the user is not root, and the healthcheck calls `GET /api/health`. Inside the image the process listens on all interfaces. The host entrypoint keeps `127.0.0.1`. Build it with the container command from `references/makefile.md`: `docker` when `docker version` succeeds, otherwise `podman`. Compose remains the local data services on `127.0.0.1`.
+
+When the database surface is included, `be-migrate` runs once before the process starts. It is not the container command.
+
+Helm, Terraform, Kubernetes, and a cloud secret manager are an exception in that project's `AGENTS.md`.
+
 ## Secrets
 
-Copy this surface only when the user asks for secrets, production deployment, or SOPS. A new project that names no surface does not get it.
+Copy this surface only when the user asks for secrets or SOPS. A new project that names no surface does not get it. Asking for production deployment does not copy this surface. Production runs the entrypoint in Delivery, and the production store is copied only with this surface.
 
 The standard is `../audit-secrets/references/secrets-contract.md`. Cite it from the project's `AGENTS.md`. Do not paste it.
 
@@ -115,6 +131,7 @@ When the API and the database are both present, replace `apps/api/src/app/infras
 - API: domain code imports no framework and does no IO. HTTP lives in `app/api`. Postgres lives in `app/infrastructure`. Ruff line length is 100, and `uv run mypy` stays clean for `app`. The API listens on `127.0.0.1:8000`. A timestamp field's name states the moment: event, source publication, time this API served the payload, or a user action.
 - Web: the web app listens on `127.0.0.1:3000`. Browser calls go through this app's route handlers. A visible time states its kind and, unless it is the user's own action, its source.
 - Database: cite `.agents/skills/audit-database/references/database-contract.md`. The database name, role, and schema are `{{db}}` on `127.0.0.1:5432`. A host other than loopback is refused. Objects are schema-qualified. The migration connection pins `search_path=public`. The version table is `alembic_version_{{db}}` in `public`. An applied revision is not edited.
+- API, web, or secrets: `.github/workflows/check.yml` runs `make check` and holds no age key. The host runs each `apps/<name>` entrypoint on `127.0.0.1`. Production includes the secrets surface and runs that same entrypoint with `APP_ENV=production`, the production store, and `sslmode=verify-full`. A Dockerfile at `apps/<name>/Dockerfile` is added only when the user asks to ship that process: pinned base, non-root user, healthcheck calling `GET /api/health`, process listening on all interfaces, built with the Compose container command. When the database is present, `be-migrate` runs once before the process starts and is not the container command. Helm, Terraform, Kubernetes, and a cloud secret manager are an exception.
 - Secrets: under Verify, cite `.agents/skills/audit-secrets/references/secrets-contract.md`. `APP_ENV` is unset or `production`. Unset keeps the loopback starter password, which is not in the store. `production` refuses that password, a missing `DATABASE_URL`, and a database URL without `sslmode=verify-full`. Agents do not read the age key, decrypt the store, or print secret values.
 
 Do not copy this reference into `AGENTS.md`.

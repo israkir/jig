@@ -12,6 +12,7 @@ This repository uses one stack. Install the tools for the parts that are present
 | `apps/api` | Python 3.12 or newer, and uv |
 | `apps/web` | Node.js 20.9 or newer, and the npm shipped with it |
 | `compose.yaml` | Docker or Podman. Postgres 18 is the image in that file, not a host install |
+| `.github/workflows/check.yml` | No extra tool. The job runs `make check` |
 
 ## Libraries
 

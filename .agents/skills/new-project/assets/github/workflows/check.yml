@@ -1,0 +1,30 @@
+# Runs make check. Installs apps/api and apps/web when those directories exist.
+# CI holds no age private key.
+
+name: check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        if: hashFiles('apps/api/pyproject.toml') != ''
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@v10
+        if: hashFiles('apps/api/pyproject.toml') != ''
+      - uses: actions/setup-node@v4
+        if: hashFiles('apps/web/package.json') != ''
+        with:
+          node-version: "20"
+      - name: Install
+        if: hashFiles('apps/api/pyproject.toml', 'apps/web/package.json') != ''
+        run: make install
+      - name: Check
+        run: make check

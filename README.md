@@ -128,7 +128,7 @@ Setup and source layout, then API.
     <tr>
       <td>1</td>
       <td><a href="./.agents/skills/new-project/SKILL.md"><code>new-project</code></a></td>
-      <td>A minimal API, web app, and database, alone or together. <a href="./.agents/skills/new-project/references/layout.md">Layout</a>.</td>
+      <td>A minimal API, web app, and database, alone or together, and a workflow that runs <code>make check</code>. <a href="./.agents/skills/new-project/references/layout.md">Layout</a>.</td>
     </tr>
     <tr>
       <td>2</td>
@@ -198,6 +198,7 @@ Each standard is a skill: a short procedure plus a contract in `references/`. Th
 | API | Python 3.12 or newer, and uv |
 | Web | Node.js 20.9 or newer, and the npm shipped with it |
 | Database | Docker or Podman. Postgres 18 runs in a container on `127.0.0.1` |
+| CI | GitHub Actions. `.github/workflows/check.yml` runs `make check` |
 
 Library floors live in one manifest per surface: [`apps/api/pyproject.toml`](./.agents/skills/new-project/assets/api/pyproject.toml) for the Python API and [`apps/web/package.json`](./.agents/skills/new-project/assets/web/package.json) for the Next.js app. A new project raises each direct dependency to the newest stable release that resolves with the others in that manifest and passes that surface's checks. The procedure is [`references/libraries.md`](./.agents/skills/new-project/references/libraries.md). A later language or framework adds a row there. A package manager may select a newer release above a floor.
 
