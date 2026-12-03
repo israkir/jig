@@ -163,7 +163,7 @@ Setup and source layout, then API.
     <tr>
       <td>8</td>
       <td><a href="./.agents/skills/audit-database/SKILL.md"><code>audit-database</code></a></td>
-      <td>Postgres for a new project: one database per owner, schema-qualified names, and an index only for a measured access path. <a href="./.agents/skills/audit-database/references/database-contract.md">Standard</a>.</td>
+      <td>Postgres for a new project: one database per owner, a constraint for every invariant, and an index only for a measured access path. <a href="./.agents/skills/audit-database/references/database-contract.md">Standard</a>.</td>
     </tr>
     <tr>
       <td>9</td>

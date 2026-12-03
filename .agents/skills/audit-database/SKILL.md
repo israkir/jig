@@ -1,21 +1,21 @@
 ---
 name: audit-database
-description: Audits a Postgres schema against the database standard, covering contexts, names, keys, indexes, and migrations. Use when the user asks to check or design a database, including tables, columns, indexes, schemas, or isolation.
+description: Audits a Postgres schema against the database standard, covering contexts, names, keys, indexes, comments, and migrations. Use when the user asks to check or design a database, including tables, columns, indexes, schemas, or isolation.
 license: GPL-2.0
 compatibility: Cursor, Claude Code, ChatGPT Codex, and Antigravity via .agents/skills.
 metadata:
-  version: "1.1.0"
+  version: "1.2.0"
   category: database
   tags: audit,database,postgres,schema,indexes
 ---
 
 # Audit the database
 
-The standard is `references/database-contract.md`. Read it before judging a table. Audit the project against it. Do not redesign the project. Cite the contract from `AGENTS.md`. Do not paste the rules into a second style guide or tool-specific rule file.
+The standard is `references/database-contract.md`. Read it before adding or judging a table. Audit the project against it. Do not redesign the project. Cite the contract from `AGENTS.md`. Do not paste the rules into a second style guide or tool-specific rule file.
 
 ## New database
 
-`new-project` creates one role, one database, one schema, and `alembic_version_<db>` in `public`. That is the whole scaffold. The first table follows the contract. Reader and requester roles, a second schema, partitions, and retention wait until a second context or a measured table needs them.
+`new-project` creates one role, one database, one schema, and `alembic_version_<db>` in `public`. That is the whole scaffold. The change that adds the first table answers the questions under Before a table in the contract. Reader and requester roles, a second schema, partitions, retention, and `audit_events` wait until a second context or a measured table needs them.
 
 Write the `## Database` section in `AGENTS.md` before the first table.
 
@@ -30,14 +30,15 @@ Locate migrations, schema SQL, grants, and the Alembic env. Note the engine, the
 ```text
 CREATE SCHEMA|CREATE TABLE|CREATE INDEX|CREATE UNIQUE INDEX
 alembic_version|search_path|version_table
-ON DELETE|ON UPDATE
+ON DELETE|ON UPDATE|EXCLUDE|NULLS NOT DISTINCT
 timestamp without|double precision|real |ENUM|varchar|character varying|char(|jsonb|numeric
-uuidv7|gen_random_uuid|created_at|updated_at|fetched_at
-PRIMARY KEY|REFERENCES
-GRANT |CREATE ROLE
+uuidv7|gen_random_uuid|created_at|updated_at|fetched_at|computed_at
+PRIMARY KEY|REFERENCES|COMMENT ON
+GRANT |CREATE ROLE|write_audit_log|audit_events
+SELECT *|ON CONFLICT
 ```
 
-Open the migration that creates each table. A dump or a generated model is evidence of names. The migration is the authority when they disagree. A `numeric` with no scale, a `jsonb` column a query reads, and a `PRIMARY KEY` or `REFERENCES` on a column line are D7 and D8.
+Open the migration that creates each table. A dump or a generated model is evidence of names. The migration is the authority when they disagree. A `numeric` with no scale, a `jsonb` column a query reads, a missing table comment, a `SELECT *`, and a `PRIMARY KEY` or `REFERENCES` on a column line are D7, D8, D13, and D14.
 
 Build this table and stop.
 

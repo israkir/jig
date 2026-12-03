@@ -90,7 +90,7 @@ A visible time states its kind in sentence case. Unless the time is the user's o
 
 One Postgres 18 container, one role, one database, and one schema. The role, database, and schema are all `{{db}}`. The init script runs on an empty volume. `storage-reset` recreates the database on a volume that already has data.
 
-The schema standard is `../audit-database/references/database-contract.md`. Read it before adding a table. Cite it from the project's `AGENTS.md`. Do not paste it.
+The schema standard is `../audit-database/references/database-contract.md`. Read it before adding a table, and answer the questions under Before a table in that change. Cite it from the project's `AGENTS.md`. Do not paste it.
 
 Objects are schema-qualified. The migration connection pins `search_path=public`. The version table is `alembic_version_{{db}}` in `public`. Bind `127.0.0.1:5432` only.
 
