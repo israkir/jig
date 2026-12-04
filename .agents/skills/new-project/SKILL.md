@@ -4,7 +4,7 @@ description: Scaffolds a minimal working API, web app, database, or any combinat
 license: GPL-2.0
 compatibility: Cursor, Claude Code, ChatGPT Codex, and Antigravity via .agents/skills.
 metadata:
-  version: "1.11.0"
+  version: "1.12.0"
   category: dev
   tags: project,scaffold,makefile,fastapi,nextjs,postgres,sops,ci
 ---
@@ -47,7 +47,7 @@ The repository has none of these surfaces yet.
 
 ## Existing repository
 
-Inventory first. Add a missing surface from the same assets. Keep a working target, app, or compose file. Add the missing help lines and recipes from `references/makefile.md`. When the API, the web app, or secrets is present and `.github/workflows/check.yml` is missing, copy `assets/github/workflows/check.yml` there. Record the surfaces in `AGENTS.md`. When the new surface adds dependencies, raise those floors as `references/libraries.md` describes. Leave a floor the repository already had.
+Inventory first. Add a missing surface from the same assets. Keep a working target, app, or compose file. Add the missing help lines and recipes from `references/makefile.md`. Append any line of `assets/gitignore` that `.gitignore` lacks. When the web app is present and `apps/web/.prettierignore` is missing, copy `assets/web/.prettierignore` there. When the API, the web app, or secrets is present and `.github/workflows/check.yml` is missing, copy `assets/github/workflows/check.yml` there. Record the surfaces in `AGENTS.md`. When the new surface adds dependencies, raise those floors as `references/libraries.md` describes. Leave a floor the repository already had.
 
 ## Link the project
 

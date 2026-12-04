@@ -49,6 +49,8 @@ Copy only the rows for the chosen surfaces.
 | Secrets | `assets/secrets/infra/` | `infra/secrets/` |
 | API, web, or secrets | `assets/github/workflows/check.yml` | `.github/workflows/check.yml` |
 
+`.gitignore` is copied for every project. It lists the artifacts of the API toolchain (uv, pytest, mypy, ruff, hatchling) and the web toolchain (npm, Next.js, TypeScript, Vitest), and it ignores `.env` and `.env.*` while keeping `.env.example`. Postgres data is the named volume `pg`. There is no database directory to ignore. `assets/dockerignore` is copied only with a Dockerfile, as Delivery describes.
+
 When the API is copied without the database, delete `apps/api/alembic.ini`, `apps/api/alembic/`, and `apps/api/src/app/infrastructure/db.py`. In `apps/api/pyproject.toml`, delete the `# surface: database` block. In `apps/api/src/app/api/routes.py`, delete the `psycopg` import, the `JSONResponse` import, the `ping` import, and `ready`. Leave `README.md` as copied. It tells a clone which tools to install from the directories that exist.
 
 ## API
@@ -75,12 +77,15 @@ Ruff line length is 100. Mypy checks `app`. Pytest collects `tests/`. Schema cha
 Next.js App Router, React 19, TypeScript. npm installs it. The dev server binds `127.0.0.1:3000`. Configuration stays at `apps/web/`. Application code stays in `src/`. The UI font is IBM Plex Sans, and the monospace font is IBM Plex Mono.
 
 ```
+apps/web/.prettierignore
 apps/web/src/app/layout.tsx
 apps/web/src/app/page.tsx
 apps/web/src/app/globals.css
 apps/web/src/app/api/          route handlers, including GET /api/health
 apps/web/src/lib/
 ```
+
+`apps/web/.prettierignore` keeps `fe-format` out of Next's build output. ESLint ignores are `globalIgnores` in `eslint.config.mjs`. There is no `.eslintignore`.
 
 `package.json` sets `engines.node` to 20.9 or newer. A browser call goes to a route handler under `src/app/api`. It does not call port 8000. Add a handler there when the web app needs the API. A route-private file follows the source-structure standard: `_components` and `_lib` under the route, shared UI in `src/components`, shared modules in `src/lib`.
 
@@ -104,7 +109,7 @@ The workflow checks out the repository, installs whichever of `apps/api` and `ap
 
 Each process is a directory under `apps/` with one entrypoint. The host runs that entrypoint on `127.0.0.1`. Production includes the secrets surface and runs the same entrypoint with `APP_ENV=production`, the production store, and `sslmode=verify-full`.
 
-Add `apps/<name>/Dockerfile` when the user asks to ship that process. One file. The base image is pinned, the user is not root, and the healthcheck calls `GET /api/health`. Inside the image the process listens on all interfaces. The host entrypoint keeps `127.0.0.1`. Build it with the container command from `references/makefile.md`: `docker` when `docker version` succeeds, otherwise `podman`. Compose remains the local data services on `127.0.0.1`.
+Add `apps/<name>/Dockerfile` when the user asks to ship that process. One file. The base image is pinned, the user is not root, and the healthcheck calls `GET /api/health`. Inside the image the process listens on all interfaces. The host entrypoint keeps `127.0.0.1`. Copy `assets/dockerignore` to `apps/<name>/.dockerignore` in the same change. The build context is that app directory. Build it with the container command from `references/makefile.md`: `docker` when `docker version` succeeds, otherwise `podman`. Compose remains the local data services on `127.0.0.1`.
 
 When the database surface is included, `be-migrate` runs once before the process starts. It is not the container command.
 
@@ -131,7 +136,7 @@ When the API and the database are both present, replace `apps/api/src/app/infras
 - API: domain code imports no framework and does no IO. HTTP lives in `app/api`. Postgres lives in `app/infrastructure`. Ruff line length is 100, and `uv run mypy` stays clean for `app`. The API listens on `127.0.0.1:8000`. A timestamp field's name states the moment: event, source publication, time this API served the payload, or a user action.
 - Web: the web app listens on `127.0.0.1:3000`. Browser calls go through this app's route handlers. A visible time states its kind and, unless it is the user's own action, its source.
 - Database: cite `.agents/skills/audit-database/references/database-contract.md`. The database name, role, and schema are `{{db}}` on `127.0.0.1:5432`. A host other than loopback is refused. Objects are schema-qualified. The migration connection pins `search_path=public`. The version table is `alembic_version_{{db}}` in `public`. An applied revision is not edited.
-- API, web, or secrets: `.github/workflows/check.yml` runs `make check` and holds no age key. The host runs each `apps/<name>` entrypoint on `127.0.0.1`. Production includes the secrets surface and runs that same entrypoint with `APP_ENV=production`, the production store, and `sslmode=verify-full`. A Dockerfile at `apps/<name>/Dockerfile` is added only when the user asks to ship that process: pinned base, non-root user, healthcheck calling `GET /api/health`, process listening on all interfaces, built with the Compose container command. When the database is present, `be-migrate` runs once before the process starts and is not the container command. Helm, Terraform, Kubernetes, and a cloud secret manager are an exception.
+- API, web, or secrets: `.github/workflows/check.yml` runs `make check` and holds no age key. The host runs each `apps/<name>` entrypoint on `127.0.0.1`. Production includes the secrets surface and runs that same entrypoint with `APP_ENV=production`, the production store, and `sslmode=verify-full`. A Dockerfile at `apps/<name>/Dockerfile` is added only when the user asks to ship that process: pinned base, non-root user, healthcheck calling `GET /api/health`, process listening on all interfaces, `assets/dockerignore` copied to `apps/<name>/.dockerignore`, build context that app directory, built with the Compose container command. When the database is present, `be-migrate` runs once before the process starts and is not the container command. Helm, Terraform, Kubernetes, and a cloud secret manager are an exception.
 - Secrets: under Verify, cite `.agents/skills/audit-secrets/references/secrets-contract.md`. `APP_ENV` is unset or `production`. Unset keeps the loopback starter password, which is not in the store. `production` refuses that password, a missing `DATABASE_URL`, and a database URL without `sslmode=verify-full`. Agents do not read the age key, decrypt the store, or print secret values.
 
 Do not copy this reference into `AGENTS.md`.

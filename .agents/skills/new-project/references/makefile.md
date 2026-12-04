@@ -43,7 +43,7 @@ Copy a row only when its surface was chosen. Combined targets call the surface t
 | `storage-down` | Database | `compose down` for this project's container |
 | `storage-reset` | Database | Drop and recreate `{{db}}`, then `be-migrate` when the API exists |
 
-The container runtime is `docker` when `docker version` succeeds, otherwise `podman`. Compose is that runtime plus `compose`. The same command builds an `apps/<name>/Dockerfile` when Delivery says the process ships as an image. `be-migrate` runs before that process and is not the image command.
+The container runtime is `docker` when `docker version` succeeds, otherwise `podman`. Compose is that runtime plus `compose`. The same command builds an `apps/<name>/Dockerfile` when Delivery says the process ships as an image. The build context is that app directory, and `apps/<name>/.dockerignore` is present. `be-migrate` runs before that process and is not the image command.
 
 `.github/workflows/check.yml` runs `check`. The file is `assets/github/workflows/check.yml`, copied when the API, the web app, or secrets is included.
 

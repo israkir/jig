@@ -3,5 +3,5 @@ import coreWebVitals from "eslint-config-next/core-web-vitals";
 
 export default defineConfig([
   ...coreWebVitals,
-  globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts"]),
+  globalIgnores([".next/**", "out/**", "build/**", "coverage/**", "next-env.d.ts"]),
 ]);
