@@ -1,0 +1,10 @@
+skill: audit-product
+should_trigger:
+  - Audit our roadmap. Do the items have outcomes and evidence?
+  - Check the backlog against the product standard.
+  - Sanity-check this quarterly plan before we share it.
+should_not_trigger:
+  - Add CSV export to the orders page.
+  - Build a roadmap for the next quarter.
+  - Audit the existing Stripe client against the service standard.
+first_action: Read AGENTS.md, the roadmap, the backlog, and the decision log. Build the rule, status, evidence, proposed change table and wait for approval before any edit.

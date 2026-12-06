@@ -65,6 +65,16 @@ python "$env:USERPROFILE\git\jig\bin\jig" link --user
 
 The same words work in Cursor, Claude Code, Codex, and Antigravity. Name the skill, then say what you want.
 
+Skills come in three kinds. Each says how it behaves, so you know what to expect.
+
+| Kind | Examples | What the agent does |
+|------|----------|---------------------|
+| Build | `new-project`, `integrate-service`, `write-tests` | Follows the standard while it writes. |
+| Audit | `audit-*` | Reports a table of rule, status, evidence, and proposed change. Edits only the rows you approve. |
+| Product | `product-manager`, `plan-roadmap` | Questions the request and writes a brief or roadmap. Writes no code until you approve. |
+
+Say what you want in plain words after the skill name. Name a file, route, or table when you mean one. Without a skill name, the agent may not load the skill.
+
 **New project.** `new-project` scaffolds the surfaces you name and links the project to jig. Name no surface and you get an API, a web app, and a database.
 
 | You want | Say this |
@@ -86,6 +96,29 @@ The same words work in Cursor, Claude Code, Codex, and Antigravity. Name the ski
 | Secrets | `Use the audit-secrets skill. Audit this project.` |
 | The database | `Use the audit-database skill. Check the orders schema.` |
 | A vendor client | `Use the audit-service skill. Audit the Paddle integration.` |
+| The roadmap | `Use the audit-product skill. Audit the roadmap.` |
+
+**Product.** The agent acts as the product manager. It asks what the user is trying to do, wants evidence and a measure, offers a smaller option, and may answer "not yet" or "no".
+
+| You want | Say this |
+|----------|----------|
+| A feature questioned before it is built | `Use the product-manager skill. Add CSV export.` |
+| An idea reviewed | `Use the product-manager skill. Should we build team workspaces?` |
+| What to build next | `Use the plan-roadmap skill. Plan next quarter.` |
+| An existing roadmap checked | `Use the audit-product skill. Audit the roadmap.` |
+
+The reply is a brief you approve, cut, or reject. Then the agent builds only the first slice.
+
+```text
+You:   Use the product-manager skill. Add CSV export.
+Agent: Who needs it, and what do they do with the file today? Is there a
+       support thread or request behind this? (one message, only what the
+       repo could not answer)
+You:   Finance, monthly reconciliation. Three requests this month.
+Agent: Brief: first slice is the orders table only, success is 3 requests
+       closed by 31 Jan. Alternative: a saved report link. Recommendation:
+       build smaller. Approve?
+```
 
 **Other work.** `write-tests` adds one test for one named break: `Use the write-tests skill. A missing order should return 404. Write the test.` `integrate-service` wires a vendor from one real sandbox exchange and the official docs for that pinned version: `Use the integrate-service skill. Add the Paddle webhook.`
 
@@ -174,6 +207,21 @@ Setup and source layout, then API.
       <td>10</td>
       <td><a href="./.agents/skills/audit-service/SKILL.md"><code>audit-service</code></a></td>
       <td>An existing vendor client is audited against that same standard. <a href="./.agents/skills/audit-service/references/service-contract.md">Standard</a>.</td>
+    </tr>
+    <tr>
+      <td>11</td>
+      <td><a href="./.agents/skills/product-manager/SKILL.md"><code>product-manager</code></a></td>
+      <td>An agent questions a feature request as a product manager: user, outcome, evidence, alternatives, and a first slice, then a recommendation before any code. <a href="./.agents/skills/product-manager/references/product-contract.md">Standard</a>.</td>
+    </tr>
+    <tr>
+      <td>12</td>
+      <td><a href="./.agents/skills/plan-roadmap/SKILL.md"><code>plan-roadmap</code></a></td>
+      <td>A roadmap of scored bets ordered now, next, and later, each with an outcome measure and evidence. <a href="./.agents/skills/product-manager/references/product-contract.md">Standard</a>.</td>
+    </tr>
+    <tr>
+      <td>13</td>
+      <td><a href="./.agents/skills/audit-product/SKILL.md"><code>audit-product</code></a></td>
+      <td>An existing roadmap, backlog, and decision log are audited against that same standard. <a href="./.agents/skills/product-manager/references/product-contract.md">Standard</a>.</td>
     </tr>
   </tbody>
 </table>

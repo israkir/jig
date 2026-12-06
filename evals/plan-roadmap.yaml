@@ -1,0 +1,10 @@
+skill: plan-roadmap
+should_trigger:
+  - Build a roadmap for the next quarter.
+  - What should we build next? Prioritise the backlog.
+  - Revise the roadmap now that checkout is shipped.
+should_not_trigger:
+  - Add a dark mode toggle to the settings page.
+  - Start a new project named Northwind.
+  - Squash the last 3 commits.
+first_action: Read AGENTS.md, the roadmap, the decision log, and open issues. Ask only what is reserved to the user, then draft the scored now, next, later table and wait for approval before writing the file.

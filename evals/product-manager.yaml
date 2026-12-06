@@ -1,0 +1,10 @@
+skill: product-manager
+should_trigger:
+  - Add a dark mode toggle to the settings page.
+  - Should we build team workspaces? Review this idea before we start.
+  - Users keep asking for CSV export. Prioritise it against what we already have.
+should_not_trigger:
+  - Audit this API against the REST standard.
+  - Write a test for the missing order returning 404.
+  - Fix the typo in the pricing page heading.
+first_action: Read AGENTS.md, the roadmap, and the decision log. Restate the request as a problem for a named user, ask any questions the repo cannot answer in one message, and write the brief with a recommendation before any edit.

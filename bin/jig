@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SKILLS_DIR = ROOT / ".agents" / "skills"
 NAME_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 CITE_RE = re.compile(r"`((?:references|assets)/[^`]+)`")
-CATEGORY_ORDER = {"dev": 0, "api": 1, "database": 2, "agents": 3, "repo": 4}
+CATEGORY_ORDER = {"product": 0, "dev": 1, "api": 2, "database": 3, "agents": 4, "repo": 5}
 ALLOWED_KEYS = {
     "name",
     "description",
