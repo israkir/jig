@@ -1,0 +1,10 @@
+skill: debug
+should_trigger:
+  - The checkout test fails on CI but passes locally. Find out why.
+  - Orders sometimes return 500 after a deploy. Debug it.
+  - This crashes with a KeyError when the cart is empty. Fix the bug.
+should_not_trigger:
+  - Add a test for the missing order returning 404.
+  - Audit the existing Stripe client against the service standard.
+  - Add CSV export to the orders page.
+first_action: Reproduce the failure first and record the exact output. State expected against actual, list at least two hypotheses with the observation that separates them, and make no edit until the repro exists. Fix the root cause in the project's conventions, and label and get approval for any workaround.

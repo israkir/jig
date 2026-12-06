@@ -69,7 +69,7 @@ Skills come in three kinds. Each says how it behaves, so you know what to expect
 
 | Kind | Examples | What the agent does |
 |------|----------|---------------------|
-| Build | `new-project`, `integrate-service`, `write-tests` | Follows the standard while it writes. |
+| Build | `new-project`, `integrate-service`, `write-tests`, `debug` | Follows the standard while it writes. |
 | Audit | `audit-*` | Reports a table of rule, status, evidence, and proposed change. Edits only the rows you approve. |
 | Product | `product-manager`, `plan-roadmap` | Questions the request and writes a brief or roadmap. Writes no code until you approve. |
 
@@ -119,6 +119,8 @@ Agent: Brief: first slice is the orders table only, success is 3 requests
        closed by 31 Jan. Alternative: a saved report link. Recommendation:
        build smaller. Approve?
 ```
+
+**Debug.** `debug` reproduces the failure, tests hypotheses one at a time, and fixes the cause: `Use the debug skill. Orders return 500 when the cart is empty.` It stops and asks after three ruled-out hypotheses.
 
 **Other work.** `write-tests` adds one test for one named break: `Use the write-tests skill. A missing order should return 404. Write the test.` `integrate-service` wires a vendor from one real sandbox exchange and the official docs for that pinned version: `Use the integrate-service skill. Add the Paddle webhook.`
 
@@ -222,6 +224,11 @@ Setup and source layout, then API.
       <td>13</td>
       <td><a href="./.agents/skills/audit-product/SKILL.md"><code>audit-product</code></a></td>
       <td>An existing roadmap, backlog, and decision log are audited against that same standard. <a href="./.agents/skills/product-manager/references/product-contract.md">Standard</a>.</td>
+    </tr>
+    <tr>
+      <td>14</td>
+      <td><a href="./.agents/skills/debug/SKILL.md"><code>debug</code></a></td>
+      <td>A failure is reproduced, narrowed with evidence, fixed at its cause, and guarded by a test that failed first. The agent stops after three ruled-out hypotheses. <a href="./.agents/skills/debug/references/debugging-contract.md">Standard</a>.</td>
     </tr>
   </tbody>
 </table>
