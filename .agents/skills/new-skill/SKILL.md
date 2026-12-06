@@ -4,7 +4,7 @@ description: Scaffolds a new skill in the jig repository from the template and i
 license: GPL-2.0
 compatibility: Cursor, Claude Code, ChatGPT Codex, and Antigravity. Invoked by name.
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
   category: repo
   tags: skills,scaffold
   distribute: "false"
@@ -18,7 +18,8 @@ Then:
 
 1. Replace every `TODO` in both files. Keep the description to what the skill does and when to use it.
 2. Put convention tables in `references/` and cite them in backticks from `SKILL.md`.
-3. Add a row to the README standards table.
-4. Run `./bin/jig check` and `python3 -m unittest discover tests`.
+3. For Record and Verify, cite `references/close.md` instead of pasting a second copy. Keep only the skill's own `AGENTS.md` section body in `SKILL.md`.
+4. Add a row to the README standards table.
+5. Run `./bin/jig check` and `python3 -m unittest discover tests`.
 
 Report the commands you ran and their results.

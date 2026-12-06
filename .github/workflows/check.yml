@@ -14,10 +14,20 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - name: Catalog and skills
+        env:
+          JIG_VERSION_BASE: origin/${{ github.base_ref || github.event.repository.default_branch }}
         run: python bin/jig check
       - name: Unit tests
         run: python -m unittest discover tests
+      - name: Eval prompts (lexical smoke)
+        if: matrix.os == 'ubuntu-latest'
+        run: |
+          for f in evals/*.yaml; do
+            python bin/jig eval "$(basename "$f" .yaml)" --run
+          done

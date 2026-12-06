@@ -4,7 +4,7 @@ description: Audits a project's secrets against the SOPS and age standard, inclu
 license: GPL-2.0
 compatibility: Cursor, Claude Code, ChatGPT Codex, and Antigravity via .agents/skills.
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
   category: dev
   tags: audit,secrets,sops,age
 ---
@@ -18,8 +18,8 @@ The standard is `references/secrets-contract.md`. Read it before judging anythin
 List what exists. Open the schema, `.sops.yaml`, `AGENTS.md`, and the database URL code. Do not run `sops decrypt`, `make secrets-view`, or the export helper in front of a command.
 
 ```text
-.sops.yaml  secrets/  infra/secrets/  .env  .env.example  .gitignore
-AGENTS.md  Makefile  apps/api/src/app/infrastructure/db.py
+.sops.yaml secrets/ infra/secrets/ .env .env.example .gitignore
+AGENTS.md Makefile apps/api/src/app/infrastructure/db.py
 ```
 
 Recipient lines inside an `*.enc.yaml` are plaintext metadata. Count those. Do not decrypt the values above them.
@@ -37,8 +37,7 @@ Edit only the rows the user approved, in the order the reference lists the rules
 
 ## Record the contract
 
-Add or update this line under `## Verify` in `AGENTS.md`. Create `CLAUDE.md` containing `@AGENTS.md` only when that file is missing.
-
+Follow `../new-skill/references/close.md`. Add or update this line under `## Verify` in `AGENTS.md`. 
 ```markdown
 Secrets: `.agents/skills/audit-secrets/references/secrets-contract.md`
 ```
@@ -47,6 +46,5 @@ A deploy that cannot follow a rule yet is one line under `## Exceptions`.
 
 ## Verify
 
-Run `make check` after the approved edits. Report the command and what it printed. The check fails on a plaintext value in a committed store and on an age private key in the tree.
+Follow `../new-skill/references/close.md`. Run `make check` after the approved edits. Report the command and what it printed. The check fails on a plaintext value in a committed store and on an age private key in the tree.
 
-The audit is unfinished while a failing rule is neither fixed nor recorded under `## Exceptions` in `AGENTS.md`.

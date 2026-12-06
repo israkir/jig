@@ -10,7 +10,7 @@ Cursor, Codex, and Antigravity load `.agents/skills/` themselves. Claude Code lo
 
 This repository keeps the skill text in `.agents/skills/` only.
 
-Frontmatter in each `SKILL.md` is the machine-readable catalog (`name`, `description`, `metadata.version`, `metadata.category`, `metadata.tags`). The README table is the human index of the same skills. Do not add a third list.
+Frontmatter in each `SKILL.md` is the machine-readable catalog (`name`, `description`, `metadata.version`, `metadata.category`, `metadata.tags`). The README table is the human index of the same skills. The Skills section routes a situation to one skill. Do not add another catalog.
 
 ## Commands
 
@@ -23,16 +23,37 @@ Frontmatter in each `SKILL.md` is the machine-readable catalog (`name`, `descrip
 ./bin/jig doctor --user
 ./bin/jig new <id> --category <category>
 ./bin/jig eval <id>
+./bin/jig eval <id> --run
 python3 -m unittest discover tests
 ```
 
-Run `./bin/jig check` and the unit tests after every change. CI runs the same two commands.
+Run `./bin/jig check` and the unit tests after every change. CI runs those and a lexical `jig eval --run` pass.
 
 `link` creates symlinks back to the skill files in this repository. `jig link --user` places the distributed skills in `~/.agents/skills` and points `~/.claude/skills` and `~/.gemini/config/skills` at that directory, so Cursor, Claude Code, Codex, and Antigravity see one tree. `jig link <app>` does the same inside one repository. `metadata.distribute: "false"` stays in this repo (the git skills).
 
 ## Changing a convention
 
 Edit the reference file. Keep the procedure in `SKILL.md` as pointers and steps. Bump `metadata.version` when behavior changes. Run `./bin/jig check`.
+
+## Skills
+
+Name the skill and read it before the work. Take the first row that fits.
+
+| Situation | Skill |
+|-----------|-------|
+| A feature or a change in behaviour is requested | `product-manager` |
+| What to build next | `plan-roadmap` |
+| A large technical change, or a design choice between options | `design-change` |
+| A failure, a failing test, a crash, or wrong behaviour | `debug` |
+| Restructure code and keep its behaviour | `refactor` |
+| Add or change a test | `write-tests` |
+| Call a vendor API, SDK, or webhook | `integrate-service` |
+| Add, upgrade, or remove a package | `upgrade-dependencies` |
+| A change is ready to merge | `review-change` |
+| Check this repository or a project against a standard | the `audit-*` skill for that subject |
+| Add a skill to this repository | `new-skill` |
+
+An audit reports a table and waits. Edit only the rows the user approves. A scaffolded project copies its Skills section from `.agents/skills/new-project/assets/AGENTS.md`.
 
 ## Git
 

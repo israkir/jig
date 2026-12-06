@@ -84,6 +84,31 @@ class Catalog(unittest.TestCase):
         self.assertTrue(any("third-person" in e for e in errors))
         self.assertTrue(any("Use when" in e for e in errors))
 
+    def test_validate_flags_broken_sibling_cite(self):
+        skill = next(s for s in jig.require_skills() if s.name == "integrate-service")
+        bad = jig.Skill(
+            name=skill.name,
+            description=skill.description,
+            directory=skill.directory,
+            skill_md=skill.skill_md,
+            meta=skill.meta,
+            body=skill.body + "\nSee `../no-such-skill/references/x.md`.\n",
+        )
+        errors = jig.validate_sibling_cites(bad)
+        self.assertTrue(any("no-such-skill" in e for e in errors))
+
+    def test_validate_eval_flags_todo_and_short_lists(self):
+        skill = next(s for s in jig.require_skills() if s.name == "new-project")
+        path = ROOT / "evals" / "new-project.yaml"
+        original = path.read_text(encoding="utf-8")
+        try:
+            path.write_text("skill: new-project\nshould_trigger:\n  - TODO\nfirst_action: x\n", encoding="utf-8")
+            errors = jig.validate_eval(skill)
+        finally:
+            path.write_text(original, encoding="utf-8")
+        self.assertTrue(any("TODO" in e for e in errors))
+        self.assertTrue(any("should_not_trigger needs" in e for e in errors))
+
     def test_list_json(self):
         code, out = run("list", "--json")
         self.assertEqual(code, 0)
@@ -109,6 +134,16 @@ class Linking(unittest.TestCase):
         for name in self.distributed():
             self.assertTrue((self.project / ".claude" / "skills" / name / "SKILL.md").is_file())
 
+    def test_link_accepts_nested_windows_style_destination(self):
+        # Guards: a nested path like %USERPROFILE%\git\app fails to link.
+        nested = self.project / "git" / "app"
+        nested.mkdir(parents=True)
+        target = str(nested)
+        if os.name == "nt":
+            target = str(nested).replace("/", "\\")
+        self.assertEqual(run("link", target)[0], 0)
+        self.assertTrue((nested / ".agents" / "skills").is_dir())
+
     def test_dry_run_writes_nothing(self):
         run("link", str(self.project), "--dry-run")
         self.assertFalse((self.project / ".agents").exists())
@@ -132,6 +167,88 @@ class Linking(unittest.TestCase):
         self.assertTrue(mine.is_dir())
         for name in self.distributed():
             self.assertFalse((self.project / ".agents" / "skills" / name).exists())
+
+
+class Contracts(unittest.TestCase):
+    def test_swapped_heading_order_fails(self):
+        # Guards: a contract with D13 before D12 passes jig check.
+        text = "\n".join(
+            [
+                "## D1. One",
+                "## D13. Late",
+                "## D12. Early",
+                "",
+                "## Evidence",
+                "",
+                "D1: a. D12: b. D13: c.",
+            ]
+        )
+        errors = jig.validate_contract("contract.md", text)
+        self.assertTrue(any("D13" in error and "D12" in error for error in errors), errors)
+
+    def test_evidence_must_name_every_rule(self):
+        # Guards: a rule id missing from Evidence passes jig check.
+        text = "\n".join(
+            [
+                "| Id | Rule |",
+                "| D1 | one |",
+                "| D2 | two |",
+                "",
+                "## Evidence",
+                "",
+                "D1: a.",
+            ]
+        )
+        errors = jig.validate_contract("contract.md", text)
+        self.assertTrue(any("D2" in error and "Evidence" in error for error in errors), errors)
+
+    def test_evidence_range_covers_the_span(self):
+        # Guards: D1–D2 in Evidence is treated as D2 missing.
+        text = "\n".join(["## D1. One", "## D2. Two", "", "## Evidence", "", "D1–D2: the files."])
+        self.assertEqual(jig.validate_contract("contract.md", text), [])
+
+    def test_skill_cite_must_name_a_real_rule(self):
+        # Guards: a skill citing D99 passes jig check.
+        errors = jig.unknown_rule_cites("SKILL.md", "Stop after D99.", {"D1", "D12", "D13"})
+        self.assertTrue(any("D99" in error for error in errors), errors)
+        self.assertEqual(jig.unknown_rule_cites("SKILL.md", "Report using D12.", {"D12"}), [])
+
+
+class EvalAndReadme(unittest.TestCase):
+    def test_readme_powershell_block_uses_userprofile(self):
+        # Guards: README PowerShell clone drops $env:USERPROFILE or link --user.
+        text = (ROOT / "README.md").read_text(encoding="utf-8")
+        self.assertEqual(jig.validate_readme_windows_link(text), [])
+
+    def test_eval_vocabulary_flags_trigger_closer_to_neighbour(self):
+        # Guards: a should_trigger prompt that matches another skill's description passes.
+        skills = jig.require_skills()
+        skill = next(s for s in skills if s.name == "debug")
+        neighbour = next(s for s in skills if s.name == "audit-secrets")
+        lists = {
+            "should_trigger": [neighbour.description],
+            "should_not_trigger": [],
+        }
+        errors = jig.validate_eval_vocabulary(
+            "evals/debug.yaml", skill, lists, skills
+        )
+        self.assertTrue(any("overlaps" in e for e in errors), errors)
+
+    def test_choose_skill_honours_explicit_name(self):
+        skills = jig.require_skills()
+        name, margin = jig.choose_skill(
+            "Use the debug skill. Orders return 500.", skills, ""
+        )
+        self.assertEqual(name, "debug")
+        self.assertEqual(margin, 1.0)
+
+    def test_expanduser_matches_readme_userprofile_contract(self):
+        # Guards: README's $env:USERPROFILE\git\jig shape is not home/git/jig.
+        text = (ROOT / "README.md").read_text(encoding="utf-8")
+        self.assertIn(r"$env:USERPROFILE\git\jig", text)
+        self.assertIn(r'python "$env:USERPROFILE\git\jig\bin\jig" link --user', text)
+        # Path.home() is what jig link --user uses; expanduser must agree.
+        self.assertEqual(Path("~").expanduser(), Path.home())
 
 
 class Scaffold(unittest.TestCase):

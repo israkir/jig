@@ -27,13 +27,13 @@ metadata:
 ---
 ```
 
-Put convention tables in `references/`. Put templates in `assets/`. The procedure cites those paths in backticks, for example `` `references/rest-rules.md` ``. `./bin/jig check` verifies the paths exist.
+Put convention tables in `references/`. Put templates in `assets/`. The procedure cites those paths in backticks, for example `` `references/rest-rules.md` ``. `./bin/jig check` verifies the paths exist, including a sibling skill cited as `` `../other-skill/references/file.md` `` (from a `references/` file, `../../other-skill/...`).
 
 Keep `SKILL.md` as steps: new project versus existing project, then inventory, then edits, then a command to run. Record app-specific exceptions in that repo's `AGENTS.md`. Do not instruct the agent to paste the reference into README or a tool rule.
 
 Set `metadata.distribute: "false"` when the skill applies only to this catalog (see `commit`).
 
-`description` starts with a third-person verb and says "Use when ...". Keep `SKILL.md` under 500 lines. A skill with `disable-model-invocation: true` also needs `agents/openai.yaml`. Every distributed skill has `evals/<id>.yaml`: three prompts that must load it, three that must not, and the first action.
+`description` starts with a third-person verb and says "Use when ...". Keep `SKILL.md` under 500 lines. A skill with `disable-model-invocation: true` also needs `agents/openai.yaml`. Every distributed skill has `evals/<id>.yaml`: three prompts that must load it, three that must not, and the first action. `./bin/jig check` fails on a missing key, fewer than three prompts in a list, a leftover `TODO`, or a prompt in both lists. `./bin/jig eval <id>` only prints the file. It does not run an agent.
 
 Then:
 
@@ -48,8 +48,9 @@ Add a row to the README standards table.
 ## Change a skill
 
 1. Edit the reference for a rule change, or `SKILL.md` for a procedure change.
-2. Bump `metadata.version` when behavior changes (minor or major). Typos are a patch.
-3. Run `./bin/jig check`.
+2. Bump `metadata.version` when behavior changes (minor or major). Typos are a patch. `jig check` fails when skill files change against `main` and the version does not.
+3. Keep Record/Verify endings in `new-skill/references/close.md`; cite that file instead of pasting a second copy.
+4. Run `./bin/jig check`.
 
 Published `name` values stay stable. The setup skill is `new-project`. The API audit is `audit-restful-api`.
 
@@ -60,7 +61,9 @@ Published `name` values stay stable. The setup skill is `new-project`. The API a
 | Command | Purpose |
 |---------|---------|
 | `list` | Print id, category, and description from frontmatter |
-| `check` | Names, descriptions, cited paths, and a single `.agents/skills` tree |
+| `check` | Names, descriptions, cited paths, contract rule ids, eval vocabulary, version bumps, and a single `.agents/skills` tree |
+| `eval <id>` | Print trigger prompts |
+| `eval <id> --run` | Score prompts against descriptions (optional `JIG_EVAL_CMD` for a model) |
 | `show <id>` | Print the procedure |
 | `show --full <id>` | Procedure plus references and assets |
 | `link <dir>` | Symlink distributed skills into that repo and point `.claude/skills` at them |
@@ -69,7 +72,6 @@ Published `name` values stay stable. The setup skill is `new-project`. The API a
 | `unlink [--user\|<dir>]` | Remove only links and copies that point into jig |
 | `doctor [--user\|<dir>]` | Report missing, broken, or stale links and the fix command |
 | `new <id> --category <c>` | Scaffold a skill and its eval file |
-| `eval <id>` | Print the skill's trigger prompts and expected first action |
 | `list --json` | Catalog as JSON |
 
 Where symlinks are unavailable (Windows without Developer Mode), `link` copies the skill and marks it with `.jig-copy`. `doctor` reports a stale copy; re-run `link` to refresh it.

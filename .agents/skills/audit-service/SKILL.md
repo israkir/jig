@@ -4,7 +4,7 @@ description: Audits an existing third-party integration against the service stan
 license: GPL-2.0
 compatibility: Cursor, Claude Code, ChatGPT Codex, and Antigravity via .agents/skills.
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
   category: dev
   tags: audit,integration,http,sdk,webhooks
 ---
@@ -42,8 +42,7 @@ An approved I2 row is one real sandbox request and its response, redacted. Where
 
 ## Record the contract
 
-Add or update this section in `AGENTS.md`. Create `CLAUDE.md` containing `@AGENTS.md` only when that file is missing.
-
+Follow `../new-skill/references/close.md`. Add or update this section in `AGENTS.md`. 
 ```markdown
 ## Services
 Service standard: `.agents/skills/audit-service/references/service-contract.md`
@@ -54,6 +53,5 @@ Exceptions:
 
 ## Verify
 
-Run the project's verify command once after the approved edits (`make check`, or the command `AGENTS.md` names). Report the command, what it printed, and, for an approved I2 row, the redacted status and body shape. A live call stays out of that command.
+Follow `../new-skill/references/close.md`. Run the project's verify command once after the approved edits (`make check`, or the command `AGENTS.md` names). Report the command, what it printed, and, for an approved I2 row, the redacted status and body shape. A live call stays out of that command.
 
-The audit is unfinished while a failing rule is neither fixed nor recorded under `## Exceptions` in `AGENTS.md`.

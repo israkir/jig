@@ -95,7 +95,7 @@ A visible time states its kind in sentence case. Unless the time is the user's o
 
 One Postgres 18 container, one role, one database, and one schema. The role, database, and schema are all `{{db}}`. The init script runs on an empty volume. `storage-reset` recreates the database on a volume that already has data.
 
-The schema standard is `../audit-database/references/database-contract.md`. Read it before adding a table, and answer the questions under Before a table in that change. Cite it from the project's `AGENTS.md`. Do not paste it.
+The schema standard is `../../audit-database/references/database-contract.md`. Read it before adding a table, and answer the questions under Before a table in that change. Cite it from the project's `AGENTS.md`. Do not paste it.
 
 Objects are schema-qualified. The migration connection pins `search_path=public`. The version table is `alembic_version_{{db}}` in `public`. Bind `127.0.0.1:5432` only.
 
@@ -119,7 +119,7 @@ Helm, Terraform, Kubernetes, and a cloud secret manager are an exception in that
 
 Copy this surface only when the user asks for secrets or SOPS. A new project that names no surface does not get it. Asking for production deployment does not copy this surface. Production runs the entrypoint in Delivery, and the production store is copied only with this surface.
 
-The standard is `../audit-secrets/references/secrets-contract.md`. Cite it from the project's `AGENTS.md`. Do not paste it.
+The standard is `../../audit-secrets/references/secrets-contract.md`. Cite it from the project's `AGENTS.md`. Do not paste it.
 
 SOPS + age holds real credentials. The loopback starter password stays in Compose and is not a store entry. Local and production are different files: `secrets/local.enc.yaml` and `secrets/production.enc.yaml`. `.sops.yaml` gives them different recipients. Do not generate a private key. Do not commit a decrypted store.
 
@@ -129,12 +129,12 @@ When the API and the database are both present, replace `apps/api/src/app/infras
 
 ## AGENTS.md
 
-`assets/AGENTS.md` is the starter. Set `{{surfaces}}` to the surfaces that were created. Add these rules when the surface exists:
+`assets/AGENTS.md` is the starter, including its Skills section. Copy that section as written. Set `{{surfaces}}` to the surfaces that were created. Add these rules when the surface exists:
 
 - API or web: cite `.agents/skills/audit-source-structure/references/source-structure.md`.
 - A surface that declares libraries, including the API and the web app: cite `.agents/skills/new-project/references/libraries.md`. A library you add is the newest stable release that resolves with the floors already declared in that manifest and passes `make check`.
-- API: domain code imports no framework and does no IO. HTTP lives in `app/api`. Postgres lives in `app/infrastructure`. Ruff line length is 100, and `uv run mypy` stays clean for `app`. The API listens on `127.0.0.1:8000`. A timestamp field's name states the moment: event, source publication, time this API served the payload, or a user action.
-- Web: the web app listens on `127.0.0.1:3000`. Browser calls go through this app's route handlers. A visible time states its kind and, unless it is the user's own action, its source.
+- API: cite `.agents/skills/audit-observability/references/observability-contract.md`. Domain code imports no framework and does no IO. HTTP lives in `app/api`. Postgres lives in `app/infrastructure`. Ruff line length is 100, and `uv run mypy` stays clean for `app`. The API listens on `127.0.0.1:8000`. A timestamp field's name states the moment: event, source publication, time this API served the payload, or a user action.
+- Web: cite `.agents/skills/audit-web/references/web-contract.md`. The web app listens on `127.0.0.1:3000`. Browser calls go through this app's route handlers. A visible time states its kind and, unless it is the user's own action, its source.
 - Database: cite `.agents/skills/audit-database/references/database-contract.md`. The database name, role, and schema are `{{db}}` on `127.0.0.1:5432`. A host other than loopback is refused. Objects are schema-qualified. The migration connection pins `search_path=public`. The version table is `alembic_version_{{db}}` in `public`. An applied revision is not edited.
 - API, web, or secrets: `.github/workflows/check.yml` runs `make check` and holds no age key. The host runs each `apps/<name>` entrypoint on `127.0.0.1`. Production includes the secrets surface and runs that same entrypoint with `APP_ENV=production`, the production store, and `sslmode=verify-full`. A Dockerfile at `apps/<name>/Dockerfile` is added only when the user asks to ship that process: pinned base, non-root user, healthcheck calling `GET /api/health`, process listening on all interfaces, `assets/dockerignore` copied to `apps/<name>/.dockerignore`, build context that app directory, built with the Compose container command. When the database is present, `be-migrate` runs once before the process starts and is not the container command. Helm, Terraform, Kubernetes, and a cloud secret manager are an exception.
 - Secrets: under Verify, cite `.agents/skills/audit-secrets/references/secrets-contract.md`. `APP_ENV` is unset or `production`. Unset keeps the loopback starter password, which is not in the store. `production` refuses that password, a missing `DATABASE_URL`, and a database URL without `sslmode=verify-full`. Agents do not read the age key, decrypt the store, or print secret values.

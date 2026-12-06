@@ -21,6 +21,10 @@ TODO
 
 TODO inventory, then a table, then wait for approval.
 
+## Record the contract
+
+Follow `../new-skill/references/close.md`. Add or update the section this skill names in `AGENTS.md`.
+
 ## Verify
 
-TODO commands to run and report.
+Follow `../new-skill/references/close.md`.

@@ -1,0 +1,10 @@
+skill: review-change
+should_trigger:
+  - Review this branch before I open the pull request.
+  - Check my diff against our standards and tell me if it is ready to merge.
+  - Review PR 42 and list the problems.
+should_not_trigger:
+  - Fix the failing checkout test.
+  - Audit this API against the REST standard.
+  - Draft the pull request message.
+first_action: Name the request behind the change in one line, read the diff and the files it touches, then read AGENTS.md and the contracts it cites. Make no edit.

@@ -1,0 +1,10 @@
+skill: design-change
+should_trigger:
+  - Write an ADR before we split the billing service out of the monolith.
+  - Should we store documents in Postgres or object storage? Decide and record it.
+  - Design how we will migrate the orders table to the new schema.
+should_not_trigger:
+  - Add CSV export for finance.
+  - Refactor the order service into layers without changing behaviour.
+  - Fix the null pointer when the cart is empty.
+first_action: Read AGENTS.md, docs/decisions.md, and the code the change would touch. Restate the force, ask any questions the repo cannot answer in one message, write the ADR into docs/decisions.md as Proposed, and stop for approval before any implementation edit.

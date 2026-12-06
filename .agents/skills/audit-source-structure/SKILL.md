@@ -4,7 +4,7 @@ description: Audits a repository's source tree against the source-structure stan
 license: GPL-2.0
 compatibility: Cursor, Claude Code, ChatGPT Codex, and Antigravity via .agents/skills.
 metadata:
-  version: "1.0.0"
+  version: "1.2.2"
   category: dev
   tags: audit,layout,python,fastapi,nextjs
 ---
@@ -46,14 +46,15 @@ Use the rule ids from the reference. A rule that passes still gets a row, with i
 
 ## Fix the approved rows
 
+Moving code is a refactor: use the refactor skill, with its tests-first steps, so behaviour stays the same.
+
 Edit only the rows the user approved, in the order the reference lists the rules. Move a module into the package the contract names. Leave its behaviour as it is. A new directory under `src/` that the contract does not list waits for an exception in `AGENTS.md`.
 
 Extend the tree that exists. Do not add a second service directory beside one that already serves that role.
 
 ## Record the contract
 
-Add or update this section in `AGENTS.md`. Create `CLAUDE.md` containing `@AGENTS.md` only when that file is missing.
-
+Follow `../new-skill/references/close.md`. Add or update this section in `AGENTS.md`. 
 ```markdown
 ## Source
 Source structure: `.agents/skills/audit-source-structure/references/source-structure.md`
@@ -65,6 +66,5 @@ Exceptions:
 
 ## Verify
 
-When a Python module moved, run the project's lint and type check (`uv run ruff check`, `uv run mypy`, or the `make` target that wraps them) and the tests for that package. When a TypeScript module moved, run the project's type check and unit tests. Report the commands and what they printed. When the inventory found no move to make, say that no check was run.
+Follow `../new-skill/references/close.md`. When a Python module moved, run the project's lint and type check (`uv run ruff check`, `uv run mypy`, or the `make` target that wraps them) and the tests for that package. When a TypeScript module moved, run the project's type check and unit tests. Report the commands and what they printed. When the inventory found no move to make, say that no check was run.
 
-The audit is unfinished while a failing rule is neither fixed nor recorded under `## Exceptions` in `AGENTS.md`.

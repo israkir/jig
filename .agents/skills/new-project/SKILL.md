@@ -4,7 +4,7 @@ description: Scaffolds a minimal working API, web app, database, or any combinat
 license: GPL-2.0
 compatibility: Cursor, Claude Code, ChatGPT Codex, and Antigravity via .agents/skills.
 metadata:
-  version: "1.12.0"
+  version: "1.17.0"
   category: dev
   tags: project,scaffold,makefile,fastapi,nextjs,postgres,sops,ci
 ---
@@ -38,7 +38,7 @@ The repository has none of these surfaces yet.
 1. Copy the files for each chosen surface from `assets/`. The map is in `references/layout.md`. When the API or the web surface is included, follow the source-structure standard that `references/layout.md` cites. When the database surface is included, follow the database standard that `references/layout.md` cites. Do not paste either standard into the project.
 2. Replace `{{slug}}`, `{{db}}`, and `{{title}}` in every copied file.
 3. Copy `assets/Makefile` to `Makefile`. Remove every target the project does not have, using the trim list in `references/makefile.md`.
-4. Write `AGENTS.md` from `assets/AGENTS.md` and `CLAUDE.md` from `assets/CLAUDE.md`. Replace `{{surfaces}}` with the chosen surfaces. Keep the Commands, Verify, Conventions, and Exceptions sections.
+4. Write `AGENTS.md` from `assets/AGENTS.md` and `CLAUDE.md` from `assets/CLAUDE.md`. Replace `{{surfaces}}` with the chosen surfaces. Keep the Commands, Verify, Conventions, Skills, and Exceptions sections.
 5. Copy `assets/gitignore` to `.gitignore` and `assets/README.md` to `README.md`.
 6. When the API, the web app, or secrets is included, copy `assets/github/workflows/check.yml` to `.github/workflows/check.yml`.
 7. `chmod +x postgres/initdb/00-init-database.sh` when the database surface is included.
@@ -47,7 +47,7 @@ The repository has none of these surfaces yet.
 
 ## Existing repository
 
-Inventory first. Add a missing surface from the same assets. Keep a working target, app, or compose file. Add the missing help lines and recipes from `references/makefile.md`. Append any line of `assets/gitignore` that `.gitignore` lacks. When the web app is present and `apps/web/.prettierignore` is missing, copy `assets/web/.prettierignore` there. When the API, the web app, or secrets is present and `.github/workflows/check.yml` is missing, copy `assets/github/workflows/check.yml` there. Record the surfaces in `AGENTS.md`. When the new surface adds dependencies, raise those floors as `references/libraries.md` describes. Leave a floor the repository already had.
+Inventory first. Add a missing surface from the same assets. Keep a working target, app, or compose file. Add the missing help lines and recipes from `references/makefile.md`. Append any line of `assets/gitignore` that `.gitignore` lacks. When the web app is present and `apps/web/.prettierignore` is missing, copy `assets/web/.prettierignore` there. When the API, the web app, or secrets is present and `.github/workflows/check.yml` is missing, copy `assets/github/workflows/check.yml` there. Record the surfaces in `AGENTS.md`, and add the Skills section from `assets/AGENTS.md` when it is missing. When the new surface adds dependencies, raise those floors as `references/libraries.md` describes. Leave a floor the repository already had.
 
 ## Link the project
 

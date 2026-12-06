@@ -75,7 +75,7 @@ A library does not gain empty layer packages. When a library has adapters, pure 
 
 ## S4. Web app
 
-Next.js App Router. React components. Configuration stays at `apps/web/`. Application code stays in `src/`, which keeps it apart from `package.json` and `next.config`.
+Next.js App Router. React components. Configuration stays at `apps/web/`. Application code stays in `src/`, which keeps it apart from `package.json` and `next.config`. Accessibility, fetching, client state, and performance budgets follow `../../audit-web/references/web-contract.md`.
 
 ```
 apps/web/src/app/                         routes
@@ -115,3 +115,7 @@ A function with branches lives in `lib/` or in the route's `_lib/`, with its tes
 ## S5. Tests
 
 Python tests are `tests/test_*.py` next to `src/`, outside the import package. TypeScript tests are `*.test.ts` beside the module they guard. An end-to-end suite is `e2e/`. Application code imports nothing from it.
+
+## Evidence
+
+S1: the service and library directories. S2: `src/` beside `tests/`, and the import name. S3: the composition root and one route's imports. S4: the web `src/app` tree and where a change was placed. S5: the test paths.

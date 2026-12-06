@@ -4,14 +4,14 @@ description: Finds the root cause of a failure from a reproduction and observed 
 license: GPL-2.0
 compatibility: Cursor, Claude Code, ChatGPT Codex, and Antigravity via .agents/skills.
 metadata:
-  version: "1.0.0"
+  version: "1.2.0"
   category: dev
   tags: debug,bugs,root-cause,regression
 ---
 
 # Debug
 
-The standard is `references/debugging-contract.md`. Read it before changing code to fix a failure. That file is the only copy. Cite it from `AGENTS.md`. Do not paste the rules into a second style guide or tool-specific rule file. The regression test follows the write-tests skill.
+The standard is `references/debugging-contract.md`. Read it before changing code to fix a failure. That file is the only copy. Cite it from `AGENTS.md`. Do not paste the rules into a second style guide or tool-specific rule file. The regression test follows the write-tests skill. When logs, the error envelope, or health checks are missing, use the audit-observability skill so the evidence exists.
 
 Do not start from the code and tell a story. Start from the failure and observe it.
 
@@ -54,7 +54,7 @@ Cost and risk: <what it hides, what can still fail>
 Real fix: <what it would take>
 ```
 
-Wait for approval. After approval, mark the code with a comment that says `WORKAROUND` and names the root cause, and record the real fix as a follow-up where the project tracks work. Never present a workaround as the fix.
+Wait for approval. After approval, mark the code with a comment that says `WORKAROUND` and names the root cause, and record the `WORKAROUND` line under `## Exceptions` in `AGENTS.md` with a review date, and the real fix as a follow-up where the project tracks work. Never present a workaround as the fix.
 
 ## Intermittent failures
 

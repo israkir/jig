@@ -4,7 +4,7 @@ description: Audits a project's tests against the testing standard, including su
 license: GPL-2.0
 compatibility: Cursor, Claude Code, ChatGPT Codex, and Antigravity via .agents/skills.
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
   category: dev
   tags: audit,tests,pytest,vitest
 ---
@@ -62,8 +62,7 @@ Edit only the rows the user approved.
 
 ## Record the contract
 
-Add or update this line under `## Verify` in `AGENTS.md`. Create `CLAUDE.md` containing `@AGENTS.md` only when that file is missing.
-
+Follow `../new-skill/references/close.md`. Add or update this line under `## Verify` in `AGENTS.md`. 
 ```markdown
 Tests: `.agents/skills/audit-tests/references/testing-contract.md`
 ```
@@ -72,6 +71,6 @@ A stack that cannot follow a tier or a runner is one line under `## Exceptions`.
 
 ## Verify
 
-Run the project's verify command once after the approved edits (`make check`, or the command `AGENTS.md` names). Report the commands, the test count, and the runtime before and after. Every deletion is listed with its reason.
+Follow `../new-skill/references/close.md`. Run the project's verify command once after the approved edits (`make check`, or the command `AGENTS.md` names). Report the commands, the test count, and the runtime before and after. Every deletion is listed with its reason.
 
 The audit is unfinished while a finding is neither fixed nor recorded under `## Exceptions` in `AGENTS.md`.

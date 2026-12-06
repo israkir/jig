@@ -19,6 +19,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SKILLS_DIR = ROOT / ".agents" / "skills"
 NAME_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 CITE_RE = re.compile(r"`((?:references|assets)/[^`]+)`")
+SIBLING_CITE_RE = re.compile(r"`(\.\./[^`\s]+\.md)`")
 CATEGORY_ORDER = {"product": 0, "dev": 1, "api": 2, "database": 3, "agents": 4, "repo": 5}
 ALLOWED_KEYS = {
     "name",
@@ -497,12 +498,140 @@ def cmd_new(skill_id: str, category: str) -> None:
     print("Replace every TODO, add a README row, then run ./bin/jig check.")
 
 
-def cmd_eval(skill_id: str) -> None:
-    find_skill(require_skills(), skill_id)
+STOPWORDS = {
+    "a", "an", "the", "and", "or", "to", "of", "in", "on", "for", "with", "when",
+    "use", "this", "that", "it", "is", "are", "be", "as", "by", "from", "at",
+    "into", "our", "your", "their", "its", "how", "what", "which", "who", "we",
+    "you", "i", "me", "my", "do", "does", "did", "can", "could", "should", "would",
+    "against", "before", "after", "only", "not", "no", "yes", "all", "any", "each",
+}
+
+
+def parse_eval_file(text: str) -> tuple[dict[str, list[str]], dict[str, str]]:
+    lists: dict[str, list[str]] = {}
+    scalars: dict[str, str] = {}
+    current = ""
+    for line in text.splitlines():
+        item = re.match(r"\s+-\s+(.*\S)\s*$", line)
+        key = re.match(r"([a-z_]+):\s*(.*)$", line)
+        if key:
+            current = key.group(1)
+            if key.group(2):
+                scalars[current] = key.group(2).strip()
+            else:
+                lists[current] = []
+        elif item and current in lists:
+            lists[current].append(item.group(1))
+    return lists, scalars
+
+
+def tokens(text: str) -> set[str]:
+    words = re.findall(r"[a-z0-9]+", text.lower())
+    return {word for word in words if len(word) > 2 and word not in STOPWORDS}
+
+
+def jaccard(left: set[str], right: set[str]) -> float:
+    if not left or not right:
+        return 0.0
+    return len(left & right) / len(left | right)
+
+
+def cmd_eval(skill_id: str, run: bool = False) -> None:
+    skills = require_skills()
+    find_skill(skills, skill_id)
     path = ROOT / "evals" / f"{skill_id}.yaml"
     if not path.is_file():
         die([f"missing evals/{skill_id}.yaml"])
-    print_body(path.read_text(encoding="utf-8"))
+    text = path.read_text(encoding="utf-8")
+    if not run:
+        print_body(text)
+        return
+    lists, _ = parse_eval_file(text)
+    errors = run_eval_prompts(skill_id, lists, skills)
+    if errors:
+        die(errors)
+    trigger = len(lists.get("should_trigger", []))
+    avoid = len(lists.get("should_not_trigger", []))
+    print(f"ok  eval {skill_id}: {trigger} trigger, {avoid} avoid (lexical)")
+
+
+def run_eval_prompts(
+    skill_id: str, lists: dict[str, list[str]], skills: list[Skill]
+) -> list[str]:
+    """Score each prompt against skill descriptions. Optional model via JIG_EVAL_CMD.
+
+    Lexical mismatches with a low margin are printed as weak and do not fail, so
+    --run stays useful without a model. A model reply or an explicit skill name
+    always fails on mismatch.
+    """
+    custom = os.environ.get("JIG_EVAL_CMD", "").strip()
+    strict = bool(custom) or os.environ.get("JIG_EVAL_STRICT", "").strip() in {
+        "1",
+        "true",
+        "yes",
+    }
+    errors: list[str] = []
+    for prompt in lists.get("should_trigger", []):
+        chosen, margin = choose_skill(prompt, skills, custom)
+        if chosen != skill_id:
+            message = (
+                f"evals/{skill_id}.yaml: should_trigger {prompt!r} loaded {chosen!r}"
+            )
+            if strict or margin >= 0.15:
+                errors.append(message)
+            else:
+                print(f"weak: {message} (margin {margin:.2f})")
+    for prompt in lists.get("should_not_trigger", []):
+        chosen, margin = choose_skill(prompt, skills, custom)
+        if chosen == skill_id:
+            message = (
+                f"evals/{skill_id}.yaml: should_not_trigger {prompt!r} loaded {skill_id!r}"
+            )
+            if strict or margin >= 0.15:
+                errors.append(message)
+            else:
+                print(f"weak: {message} (margin {margin:.2f})")
+    return errors
+
+
+def choose_skill(prompt: str, skills: list[Skill], custom_cmd: str) -> tuple[str, float]:
+    """Return (skill name, confidence). Confidence is 1.0 for an explicit name or model hit."""
+    lowered = prompt.lower().replace("_", "-")
+    explicit = re.search(r"\b(?:use|with) the ([a-z0-9-]+) skill\b", lowered)
+    if explicit:
+        name = explicit.group(1)
+        if any(skill.name == name for skill in skills):
+            return name, 1.0
+    if custom_cmd:
+        import subprocess
+
+        catalog = "\n".join(f"{skill.name}: {skill.description}" for skill in skills)
+        payload = f"Catalog:\n{catalog}\n\nPrompt:\n{prompt}\n\nReply with only the skill name.\n"
+        result = subprocess.run(
+            custom_cmd,
+            input=payload,
+            check=False,
+            capture_output=True,
+            text=True,
+            shell=True,
+        )
+        if result.returncode == 0:
+            reply = result.stdout.strip().splitlines()
+            if reply:
+                name = reply[-1].strip().strip("`")
+                if any(skill.name == name for skill in skills):
+                    return name, 1.0
+    prompt_tokens = tokens(prompt)
+    scored: list[tuple[float, str]] = []
+    for skill in skills:
+        score = jaccard(prompt_tokens, tokens(f"{skill.name.replace('-', ' ')} {skill.description}"))
+        if skill.name in lowered:
+            score += 0.5
+        scored.append((score, skill.name))
+    scored.sort(reverse=True)
+    best_score, best_name = scored[0]
+    second = scored[1][0] if len(scored) > 1 else 0.0
+    return best_name, best_score - second
 
 
 def validate_readme(skills: list[Skill]) -> list[str]:
@@ -515,6 +644,335 @@ def validate_readme(skills: list[Skill]) -> list[str]:
     errors = [f"README.md: no row for skill {name}" for name in sorted(wanted - listed)]
     known = {skill.name for skill in skills}
     errors += [f"README.md: lists unknown skill {name}" for name in sorted(listed - known)]
+    errors.extend(validate_readme_windows_link(text))
+    return errors
+
+
+def validate_readme_windows_link(text: str) -> list[str]:
+    """The PowerShell clone path must keep USERPROFILE and bin\\jig link --user."""
+    block = re.search(r"```powershell\n(.*?)```", text, re.S)
+    if not block:
+        return ["README.md: missing PowerShell link block"]
+    body = block.group(1)
+    errors: list[str] = []
+    if "$env:USERPROFILE" not in body:
+        errors.append("README.md: PowerShell block must use $env:USERPROFILE")
+    if "bin\\jig" not in body and "bin/jig" not in body:
+        errors.append("README.md: PowerShell block must call bin/jig")
+    if "link --user" not in body:
+        errors.append("README.md: PowerShell block must run link --user")
+    return errors
+
+
+def validate_eval(skill: Skill, skills: list[Skill] | None = None) -> list[str]:
+    path = ROOT / "evals" / f"{skill.name}.yaml"
+    if not path.is_file():
+        return []
+    rel = path.relative_to(ROOT)
+    text = path.read_text(encoding="utf-8")
+    errors: list[str] = []
+    lists, scalars = parse_eval_file(text)
+    if scalars.get("skill") != skill.name:
+        errors.append(f"{rel}: skill must be {skill.name}")
+    for name in ("should_trigger", "should_not_trigger"):
+        if len(lists.get(name, [])) < 3:
+            errors.append(f"{rel}: {name} needs at least 3 prompts")
+    if not scalars.get("first_action"):
+        errors.append(f"{rel}: first_action is required")
+    if "TODO" in text:
+        errors.append(f"{rel}: replace every TODO")
+    overlap = set(lists.get("should_trigger", [])) & set(lists.get("should_not_trigger", []))
+    for prompt in sorted(overlap):
+        errors.append(f"{rel}: prompt is in both lists: {prompt}")
+    if skills:
+        errors.extend(validate_eval_vocabulary(rel, skill, lists, skills))
+    return errors
+
+
+def validate_eval_vocabulary(
+    rel: Path, skill: Skill, lists: dict[str, list[str]], skills: list[Skill]
+) -> list[str]:
+    """Flag prompts that look more like a neighbour than like this skill."""
+    errors: list[str] = []
+    own = tokens(f"{skill.name} {skill.description}")
+    others = [
+        (other.name, tokens(f"{other.name} {other.description}"))
+        for other in skills
+        if other.name != skill.name and other.distributed
+    ]
+    for prompt in lists.get("should_trigger", []):
+        prompt_tokens = tokens(prompt)
+        own_score = jaccard(prompt_tokens, own)
+        for name, other_tokens in others:
+            other_score = jaccard(prompt_tokens, other_tokens)
+            if other_score >= 0.34 and other_score > own_score + 0.08:
+                errors.append(
+                    f"{rel}: should_trigger {prompt!r} overlaps {name} "
+                    f"({other_score:.2f}) more than {skill.name} ({own_score:.2f})"
+                )
+                break
+    for prompt in lists.get("should_not_trigger", []):
+        prompt_tokens = tokens(prompt)
+        own_score = jaccard(prompt_tokens, own)
+        best_other = 0.0
+        best_name = ""
+        for name, other_tokens in others:
+            score = jaccard(prompt_tokens, other_tokens)
+            if score > best_other:
+                best_other = score
+                best_name = name
+        # A negative example that looks like this skill more than any neighbour
+        # is likely to load this skill in practice.
+        if own_score >= 0.34 and own_score > best_other + 0.08:
+            errors.append(
+                f"{rel}: should_not_trigger {prompt!r} overlaps {skill.name} "
+                f"({own_score:.2f}) more than neighbours"
+                + (f" (best {best_name} {best_other:.2f})" if best_name else "")
+            )
+        # A negative that is a near-copy of another skill's description should
+        # still be distinct from this skill's description; if both are high,
+        # the two skills are too alike for the eval to separate them.
+        elif best_other >= 0.4 and own_score >= 0.3:
+            errors.append(
+                f"{rel}: should_not_trigger {prompt!r} overlaps both {skill.name} "
+                f"({own_score:.2f}) and {best_name} ({best_other:.2f}); "
+                f"sharpen the descriptions"
+            )
+    return errors
+
+
+def git_output(*args: str) -> str | None:
+    import subprocess
+
+    try:
+        result = subprocess.run(
+            ["git", *args],
+            cwd=ROOT,
+            check=False,
+            capture_output=True,
+            text=True,
+        )
+    except OSError:
+        return None
+    if result.returncode != 0:
+        return None
+    return result.stdout
+
+
+def version_base_ref() -> str | None:
+    for candidate in (
+        os.environ.get("JIG_VERSION_BASE", "").strip(),
+        "origin/main",
+        "main",
+    ):
+        if not candidate:
+            continue
+        if git_output("rev-parse", "--verify", candidate) is not None:
+            return candidate
+    return None
+
+
+def validate_version_bumps(skills: list[Skill]) -> list[str]:
+    """Fail when a skill file changed against the base ref but metadata.version did not."""
+    base = version_base_ref()
+    if not base:
+        return []
+    merge_base = git_output("merge-base", "HEAD", base)
+    if not merge_base:
+        return []
+    merge_base = merge_base.strip()
+    diff = git_output("diff", "--name-only", f"{merge_base}...HEAD")
+    if diff is None:
+        return []
+    changed = {line.strip().replace("\\", "/") for line in diff.splitlines() if line.strip()}
+    # Also include unstaged/staged worktree changes so local check catches bumps.
+    for extra in ("diff", "--name-only"), ("diff", "--name-only", "--cached"):
+        out = git_output(*extra)
+        if out:
+            changed.update(line.strip().replace("\\", "/") for line in out.splitlines() if line.strip())
+    errors: list[str] = []
+    for skill in skills:
+        prefix = f".agents/skills/{skill.name}/"
+        touched = sorted(path for path in changed if path.startswith(prefix))
+        if not touched:
+            continue
+        skill_md = f"{prefix}SKILL.md"
+        old = git_output("show", f"{merge_base}:{skill_md}")
+        if old is None:
+            # New skill: version exists by construction.
+            continue
+        try:
+            old_meta, _ = parse_frontmatter(old)
+        except ValueError:
+            continue
+        old_version = str((old_meta.get("metadata") or {}).get("version", ""))
+        new_version = str(skill.metadata.get("version", ""))
+        if old_version == new_version:
+            errors.append(
+                f"{skill_md}: files changed ({', '.join(Path(p).name for p in touched)}) "
+                f"but metadata.version is still {new_version!r}"
+            )
+    return errors
+
+
+RULE_DEF_RE = re.compile(r"^(?:\| ([A-Z]\d{1,2}) \||## ([A-Z]\d{1,2})\b)", re.M)
+RULE_ID_RE = re.compile(r"\b([A-Z]\d{1,2})\b")
+RULE_RANGE_RE = re.compile(r"\b([A-Z]\d{1,2})\s*(?:to|through|–|—|-)\s*([A-Z]\d{1,2})\b")
+
+
+def rule_ids(text: str) -> list[str]:
+    found = []
+    for match in RULE_DEF_RE.finditer(text):
+        found.append(match.group(1) or match.group(2))
+    return found
+
+
+def cited_ids(text: str) -> set[str]:
+    found: set[str] = set()
+
+    def repl(match: re.Match[str]) -> str:
+        left, right = match.group(1), match.group(2)
+        if left[0] != right[0]:
+            return match.group(0)
+        start, end = int(left[1:]), int(right[1:])
+        if start < 1 or end < start or end - start > 40:
+            return match.group(0)
+        for number in range(start, end + 1):
+            found.add(f"{left[0]}{number}")
+        return " "
+
+    rest = RULE_RANGE_RE.sub(repl, text)
+    found.update(RULE_ID_RE.findall(rest))
+    return found
+
+
+def evidence_section(text: str) -> str | None:
+    match = re.search(r"^## Evidence\s*$", text, re.M)
+    if not match:
+        return None
+    rest = text[match.end() :]
+    nxt = re.search(r"^## ", rest, re.M)
+    if nxt:
+        rest = rest[: nxt.start()]
+    return rest
+
+
+def format_ids(ids: list[str]) -> str:
+    if not ids:
+        return ""
+    parts: list[str] = []
+    run = [ids[0]]
+    for rule_id in ids[1:]:
+        prev = run[-1]
+        if rule_id[0] == prev[0] and int(rule_id[1:]) == int(prev[1:]) + 1:
+            run.append(rule_id)
+        else:
+            parts.append(run[0] if len(run) == 1 else f"{run[0]}–{run[-1]}")
+            run = [rule_id]
+    parts.append(run[0] if len(run) == 1 else f"{run[0]}–{run[-1]}")
+    return ", ".join(parts)
+
+
+def validate_contract(rel: str, text: str) -> list[str]:
+    ids = rule_ids(text)
+    if not ids:
+        return []
+    errors: list[str] = []
+    seen: set[str] = set()
+    for rule_id in ids:
+        if rule_id in seen:
+            errors.append(f"{rel}: duplicate rule {rule_id}")
+        seen.add(rule_id)
+    grouped: dict[str, list[str]] = {}
+    for rule_id in ids:
+        grouped.setdefault(rule_id[0], []).append(rule_id)
+    for letter, group in grouped.items():
+        expected = [f"{letter}{number}" for number in range(1, len(group) + 1)]
+        if group != expected:
+            errors.append(
+                f"{rel}: {letter} rules are {format_ids(group)}, expected {format_ids(expected)}"
+            )
+    evidence = evidence_section(text)
+    if evidence is None:
+        errors.append(f"{rel}: Evidence omits {', '.join(ids)}")
+    else:
+        covered = cited_ids(evidence)
+        missing = [rule_id for rule_id in ids if rule_id not in covered]
+        if missing:
+            errors.append(f"{rel}: Evidence omits {', '.join(missing)}")
+    return errors
+
+
+def unknown_rule_cites(rel: str, text: str, defined: set[str]) -> list[str]:
+    prefixes = {rule_id[0] for rule_id in defined}
+    if not prefixes:
+        return []
+    unknown = sorted(
+        (
+            rule_id
+            for rule_id in cited_ids(text)
+            if rule_id[0] in prefixes and rule_id not in defined
+        ),
+        key=lambda rule_id: (rule_id[0], int(rule_id[1:])),
+    )
+    if not unknown:
+        return []
+    return [f"{rel}: cites {', '.join(unknown)}, which is not in its contract"]
+
+
+def contract_texts(skill: Skill) -> list[tuple[Path, str]]:
+    files = [skill.skill_md]
+    refs = skill.directory / "references"
+    if refs.is_dir():
+        files.extend(sorted(refs.glob("*.md")))
+    texts = [(path, path.read_text(encoding="utf-8")) for path in files]
+    seen = {path.resolve() for path, _ in texts}
+    extra: list[tuple[Path, str]] = []
+    for path, text in texts:
+        cited = [skill.directory / rel for rel in CITE_RE.findall(text)]
+        cited += [path.parent / rel for rel in SIBLING_CITE_RE.findall(text)]
+        for target in cited:
+            if not target.is_file() or target.suffix != ".md":
+                continue
+            resolved = target.resolve()
+            if resolved in seen:
+                continue
+            seen.add(resolved)
+            extra.append((resolved, resolved.read_text(encoding="utf-8")))
+    return texts + extra
+
+
+def validate_skill_contracts(skill: Skill) -> list[str]:
+    texts = contract_texts(skill)
+    defined: set[str] = set()
+    errors: list[str] = []
+    own = {skill.skill_md.resolve()}
+    refs = skill.directory / "references"
+    if refs.is_dir():
+        own.update(path.resolve() for path in refs.glob("*.md"))
+    for path, text in texts:
+        ids = rule_ids(text)
+        defined.update(ids)
+        if path.resolve() in own and ids:
+            errors.extend(validate_contract(str(path.relative_to(ROOT)), text))
+    for path, text in texts:
+        if path.resolve() not in own:
+            continue
+        errors.extend(unknown_rule_cites(str(path.relative_to(ROOT)), text, defined))
+    return errors
+
+
+def validate_sibling_cites(skill: Skill) -> list[str]:
+    errors: list[str] = []
+    files = [(skill.skill_md, skill.directory, skill.body)]
+    refs = skill.directory / "references"
+    if refs.is_dir():
+        for ref in sorted(refs.glob("*.md")):
+            files.append((ref, ref.parent, ref.read_text(encoding="utf-8")))
+    for path, base, text in files:
+        for cited in SIBLING_CITE_RE.findall(text):
+            if not (base / cited).resolve().exists():
+                errors.append(f"{path.relative_to(ROOT)}: missing {cited}")
     return errors
 
 
@@ -550,6 +1008,8 @@ def validate_skill(skill: Skill) -> list[str]:
             errors.append(f"{rel}: explicit-invoke skill needs agents/openai.yaml")
     if skill.distributed and not (ROOT / "evals" / f"{skill.name}.yaml").is_file():
         errors.append(f"{rel}: missing evals/{skill.name}.yaml")
+    errors.extend(validate_sibling_cites(skill))
+    errors.extend(validate_skill_contracts(skill))
     return errors
 
 
@@ -557,7 +1017,9 @@ def cmd_check() -> None:
     skills, errors = load_skills()
     for skill in skills:
         errors.extend(validate_skill(skill))
+        errors.extend(validate_eval(skill, skills))
     errors.extend(validate_readme(skills))
+    errors.extend(validate_version_bumps(skills))
     claude_md = (ROOT / "CLAUDE.md").read_text(encoding="utf-8").strip() if (ROOT / "CLAUDE.md").is_file() else ""
     if claude_md != "@AGENTS.md":
         errors.append("CLAUDE.md must contain only @AGENTS.md")
@@ -579,7 +1041,7 @@ def cmd_check() -> None:
             )
     if errors:
         die(errors)
-    print(f"ok  {len(skills)} skills, catalog is SKILL.md frontmatter")
+    print(f"ok  {len(skills)} skills, catalog and contracts agree")
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -591,7 +1053,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     list_p = sub.add_parser("list", help="List skills from SKILL.md frontmatter")
     list_p.add_argument("--json", action="store_true", help="Machine-readable output")
-    sub.add_parser("check", help="Check that skills, pointers, and the catalog agree")
+    sub.add_parser("check", help="Check that skills, pointers, contracts, and the catalog agree")
 
     show = sub.add_parser("show", help="Print a skill body")
     show.add_argument("id")
@@ -623,8 +1085,16 @@ def build_parser() -> argparse.ArgumentParser:
     new.add_argument("id")
     new.add_argument("--category", required=True)
 
-    ev = sub.add_parser("eval", help="Print a skill's trigger prompts and first action")
+    ev = sub.add_parser(
+        "eval",
+        help="Print a skill's trigger prompts, or score them with --run",
+    )
     ev.add_argument("id")
+    ev.add_argument(
+        "--run",
+        action="store_true",
+        help="Score each prompt against skill descriptions (set JIG_EVAL_CMD for a model)",
+    )
     return parser
 
 
@@ -651,7 +1121,7 @@ def main(argv: list[str] | None = None) -> None:
     elif args.command == "new":
         cmd_new(args.id, args.category)
     elif args.command == "eval":
-        cmd_eval(args.id)
+        cmd_eval(args.id, bool(getattr(args, "run", False)))
     else:
         parser.error(f"unknown command {args.command}")
 

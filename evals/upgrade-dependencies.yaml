@@ -1,0 +1,10 @@
+skill: upgrade-dependencies
+should_trigger:
+  - Upgrade all dependencies in the web app to the latest versions.
+  - Bump pytest and ruff, and fix whatever breaks.
+  - Add the httpx library to the API.
+should_not_trigger:
+  - Check our dependencies for unused or vulnerable packages.
+  - Refactor the order service.
+  - The checkout test fails on CI. Find out why.
+first_action: Run the verify command and record it green, then read the newest stable release of each target from its registry and write the group plan before editing a manifest.

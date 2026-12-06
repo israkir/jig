@@ -1,0 +1,10 @@
+skill: audit-observability
+should_trigger:
+  - Audit our structured logging and request ids.
+  - Check that /api/health and /api/ready follow the standard.
+  - The error JSON shape is inconsistent. Audit the envelope.
+should_not_trigger:
+  - Use the debug skill. Orders return 500 when the cart is empty.
+  - Audit the orders API for authorization gaps.
+  - Check how secrets are stored with SOPS.
+first_action: Find the log helper, error handler, and health routes, send or read one local request, build the rule table, and wait for approval before editing.

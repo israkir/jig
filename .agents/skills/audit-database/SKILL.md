@@ -4,7 +4,7 @@ description: Audits a Postgres schema against the database standard, covering co
 license: GPL-2.0
 compatibility: Cursor, Claude Code, ChatGPT Codex, and Antigravity via .agents/skills.
 metadata:
-  version: "1.2.0"
+  version: "1.2.1"
   category: database
   tags: audit,database,postgres,schema,indexes
 ---
@@ -55,8 +55,7 @@ Extend the project's migration chain. Do not add a second schema tool.
 
 ## Record the contract
 
-Add or update this section in `AGENTS.md`. Create `CLAUDE.md` containing `@AGENTS.md` only when that file is missing.
-
+Follow `../new-skill/references/close.md`. Add or update this section in `AGENTS.md`. 
 ```markdown
 ## Database
 Database standard: `.agents/skills/audit-database/references/database-contract.md`
@@ -67,6 +66,5 @@ Exceptions:
 
 ## Verify
 
-Run the project's migration check on a clone when the database is reachable (`alembic upgrade head`, `alembic check`, or the `make` target that wraps them). Report the command and what it printed. When no database is reachable, report the static inventory and say the upgrade was not run.
+Follow `../new-skill/references/close.md`. Run the project's migration check on a clone when the database is reachable (`alembic upgrade head`, `alembic check`, or the `make` target that wraps them). Report the command and what it printed. When no database is reachable, report the static inventory and say the upgrade was not run.
 
-The audit is unfinished while a failing rule is neither fixed nor recorded under `## Exceptions` in `AGENTS.md`.

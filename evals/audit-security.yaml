@@ -1,0 +1,10 @@
+skill: audit-security
+should_trigger:
+  - Security-review the orders API before launch.
+  - Check this app for auth and injection problems.
+  - Can one user read another user's data here? Audit it.
+should_not_trigger:
+  - Audit where secrets are stored with SOPS.
+  - Review this branch before I open the pull request.
+  - Audit this API against the REST standard.
+first_action: List the trust boundaries and the auth mechanism, follow one request from each boundary to the data, then build the rule, status, evidence, proposed change table and wait for approval. Probe nothing outside the local copy.

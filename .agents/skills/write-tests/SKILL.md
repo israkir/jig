@@ -4,7 +4,7 @@ description: Writes a test only when it guards one named break in product behavi
 license: GPL-2.0
 compatibility: Cursor, Claude Code, ChatGPT Codex, and Antigravity via .agents/skills.
 metadata:
-  version: "1.3.0"
+  version: "1.3.2"
   category: dev
   tags: tests,pytest,vitest
 ---
@@ -25,15 +25,15 @@ Write the test first, and only when it guards product behaviour. A test that fai
 
 ## Bug fix
 
-Write a regression test that fails before the fix and passes after it. The failure is the one the `Guards:` comment names. Do not skip, delete, or weaken a test to get green. `skip`, `xfail`, and `.only` are weakening.
+Write a regression test that fails before the fix and passes after it. When the cause is unknown, use the debug skill first. The failure is the one the `Guards:` comment names. Do not skip, delete, or weaken a test to get green. `skip`, `xfail`, and `.only` are weakening.
 
 ## Refactor, copy, style, docs, config
 
-No new test. Existing tests pass unchanged.
+No new test. Existing tests pass unchanged. For a restructure, use the refactor skill.
 
 ## Record the contract
 
-Add or update this line under `## Verify` in `AGENTS.md`. Create `CLAUDE.md` containing `@AGENTS.md` only when that file is missing.
+Follow `../new-skill/references/close.md`. Add or update this line under `## Verify` in `AGENTS.md`.
 
 ```markdown
 Tests: `.agents/skills/audit-tests/references/testing-contract.md`
@@ -43,6 +43,6 @@ A stack that cannot follow a tier or a runner is one line under `## Exceptions`.
 
 ## Verify
 
-While working, run only the affected file or a selection. Before finishing, run the project's verify command once (`make check`, or the command `AGENTS.md` names). Report the commands and their results.
+Follow `../new-skill/references/close.md`. While working, run only the affected file or a selection. Before finishing, run the project's verify command once (`make check`, or the command `AGENTS.md` names). Report the commands and their results.
 
 A test that contradicts a new requirement is rewritten, and the summary names that requirement. When you cannot name one, the production code is what changes.

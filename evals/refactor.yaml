@@ -1,0 +1,10 @@
+skill: refactor
+should_trigger:
+  - Refactor the order service. It is too long and mixes layers.
+  - Extract the duplicated pricing logic into one function.
+  - Clean up and restructure this module without changing behaviour.
+should_not_trigger:
+  - The checkout test fails on CI but passes locally. Find out why.
+  - Add CSV export to the orders page.
+  - Review this branch before I open the pull request.
+first_action: State the goal and the files in scope, run the verify command and record it green, and write a characterization test where no test would catch a change. Make no structural edit before that.

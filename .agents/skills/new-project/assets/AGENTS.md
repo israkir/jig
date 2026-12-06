@@ -20,7 +20,28 @@ Run `make check` after every change and before you say the work is done. Report 
 
 - Extend the code that exists. Do not add a parallel stack.
 - Read a file before you change it. Keep a change to what was asked.
-- Record a decision that the code cannot show under Exceptions.
+- Record a deferral or workaround under Exceptions as `<what>: <reason>, review <date>`. A workaround starts with `WORKAROUND` and names the real fix.
+- Record a dated product or design decision in `docs/decisions.md`.
+- A failure is reproduced and fixed at its cause, with a test that failed first. A change is reviewed against the contracts this file cites.
+
+## Skills
+
+Name the skill in your plan and read it before the work. Take the first row that fits.
+
+| Situation | Skill |
+|-----------|-------|
+| A feature or a change in behaviour is requested | `product-manager` |
+| What to build next | `plan-roadmap` |
+| A large technical change, or a design choice between options | `design-change` |
+| A failure, a failing test, a crash, or wrong behaviour | `debug` |
+| Restructure code and keep its behaviour | `refactor` |
+| Add or change a test | `write-tests` |
+| Call a vendor API, SDK, or webhook | `integrate-service` |
+| Add, upgrade, or remove a package | `upgrade-dependencies` |
+| A change is ready to merge | `review-change` |
+| Check the project against a standard | the `audit-*` skill for that subject |
+
+An audit reports a table and waits. Edit only the rows the user approves. Linked skills are in `.agents/skills`.
 
 ## Rules
 

@@ -1,0 +1,10 @@
+skill: audit-dependencies
+should_trigger:
+  - Check our dependencies. Are they all up to date and compatible?
+  - Audit the packages in the API and the web app, dev and test tools too.
+  - Do we have unused or vulnerable packages?
+should_not_trigger:
+  - Upgrade fastapi to the latest version.
+  - Security-review the orders API before launch.
+  - Audit where secrets are stored with SOPS.
+first_action: Run the verify command and record it green, read the newest stable release of each direct dependency from its registry, then build the rule table and the package table and wait for approval before any edit.

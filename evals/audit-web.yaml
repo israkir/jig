@@ -1,0 +1,10 @@
+skill: audit-web
+should_trigger:
+  - Audit the web app for accessibility and performance.
+  - Check our Next.js data fetching and client state against the standard.
+  - The orders page fails a keyboard pass. Audit the UI.
+should_not_trigger:
+  - Audit the order routes against the REST standard.
+  - Check how secrets are stored with SOPS.
+  - Where should a new React component live in the tree?
+first_action: Locate the web root, list routes and client files, follow data on one list and one detail route, build the rule table, and wait for approval before editing.

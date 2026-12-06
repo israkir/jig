@@ -65,15 +65,17 @@ python "$env:USERPROFILE\git\jig\bin\jig" link --user
 
 The same words work in Cursor, Claude Code, Codex, and Antigravity. Name the skill, then say what you want.
 
-Skills come in three kinds. Each says how it behaves, so you know what to expect.
+Skills come in five kinds. Each says how it behaves, so you know what to expect.
 
 | Kind | Examples | What the agent does |
 |------|----------|---------------------|
-| Build | `new-project`, `integrate-service`, `write-tests`, `debug` | Follows the standard while it writes. |
+| Build | `new-project`, `integrate-service`, `write-tests`, `debug`, `refactor`, `upgrade-dependencies` | Follows the standard while it writes. |
+| Review | `review-change` | Reads the diff against the project's contracts. Reports ranked findings and a verdict. Edits nothing. |
 | Audit | `audit-*` | Reports a table of rule, status, evidence, and proposed change. Edits only the rows you approve. |
-| Product | `product-manager`, `plan-roadmap` | Questions the request and writes a brief or roadmap. Writes no code until you approve. |
+| Product | `product-manager`, `plan-roadmap`, `audit-product` | Questions the request and writes a brief or roadmap. Writes no code until you approve. |
+| Design | `design-change` | Writes a technical ADR (options, choice, trade-offs) into `docs/decisions.md`. Writes no code until you approve. |
 
-Say what you want in plain words after the skill name. Name a file, route, or table when you mean one. Without a skill name, the agent may not load the skill.
+Say what you want in plain words after the skill name. Name a file, route, or table when you mean one. Without a skill name, the agent may not load the skill. In a project, the Skills section of `AGENTS.md` is the map the agent reads first.
 
 **New project.** `new-project` scaffolds the surfaces you name and links the project to jig. Name no surface and you get an API, a web app, and a database.
 
@@ -97,6 +99,10 @@ Say what you want in plain words after the skill name. Name a file, route, or ta
 | The database | `Use the audit-database skill. Check the orders schema.` |
 | A vendor client | `Use the audit-service skill. Audit the Paddle integration.` |
 | The roadmap | `Use the audit-product skill. Audit the roadmap.` |
+| Packages, dev and test tools, images | `Use the audit-dependencies skill. Audit the dependencies.` |
+| Auth, input, and data exposure | `Use the audit-security skill. Check the orders API for authorization gaps.` |
+| Accessibility, fetching, performance | `Use the audit-web skill. Audit the orders pages.` |
+| Logs, error envelope, health, request ids | `Use the audit-observability skill. Audit logging and /api/ready.` |
 
 **Product.** The agent acts as the product manager. It asks what the user is trying to do, wants evidence and a measure, offers a smaller option, and may answer "not yet" or "no".
 
@@ -108,6 +114,13 @@ Say what you want in plain words after the skill name. Name a file, route, or ta
 | An existing roadmap checked | `Use the audit-product skill. Audit the roadmap.` |
 
 The reply is a brief you approve, cut, or reject. Then the agent builds only the first slice.
+
+**Design.** The technical counterpart to product. Before a large change it writes the options, the decision, and the trade-offs into `docs/decisions.md`, then waits.
+
+| You want | Say this |
+|----------|----------|
+| An ADR before a large change | `Use the design-change skill. Split billing into its own service.` |
+| A choice between two designs | `Use the design-change skill. Postgres or object storage for documents?` |
 
 ```text
 You:   Use the product-manager skill. Add CSV export.
@@ -121,6 +134,12 @@ Agent: Brief: first slice is the orders table only, success is 3 requests
 ```
 
 **Debug.** `debug` reproduces the failure, tests hypotheses one at a time, and fixes the cause: `Use the debug skill. Orders return 500 when the cart is empty.` It stops and asks after three ruled-out hypotheses.
+
+**Review.** `review-change` reports ranked findings with evidence and a verdict, and edits nothing: `Use the review-change skill. Review this branch against main.`
+
+**Refactor.** `refactor` pins behaviour with tests, moves code in small steps, and stops if a test must change: `Use the refactor skill. Split the order service by layer.`
+
+**Dependencies.** `upgrade-dependencies` moves packages to the newest stable releases that install together, reads each major's changelog, and reverts on red: `Use the upgrade-dependencies skill. Upgrade everything in the web app.`
 
 **Other work.** `write-tests` adds one test for one named break: `Use the write-tests skill. A missing order should return 404. Write the test.` `integrate-service` wires a vendor from one real sandbox exchange and the official docs for that pinned version: `Use the integrate-service skill. Add the Paddle webhook.`
 
@@ -229,6 +248,46 @@ Setup and source layout, then API.
       <td>14</td>
       <td><a href="./.agents/skills/debug/SKILL.md"><code>debug</code></a></td>
       <td>A failure is reproduced, narrowed with evidence, fixed at its cause, and guarded by a test that failed first. The agent stops after three ruled-out hypotheses. <a href="./.agents/skills/debug/references/debugging-contract.md">Standard</a>.</td>
+    </tr>
+    <tr>
+      <td>15</td>
+      <td><a href="./.agents/skills/review-change/SKILL.md"><code>review-change</code></a></td>
+      <td>A diff, branch, or pull request is reviewed against the project's own contracts. Findings are ranked and carry evidence, and the reviewer makes no edit. <a href="./.agents/skills/review-change/references/review-contract.md">Standard</a>.</td>
+    </tr>
+    <tr>
+      <td>16</td>
+      <td><a href="./.agents/skills/audit-security/SKILL.md"><code>audit-security</code></a></td>
+      <td>An application's own code is audited for authentication, object-level authorization, input handling, injection, data exposure, and abuse limits. The audit stays local. <a href="./.agents/skills/audit-security/references/security-contract.md">Standard</a>.</td>
+    </tr>
+    <tr>
+      <td>17</td>
+      <td><a href="./.agents/skills/refactor/SKILL.md"><code>refactor</code></a></td>
+      <td>Code is restructured without changing behaviour: pinned by tests first, moved in small steps, reverted on red, and never mixed with a fix. <a href="./.agents/skills/refactor/references/refactor-contract.md">Standard</a>.</td>
+    </tr>
+    <tr>
+      <td>18</td>
+      <td><a href="./.agents/skills/audit-dependencies/SKILL.md"><code>audit-dependencies</code></a></td>
+      <td>Every library, dev and test tool, container image, and CI action is checked for staleness, conflicts, advisories, and unused packages. <a href="./.agents/skills/audit-dependencies/references/dependency-contract.md">Standard</a>.</td>
+    </tr>
+    <tr>
+      <td>19</td>
+      <td><a href="./.agents/skills/upgrade-dependencies/SKILL.md"><code>upgrade-dependencies</code></a></td>
+      <td>Packages move to the newest stable releases that install together, one manifest and one major at a time, with changelogs read and a revert on red. <a href="./.agents/skills/audit-dependencies/references/dependency-contract.md">Standard</a>.</td>
+    </tr>
+    <tr>
+      <td>20</td>
+      <td><a href="./.agents/skills/design-change/SKILL.md"><code>design-change</code></a></td>
+      <td>A technical ADR before a large change: options, decision, and trade-offs in <code>docs/decisions.md</code>, then a wait for approval. <a href="./.agents/skills/design-change/references/design-contract.md">Standard</a>.</td>
+    </tr>
+    <tr>
+      <td>21</td>
+      <td><a href="./.agents/skills/audit-web/SKILL.md"><code>audit-web</code></a></td>
+      <td>A web app is audited for accessibility, state and data fetching, and performance budgets. <a href="./.agents/skills/audit-web/references/web-contract.md">Standard</a>.</td>
+    </tr>
+    <tr>
+      <td>22</td>
+      <td><a href="./.agents/skills/audit-observability/SKILL.md"><code>audit-observability</code></a></td>
+      <td>Structured logs, one error envelope, health and ready checks, and request ids, so debug has evidence. <a href="./.agents/skills/audit-observability/references/observability-contract.md">Standard</a>.</td>
     </tr>
   </tbody>
 </table>
