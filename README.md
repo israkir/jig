@@ -39,7 +39,7 @@
 
 ### Why
 
-jig is the standard a coding agent follows when it starts a project or checks one that already exists. The rules live here once. [Cursor](https://cursor.com), [Claude Code](https://claude.ai/code), ChatGPT Codex, and [Antigravity](https://antigravity.google) read that same copy.
+In a workshop, a jig is what you clamp on after "I'll just eyeball it" produces a third unique hole. It holds the work so every cut lands in the same place. This repository is that guide for a coding agent: the standard it follows when it starts a project or checks one that already exists. The rules live here once. [Cursor](https://cursor.com), [Claude Code](https://claude.ai/code), ChatGPT Codex, and [Antigravity](https://antigravity.google) read that same copy.
 
 A new project is scaffolded to the standard. An existing project is compared with it, and only the drift is changed.
 
