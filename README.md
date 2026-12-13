@@ -342,6 +342,11 @@ Setup and source layout, then API.
       <td><a href="./.agents/skills/audit-production-readiness/SKILL.md"><code>audit-production-readiness</code></a></td>
       <td>A ready or not-ready report covering objectives, rollback, restore, incidents, and cost. A missing database restore is critical when the profile has a database. <a href="./.agents/skills/audit-production-readiness/references/production-readiness-contract.md">Standard</a>.</td>
     </tr>
+    <tr>
+      <td>28</td>
+      <td><a href="./.agents/skills/audit-architecture/SKILL.md"><code>audit-architecture</code></a></td>
+      <td>Accepted decisions are compared with the tree and the tests that keep them true, including capacity. <a href="./.agents/skills/audit-architecture/references/architecture-contract.md">Standard</a>.</td>
+    </tr>
   </tbody>
 </table>
 

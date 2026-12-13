@@ -1,0 +1,10 @@
+skill: audit-architecture
+should_trigger:
+  - Audit architecture drift against the accepted decisions and the tests that guard them.
+  - Use the audit-architecture skill. Check whether the scaling limit is still true.
+  - The tree may have drifted from the ADR. Check the paths and the capacity assumptions.
+should_not_trigger:
+  - Change the architecture and record a new decision with verification.
+  - Is this service ready for production?
+  - Audit races and duplicate webhook effects.
+first_action: Read docs/decisions.md, jig.project.yaml, and the architecture contract. Report findings with evidence. Do not edit on that turn.

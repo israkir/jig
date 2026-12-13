@@ -12,6 +12,7 @@ stack:
   calls: local
 contracts:
   - id: audit-agent-setup
+  - id: audit-architecture
   - id: audit-database
     when: database
   - id: audit-dependencies
