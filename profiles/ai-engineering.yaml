@@ -1,0 +1,25 @@
+id: ai-engineering
+summary: "An application that calls a model, with tools, retrieval, or an agent loop."
+stack:
+  language: python
+  api: none
+  web: none
+  database: none
+  build: make
+  ci: github-actions
+  messaging: none
+  writers: single
+  calls: external
+  model: yes
+  retrieval: none
+contracts:
+  - id: design-ai-system
+    when: model
+  - id: audit-security
+  - id: audit-observability
+  - id: audit-tests
+  - id: product-manager
+  - id: design-change
+  - id: write-tests
+  - id: review-change
+  - id: deliver-feature

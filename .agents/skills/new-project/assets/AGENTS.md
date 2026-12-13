@@ -35,6 +35,7 @@ Name the skill in your plan and read it before the work. Take the first row that
 | What to build next | `plan-roadmap` |
 | Change the architecture and keep the decision verifiable | `change-architecture` |
 | Record an ADR or choose between designs | `design-change` |
+| Design an application that calls a model | `design-ai-system` |
 | A failure, a failing test, a crash, or wrong behaviour | `fix-bug` |
 | Restructure code and keep its behaviour | `refactor` |
 | Add or change a test | `write-tests` |
