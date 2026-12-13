@@ -74,3 +74,17 @@ Severity: conditional on stack.language
 4. Do not re-run lint or tests after edits that cannot affect them. CI is the full gate.
 5. If a test contradicts a new requirement, rewrite it and name that requirement in the summary. Changing an expected value is that kind of change. When you cannot name the requirement, the production code is what changes.
 6. Never skip, delete, or weaken a test to get green. A `filterwarnings` ignore, `skip`, `xfail`, and `.only` are weakening.
+
+## Invariants
+
+A coverage percentage is not a finding and not a target. The audit names behaviour that can break and is not guarded.
+
+| Id | Severity | Rule |
+|----|----------|------|
+| Q1 | mandatory | A named business invariant with no test that fails when the invariant breaks is a finding. |
+| Q2 | mandatory | An assertion that stays green while the behaviour is wrong is a finding. An expected value copied from the function's current output is that kind of assertion. |
+| Q3 | mandatory | A test that replaces our own function with a mock, then asserts the mock was called, is a finding. |
+
+## Evidence
+
+Q1: the invariant and the missing test. Q2: the assertion and the wrong behaviour it would still allow. Q3: the mock and the function it replaces.

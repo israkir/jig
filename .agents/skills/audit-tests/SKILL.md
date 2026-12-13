@@ -4,14 +4,14 @@ description: Audits a project's tests against the testing standard, including su
 license: GPL-2.0
 compatibility: Cursor, Claude Code, ChatGPT Codex, and Antigravity via .agents/skills.
 metadata:
-  version: "1.0.3"
+  version: "1.0.4"
   category: dev
   tags: audit,tests,pytest,vitest
 ---
 
 # Audit tests
 
-The standard is `references/testing-contract.md`. Read it before judging a test. Audit the project against it. Do not redesign the project. Cite the contract from the project's `AGENTS.md`. Do not paste the rules into a second style guide or tool-specific rule file.
+The standard is `references/testing-contract.md`. Read it before judging a test. Audit the project against it, including Q1 to Q3: untested invariants, assertions that cannot fail, and mocks that replace our own code. A coverage percentage is not a finding. Do not redesign the project. Cite the contract from the project's `AGENTS.md`. Do not paste the rules into a second style guide or tool-specific rule file.
 
 Count first. Read little. One directory at a time.
 
