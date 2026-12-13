@@ -352,6 +352,11 @@ Setup and source layout, then API.
       <td><a href="./.agents/skills/design-ai-system/SKILL.md"><code>design-ai-system</code></a></td>
       <td>Architecture for a model call, its tools, and the evaluation set. Security rule S11 is cited, not copied. Select the <code>ai-engineering</code> profile. <a href="./.agents/skills/design-ai-system/references/ai-system-contract.md">Standard</a>.</td>
     </tr>
+    <tr>
+      <td>30</td>
+      <td><a href="./.agents/skills/audit-ai-agents/SKILL.md"><code>audit-ai-agents</code></a></td>
+      <td>Tool scope, time and iteration bounds, interrupt, idempotent side effects, output checks, and traces. Applies when the profile calls a model. <a href="./.agents/skills/audit-ai-agents/references/ai-agents-contract.md">Standard</a>.</td>
+    </tr>
   </tbody>
 </table>
 
