@@ -7,11 +7,15 @@ stack:
   database: postgres
   build: make
   ci: github-actions
+  messaging: none
+  writers: single
+  calls: local
 contracts:
   - id: audit-agent-setup
   - id: audit-database
     when: database
   - id: audit-dependencies
+  - id: audit-distributed-systems
   - id: audit-observability
   - id: audit-product
   - id: audit-restful-api

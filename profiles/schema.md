@@ -10,7 +10,7 @@ A profile names the stack and the skills that apply to it. Files live in `profil
 |-------|---------|
 | `id` | Matches the file name. |
 | `summary` | One sentence. |
-| `stack` | Map of string values. `none` means the surface is absent. |
+| `stack` | Map of string values. `none` means the surface is absent. `messaging`, `writers`, and `calls` gate distributed-systems rules. |
 | `contracts` | Skills this profile can select. `id` is a skill name. `when` is a stack key. The contract is skipped when that value is missing or `none`. A contract with no `when` always applies. |
 
 ## Project

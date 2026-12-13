@@ -1,0 +1,10 @@
+skill: audit-distributed-systems
+should_trigger:
+  - Audit this service for races, retries, and duplicate webhook effects.
+  - Use the audit-distributed-systems skill. Check idempotency and queue behaviour.
+  - Two captures can run at once. Check the concurrency and the timeout on the provider call.
+should_not_trigger:
+  - Deliver the export as a feature and leave an evidence record.
+  - The checkout test fails on CI but passes locally. Fix the bug.
+  - Audit the orders pages for accessibility.
+first_action: Read jig.project.yaml and the distributed-systems contract. Skip a conditional rule whose stack value does not match. Report a table and wait. Do not edit on that turn.

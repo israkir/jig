@@ -332,6 +332,11 @@ Setup and source layout, then API.
       <td><a href="./.agents/skills/change-architecture/SKILL.md"><code>change-architecture</code></a></td>
       <td>An architecture change records implementation paths and the verification that keeps the decision true, then waits. <a href="./.agents/skills/change-architecture/references/gates.md">Gates</a>.</td>
     </tr>
+    <tr>
+      <td>26</td>
+      <td><a href="./.agents/skills/audit-distributed-systems/SKILL.md"><code>audit-distributed-systems</code></a></td>
+      <td>Races, timeouts, duplicate effects, and queue behaviour. Rules apply only when the profile says the project has multiple writers, external calls, or messaging. <a href="./.agents/skills/audit-distributed-systems/references/distributed-systems-contract.md">Standard</a>.</td>
+    </tr>
   </tbody>
 </table>
 
