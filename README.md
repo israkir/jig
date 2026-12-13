@@ -337,6 +337,11 @@ Setup and source layout, then API.
       <td><a href="./.agents/skills/audit-distributed-systems/SKILL.md"><code>audit-distributed-systems</code></a></td>
       <td>Races, timeouts, duplicate effects, and queue behaviour. Rules apply only when the profile says the project has multiple writers, external calls, or messaging. <a href="./.agents/skills/audit-distributed-systems/references/distributed-systems-contract.md">Standard</a>.</td>
     </tr>
+    <tr>
+      <td>27</td>
+      <td><a href="./.agents/skills/audit-production-readiness/SKILL.md"><code>audit-production-readiness</code></a></td>
+      <td>A ready or not-ready report covering objectives, rollback, restore, incidents, and cost. A missing database restore is critical when the profile has a database. <a href="./.agents/skills/audit-production-readiness/references/production-readiness-contract.md">Standard</a>.</td>
+    </tr>
   </tbody>
 </table>
 

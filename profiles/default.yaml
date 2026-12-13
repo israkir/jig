@@ -18,6 +18,7 @@ contracts:
   - id: audit-distributed-systems
   - id: audit-observability
   - id: audit-product
+  - id: audit-production-readiness
   - id: audit-restful-api
     when: api
   - id: audit-secrets
