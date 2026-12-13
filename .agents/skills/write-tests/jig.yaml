@@ -1,5 +1,5 @@
 name: write-tests
-version: "1.3.3"
+version: "1.3.4"
 purpose: "Writes a test only when it guards one named break in product behaviour, at the cheapest tier that can catch it."
 mode: build
 mutates_files: true

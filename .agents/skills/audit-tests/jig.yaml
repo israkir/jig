@@ -1,5 +1,5 @@
 name: audit-tests
-version: "1.0.4"
+version: "1.0.5"
 purpose: "Audits a project's tests against the testing standard, including suites that add friction or do not guard product behaviour."
 mode: audit
 mutates_files: false

@@ -84,7 +84,9 @@ A coverage percentage is not a finding and not a target. The audit names behavio
 | Q1 | mandatory | A named business invariant with no test that fails when the invariant breaks is a finding. |
 | Q2 | mandatory | An assertion that stays green while the behaviour is wrong is a finding. An expected value copied from the function's current output is that kind of assertion. |
 | Q3 | mandatory | A test that replaces our own function with a mock, then asserts the mock was called, is a finding. |
+| Q4 | conditional | When `api` is not `none`, a published contract (schema, token, or message) has a test on the producer and one on the consumer. A change to that contract without both is a finding. |
+| Q5 | conditional | When `calls` is `external`, a timeout, a retry, and a partial failure of that call have a test. A suite that only covers the happy path for that call is a finding. |
 
 ## Evidence
 
-Q1: the invariant and the missing test. Q2: the assertion and the wrong behaviour it would still allow. Q3: the mock and the function it replaces.
+Q1: the invariant and the missing test. Q2: the assertion and the wrong behaviour it would still allow. Q3: the mock and the function it replaces. Q4: the producer test and the consumer test, when `api` is not `none`. Q5: the timeout, retry, and partial-failure tests, when `calls` is `external`.
