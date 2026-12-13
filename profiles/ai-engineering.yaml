@@ -21,6 +21,8 @@ contracts:
     when: model
   - id: audit-ai-evaluation
     when: model
+  - id: audit-ai-observability
+    when: model
   - id: audit-security
   - id: audit-observability
   - id: audit-tests

@@ -367,6 +367,11 @@ Setup and source layout, then API.
       <td><a href="./.agents/skills/audit-ai-evaluation/SKILL.md"><code>audit-ai-evaluation</code></a></td>
       <td>A golden set and a regression check for model changes. The project chooses the baseline. The audit does not invent the number. <a href="./.agents/skills/audit-ai-evaluation/references/ai-evaluation-contract.md">Standard</a>.</td>
     </tr>
+    <tr>
+      <td>33</td>
+      <td><a href="./.agents/skills/audit-ai-observability/SKILL.md"><code>audit-ai-observability</code></a></td>
+      <td>Traces and token cost for model calls, tied to the request id from the observability standard. The project chooses any budget. <a href="./.agents/skills/audit-ai-observability/references/ai-observability-contract.md">Standard</a>.</td>
+    </tr>
   </tbody>
 </table>
 
