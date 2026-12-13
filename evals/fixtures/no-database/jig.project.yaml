@@ -1,0 +1,4 @@
+name: fixture-no-database
+profile: default
+stack:
+  database: none

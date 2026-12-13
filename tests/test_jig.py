@@ -106,6 +106,16 @@ class ExecutionContract(unittest.TestCase):
         self.assertTrue(any("mode" in message for message in errors))
 
 
+class ProjectProfile(unittest.TestCase):
+    def test_no_database_fixture_skips_postgres_contract(self):
+        code, out = run("context", str(ROOT / "evals" / "fixtures" / "no-database"))
+        self.assertEqual(code, 0, out)
+        applies, skips = out.split("skips:", 1)
+        self.assertNotIn("audit-database", applies)
+        self.assertIn("audit-database: database is none", skips)
+        self.assertIn("audit-security", applies)
+
+
 class Catalog(unittest.TestCase):
     def test_repo_is_valid(self):
         code, out = run("check")

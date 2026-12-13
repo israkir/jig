@@ -22,6 +22,7 @@ Frontmatter in each `SKILL.md` is the machine-readable catalog (`name`, `descrip
 ./bin/jig link --user
 ./bin/jig doctor --user
 ./bin/jig new <id> --category <category>
+./bin/jig context <project-dir>
 ./bin/jig eval <id>
 ./bin/jig eval <id> --run
 python3 -m unittest discover tests

@@ -1,0 +1,35 @@
+id: default
+summary: "Python, FastAPI, Next.js, PostgreSQL, Make, and GitHub Actions."
+stack:
+  language: python
+  api: fastapi
+  web: nextjs
+  database: postgres
+  build: make
+  ci: github-actions
+contracts:
+  - id: audit-agent-setup
+  - id: audit-database
+    when: database
+  - id: audit-dependencies
+  - id: audit-observability
+  - id: audit-product
+  - id: audit-restful-api
+    when: api
+  - id: audit-secrets
+  - id: audit-security
+  - id: audit-service
+  - id: audit-source-structure
+    when: language
+  - id: audit-tests
+  - id: audit-web
+    when: web
+  - id: debug
+  - id: design-change
+  - id: integrate-service
+  - id: plan-roadmap
+  - id: product-manager
+  - id: refactor
+  - id: review-change
+  - id: upgrade-dependencies
+  - id: write-tests

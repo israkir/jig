@@ -82,9 +82,10 @@ def parse_scalar(value: str):
 def parse_simple_yaml(text: str) -> dict:
     """Parse the subset of YAML used for jig contracts.
 
-    Scalars, maps, and lists of scalars. Indentation is spaces. A bare key
-    starts a map or a list, decided by the next indented line. `[]` and `{}`
-    are empty containers. `true` and `false` are booleans.
+    Scalars, maps, lists of scalars, and lists of flat maps. Indentation is
+    spaces. A bare key starts a map or a list, decided by the next indented
+    line. A list item that contains a colon starts a map. `[]` and `{}` are
+    empty containers. `true` and `false` are booleans.
     """
     root: dict = {}
     stack: list[tuple[int, object]] = [(-1, root)]
@@ -121,8 +122,20 @@ def parse_simple_yaml(text: str) -> dict:
             if not isinstance(parent, list):
                 raise ValueError(f"line {index}: list item outside a list")
             item = line[2:].strip()
-            if item.startswith("- ") or item.endswith(":"):
-                raise ValueError(f"line {index}: list items are scalars")
+            if ":" in item:
+                key, value = item.split(":", 1)
+                key = key.strip()
+                value = value.strip()
+                if not key:
+                    raise ValueError(f"line {index}: empty key")
+                child: dict = {}
+                parent.append(child)
+                stack.append((indent, child))
+                if value == "":
+                    pending = (indent + 2, child, key)
+                else:
+                    child[key] = parse_scalar(value)
+                continue
             parent.append(parse_scalar(item))
             continue
         if ":" not in line:
@@ -1186,6 +1199,162 @@ def validate_skill(skill: Skill) -> list[str]:
     return errors
 
 
+def load_yaml_map(path: Path) -> dict:
+    data = parse_simple_yaml(path.read_text(encoding="utf-8"))
+    if not isinstance(data, dict):
+        raise ValueError("document must be a map")
+    return data
+
+
+def validate_profile_data(rel: str, data: dict, skill_names: set[str]) -> list[str]:
+    errors: list[str] = []
+    for key in ("id", "summary", "stack", "contracts"):
+        if key not in data:
+            errors.append(f"{rel}: missing {key}")
+    unknown = sorted(set(data) - {"id", "summary", "stack", "contracts"})
+    if unknown:
+        errors.append(f"{rel}: unknown keys {', '.join(unknown)}")
+    profile_id = data.get("id")
+    if not isinstance(profile_id, str) or not profile_id:
+        errors.append(f"{rel}: id must be a string")
+    summary = data.get("summary")
+    if not isinstance(summary, str) or not summary.strip():
+        errors.append(f"{rel}: summary must be a non-empty string")
+    stack = data.get("stack")
+    if not isinstance(stack, dict) or not stack or not all(isinstance(v, str) and v for v in stack.values()):
+        errors.append(f"{rel}: stack must be a map of strings")
+        stack = {}
+    contracts = data.get("contracts")
+    if not isinstance(contracts, list) or not contracts:
+        errors.append(f"{rel}: contracts must be a non-empty list")
+        return errors
+    seen: set[str] = set()
+    for index, item in enumerate(contracts, start=1):
+        if not isinstance(item, dict):
+            errors.append(f"{rel}: contract {index} must be a map")
+            continue
+        extra = sorted(set(item) - {"id", "when"})
+        if extra:
+            errors.append(f"{rel}: contract {item.get('id', index)} has unknown keys {', '.join(extra)}")
+        contract_id = item.get("id")
+        if not isinstance(contract_id, str) or contract_id not in skill_names:
+            errors.append(f"{rel}: unknown contract {contract_id!r}")
+            continue
+        if contract_id in seen:
+            errors.append(f"{rel}: duplicate contract {contract_id}")
+        seen.add(contract_id)
+        when = item.get("when")
+        if when is not None and (not isinstance(when, str) or when not in stack):
+            errors.append(f"{rel}: {contract_id} when {when!r} is not a stack key")
+    return errors
+
+
+def validate_profiles(skills: list[Skill]) -> list[str]:
+    directory = ROOT / "profiles"
+    if not directory.is_dir():
+        return ["missing profiles/"]
+    names = {skill.name for skill in skills}
+    errors: list[str] = []
+    paths = sorted(directory.glob("*.yaml"))
+    if not paths:
+        return ["profiles/ has no profile"]
+    for path in paths:
+        rel = str(path.relative_to(ROOT))
+        try:
+            data = load_yaml_map(path)
+        except ValueError as exc:
+            errors.append(f"{rel}: {exc}")
+            continue
+        if data.get("id") != path.stem:
+            errors.append(f"{rel}: id must be {path.stem}")
+        errors.extend(validate_profile_data(rel, data, names))
+    return errors
+
+
+def project_errors(rel: str, data: dict, profile_ids: set[str]) -> list[str]:
+    errors: list[str] = []
+    for key in ("name", "profile"):
+        if not isinstance(data.get(key), str) or not data[key].strip():
+            errors.append(f"{rel}: {key} must be a non-empty string")
+    unknown = sorted(set(data) - {"name", "profile", "stack", "skip"})
+    if unknown:
+        errors.append(f"{rel}: unknown keys {', '.join(unknown)}")
+    if isinstance(data.get("profile"), str) and data["profile"] not in profile_ids:
+        errors.append(f"{rel}: unknown profile {data['profile']!r}")
+    stack = data.get("stack", {})
+    if stack is None:
+        stack = {}
+    if not isinstance(stack, dict) or not all(isinstance(v, str) for v in stack.values()):
+        errors.append(f"{rel}: stack must be a map of strings")
+    skip = data.get("skip", [])
+    if skip is None:
+        skip = []
+    if not isinstance(skip, list) or not all(isinstance(item, str) for item in skip):
+        errors.append(f"{rel}: skip must be a list of strings")
+    return errors
+
+
+def resolve_context(directory: Path) -> tuple[dict, list[str], list[tuple[str, str]]]:
+    project_path = directory / "jig.project.yaml"
+    rel = str(project_path)
+    if not project_path.is_file():
+        die([f"{rel}: missing jig.project.yaml"])
+    try:
+        project = load_yaml_map(project_path)
+    except ValueError as exc:
+        die([f"{rel}: {exc}"])
+    profiles = {path.stem for path in (ROOT / "profiles").glob("*.yaml")}
+    errors = project_errors(rel, project, profiles)
+    if errors:
+        die(errors)
+    profile_path = ROOT / "profiles" / f"{project['profile']}.yaml"
+    try:
+        profile = load_yaml_map(profile_path)
+    except ValueError as exc:
+        die([f"{profile_path.relative_to(ROOT)}: {exc}"])
+    stack = dict(profile.get("stack") or {})
+    overlay = project.get("stack") or {}
+    for key, value in overlay.items():
+        if key not in stack:
+            die([f"{rel}: stack.{key} is not in profile {project['profile']}"])
+        stack[key] = value
+    skipped = set(project.get("skip") or [])
+    known = {item.get("id") for item in profile.get("contracts") or [] if isinstance(item, dict)}
+    unknown_skips = sorted(skipped - known)
+    if unknown_skips:
+        die([f"{rel}: skip names unknown contracts {', '.join(unknown_skips)}"])
+    applies: list[str] = []
+    skips: list[tuple[str, str]] = []
+    for item in profile.get("contracts") or []:
+        contract_id = str(item.get("id"))
+        if contract_id in skipped:
+            skips.append((contract_id, "listed in skip"))
+            continue
+        when = item.get("when")
+        if when:
+            value = stack.get(when, "")
+            if value in ("", "none"):
+                label = "unset" if value == "" else "none"
+                skips.append((contract_id, f"{when} is {label}"))
+                continue
+        applies.append(contract_id)
+    applies.sort()
+    skips.sort()
+    return project, applies, skips
+
+
+def cmd_context(directory: str) -> None:
+    project, applies, skips = resolve_context(Path(directory))
+    print(f"project: {project['name']}")
+    print(f"profile: {project['profile']}")
+    print("applies:")
+    for contract_id in applies:
+        print(f"  {contract_id}")
+    print("skips:")
+    for contract_id, reason in skips:
+        print(f"  {contract_id}: {reason}")
+
+
 def cmd_check() -> None:
     skills, errors = load_skills()
     for skill in skills:
@@ -1193,6 +1362,7 @@ def cmd_check() -> None:
         errors.extend(validate_eval(skill, skills))
     errors.extend(validate_readme(skills))
     errors.extend(validate_version_bumps(skills))
+    errors.extend(validate_profiles(skills))
     claude_md = (ROOT / "CLAUDE.md").read_text(encoding="utf-8").strip() if (ROOT / "CLAUDE.md").is_file() else ""
     if claude_md != "@AGENTS.md":
         errors.append("CLAUDE.md must contain only @AGENTS.md")
@@ -1268,6 +1438,9 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Score each prompt against skill descriptions (set JIG_EVAL_CMD for a model)",
     )
+
+    context = sub.add_parser("context", help="Show which profile contracts apply to a project")
+    context.add_argument("dir", help="Project directory that contains jig.project.yaml")
     return parser
 
 
@@ -1295,6 +1468,8 @@ def main(argv: list[str] | None = None) -> None:
         cmd_new(args.id, args.category)
     elif args.command == "eval":
         cmd_eval(args.id, bool(getattr(args, "run", False)))
+    elif args.command == "context":
+        cmd_context(args.dir)
     else:
         parser.error(f"unknown command {args.command}")
 
