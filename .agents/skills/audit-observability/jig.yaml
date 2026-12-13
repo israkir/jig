@@ -1,5 +1,5 @@
 name: audit-observability
-version: "1.0.1"
+version: "1.0.2"
 purpose: "Audits a service for structured logs, a single error envelope, health and ready checks, and request ids so failures leave evidence debug can use, and waits before editing."
 mode: audit
 mutates_files: false

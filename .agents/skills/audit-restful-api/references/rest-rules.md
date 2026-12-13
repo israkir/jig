@@ -1,5 +1,7 @@
 # REST standard
 
+Severity: conditional on stack.api
+
 This file is the REST standard. An existing API is audited against it. The application's OpenAPI document is the live contract for that repo. `AGENTS.md` cites this path and lists exceptions. Do not paste these rules into a second style guide or tool-specific rule file.
 
 ## REST maturity model (target: Level 3)

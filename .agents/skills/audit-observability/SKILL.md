@@ -4,7 +4,7 @@ description: Audits a service for structured logs, a single error envelope, heal
 license: GPL-2.0
 compatibility: Cursor, Claude Code, ChatGPT Codex, and Antigravity via .agents/skills.
 metadata:
-  version: "1.0.1"
+  version: "1.0.2"
   category: dev
   tags: audit,observability,logging,health,errors
 ---

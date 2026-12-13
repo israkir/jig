@@ -1,5 +1,5 @@
 name: refactor
-version: "1.0.2"
+version: "1.0.3"
 purpose: "Restructures code without changing its behaviour, pinning behaviour with tests first and working in small reverted-on-red steps."
 mode: build
 mutates_files: true

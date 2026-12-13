@@ -1,5 +1,7 @@
 # Testing standard
 
+Severity: mandatory
+
 This file is the testing standard. A project cites it from `AGENTS.md` and states only its own commands. Where a project file disagrees, fix the one that is wrong.
 
 A test is a tripwire for one specific way an agent could break behaviour that works today. It earns its place only by catching a break in product behaviour. It is not a coverage target. A test that fails while that behaviour is still correct is friction, and it is not added. Thoroughness, a higher count, or a new function is not a reason to write one.
@@ -57,6 +59,8 @@ No row is a quota. A new function with no product behaviour to guard gets no tes
 Replace only what crosses the process boundary: provider HTTP, clock, secret store, LLM. Use a hand-written fake or a recorded fixture. Never patch our own functions to make a test pass.
 
 ## Stack conventions
+
+Severity: conditional on stack.language
 
 - **Python.** `pytest`, files named `test_<topic>.py`, `parametrize` instead of copy-paste. Register every marker in `pyproject` and run with strict markers. Coverage is off by default and run on demand.
 - **Node and TypeScript.** Vitest for pure `lib/` functions. No component or DOM tests unless the component holds logic. Playwright only for the single smoke path.

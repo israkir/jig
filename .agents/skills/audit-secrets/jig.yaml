@@ -1,5 +1,5 @@
 name: audit-secrets
-version: "1.0.2"
+version: "1.0.3"
 purpose: "Audits a project's secrets against the SOPS and age standard, including the store schema, production recipients, and agent access."
 mode: audit
 mutates_files: false

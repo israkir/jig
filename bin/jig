@@ -1001,6 +1001,7 @@ def validate_version_bumps(skills: list[Skill]) -> list[str]:
 
 
 RULE_DEF_RE = re.compile(r"^(?:\| ([A-Z]\d{1,2}) \||## ([A-Z]\d{1,2})\b)", re.M)
+SEVERITIES = ("mandatory", "recommended", "conditional", "advisory")
 RULE_ID_RE = re.compile(r"\b([A-Z]\d{1,2})\b")
 RULE_RANGE_RE = re.compile(r"\b([A-Z]\d{1,2})\s*(?:to|through|–|—|-)\s*([A-Z]\d{1,2})\b")
 
@@ -1058,11 +1059,42 @@ def format_ids(ids: list[str]) -> str:
     return ", ".join(parts)
 
 
+def severity_errors(rel: str, text: str) -> list[str]:
+    errors: list[str] = []
+    for match in RULE_DEF_RE.finditer(text):
+        rule_id = match.group(1) or match.group(2)
+        if match.group(1):
+            line = text[match.start():].splitlines()[0]
+            cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+            if len(cells) < 2 or cells[1] not in SEVERITIES:
+                errors.append(
+                    f"{rel}: {rule_id} severity must be one of {', '.join(SEVERITIES)}"
+                )
+            continue
+        line_end = text.find("\n", match.start())
+        rest = "" if line_end == -1 else text[line_end + 1 :]
+        next_line = ""
+        for line in rest.splitlines():
+            if line.strip():
+                next_line = line.strip()
+                break
+        if not next_line.lower().startswith("severity:") or not any(
+            word in next_line.split() for word in SEVERITIES
+        ):
+            errors.append(f"{rel}: {rule_id} needs a Severity line")
+    return errors
+
+
 def validate_contract(rel: str, text: str) -> list[str]:
     ids = rule_ids(text)
     if not ids:
+        name = Path(rel).name
+        if name in {"testing-contract.md", "rest-rules.md"}:
+            head = "\n".join(text.splitlines()[:20])
+            if not re.search(r"(?m)^Severity: .*\b(?:mandatory|recommended|conditional|advisory)\b", head):
+                return [f"{rel}: document needs a Severity line"]
         return []
-    errors: list[str] = []
+    errors = severity_errors(rel, text)
     seen: set[str] = set()
     for rule_id in ids:
         if rule_id in seen:

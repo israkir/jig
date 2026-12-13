@@ -260,8 +260,25 @@ class Contracts(unittest.TestCase):
 
     def test_evidence_range_covers_the_span(self):
         # Guards: D1–D2 in Evidence is treated as D2 missing.
-        text = "\n".join(["## D1. One", "## D2. Two", "", "## Evidence", "", "D1–D2: the files."])
+        text = "\n".join(
+            [
+                "## D1. One",
+                "Severity: mandatory",
+                "## D2. Two",
+                "Severity: mandatory",
+                "",
+                "## Evidence",
+                "",
+                "D1–D2: the files.",
+            ]
+        )
         self.assertEqual(jig.validate_contract("contract.md", text), [])
+
+    def test_rule_without_severity_fails(self):
+        # Guards: a numbered rule with no severity passes jig check.
+        text = "\n".join(["## D1. One", "A rule with no severity.", "", "## Evidence", "", "D1: a."])
+        errors = jig.validate_contract("contract.md", text)
+        self.assertTrue(any("D1" in error and "Severity" in error for error in errors), errors)
 
     def test_skill_cite_must_name_a_real_rule(self):
         # Guards: a skill citing D99 passes jig check.

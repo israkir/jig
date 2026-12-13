@@ -23,3 +23,16 @@ A profile names the stack and the skills that apply to it. Files live in `profil
 | `skip` | Contract ids to skip even when the stack would include them. |
 
 `new-project` writes `jig.project.yaml` from its asset and sets `api`, `web`, or `database` to `none` when that surface was not asked for.
+
+## Rule severity
+
+Every numbered rule has one severity. `jig check` rejects a rule that lacks it.
+
+| Severity | Meaning |
+|----------|---------|
+| `mandatory` | The rule applies whenever its contract applies. |
+| `recommended` | Preferred default. An exception names the reason and a review date. |
+| `conditional` | The rule applies only when the named profile stack value is set and is not `none`. |
+| `advisory` | Guidance. It is not a finding by itself. |
+
+A heading rule puts `Severity:` on the next line. A table rule puts the word in the Severity column. Stack defaults such as PostgreSQL, the source tree, and Make are conditional or recommended. A safety rule such as reproducing a failure before editing stays mandatory.

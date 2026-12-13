@@ -1,5 +1,5 @@
 name: audit-agent-setup
-version: "1.6.2"
+version: "1.6.3"
 purpose: "Audits how a repository is set up for coding agents against the jig standard, covering AGENTS.md, its skill map, skill links, the verify command, and duplicate provider files."
 mode: audit
 mutates_files: false

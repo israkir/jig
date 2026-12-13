@@ -4,20 +4,20 @@ This file is the standard an agent follows when a large change needs a technical
 
 The product-manager skill decides whether to build. This skill decides how. A request that names only an implementation gets one question: what force makes the current design wrong or incomplete?
 
-| Id | Rule |
-|----|------|
-| T1 | Name the force before the solution: the constraint, failure, scale, security, operability, or compatibility pressure that makes a decision necessary. A request that names only a stack or pattern gets that question first. |
-| T2 | State the status quo in one short paragraph: what exists today, where it lives, and why it is under pressure. Look in the repo first (`AGENTS.md`, `docs/decisions.md`, the cited contracts, and the code the change would touch). |
-| T3 | List at least two options, including keep the status quo. Each option is a real path the project could take, not a straw man. |
-| T4 | For every option, state benefits, costs, risks, and how hard it is to reverse. A cost the change makes someone else pay (ops, support, a later migration) is named. |
-| T5 | Choose one option and state why in one sentence that names the trade-off accepted. "Best practice" and "cleaner" are not reasons. |
-| T6 | Name the consequences: what becomes easier, what becomes harder, and what is deferred. A deferred item names the signal that would revive it. |
-| T7 | Bound the first implementation slice that proves the decision. Everything else waits. The slice is small enough that a wrong choice can still be reversed. |
-| T8 | Record the decision in `docs/decisions.md` (create the file when missing) with the date, a short title, status `Proposed`, the force, the options, the choice, the trade-offs, and the first slice. A rejected or superseded decision stays in the log with its reason. |
-| T9 | Stop after the record is written. Wait for the user to accept, cut, or reject. Do not edit application code, schemas, or config before that. On accept, set the status to `Accepted`. On reject, set it to `Rejected` with the reason. |
-| T10 | Hand off by kind after acceptance: a product question to the product-manager skill, a behaviour-preserving restructure to the refactor skill, a vendor call to the integrate-service skill, a package change to the upgrade-dependencies skill, and new behaviour to `write-tests` then the build. |
-| T11 | A trivial change skips the ADR: a typo, copy, a one-line fix, or a change whose only option is forced by an already-accepted decision. Record that skip in the commit message, not in the log. |
-| T12 | The agent asks, and does not invent, constraints only the user owns: budget, deadline, hard vendor lock, and production access. A risk that needs that answer stops the work until it has one. |
+| Id | Severity | Rule |
+|----|----------|------|
+| T1 | mandatory | Name the force before the solution: the constraint, failure, scale, security, operability, or compatibility pressure that makes a decision necessary. A request that names only a stack or pattern gets that question first. |
+| T2 | mandatory | State the status quo in one short paragraph: what exists today, where it lives, and why it is under pressure. Look in the repo first (`AGENTS.md`, `docs/decisions.md`, the cited contracts, and the code the change would touch). |
+| T3 | mandatory | List at least two options, including keep the status quo. Each option is a real path the project could take, not a straw man. |
+| T4 | mandatory | For every option, state benefits, costs, risks, and how hard it is to reverse. A cost the change makes someone else pay (ops, support, a later migration) is named. |
+| T5 | mandatory | Choose one option and state why in one sentence that names the trade-off accepted. "Best practice" and "cleaner" are not reasons. |
+| T6 | mandatory | Name the consequences: what becomes easier, what becomes harder, and what is deferred. A deferred item names the signal that would revive it. |
+| T7 | mandatory | Bound the first implementation slice that proves the decision. Everything else waits. The slice is small enough that a wrong choice can still be reversed. |
+| T8 | mandatory | Record the decision in `docs/decisions.md` (create the file when missing) with the date, a short title, status `Proposed`, the force, the options, the choice, the trade-offs, and the first slice. A rejected or superseded decision stays in the log with its reason. |
+| T9 | mandatory | Stop after the record is written. Wait for the user to accept, cut, or reject. Do not edit application code, schemas, or config before that. On accept, set the status to `Accepted`. On reject, set it to `Rejected` with the reason. |
+| T10 | mandatory | Hand off by kind after acceptance: a product question to the product-manager skill, a behaviour-preserving restructure to the refactor skill, a vendor call to the integrate-service skill, a package change to the upgrade-dependencies skill, and new behaviour to `write-tests` then the build. |
+| T11 | mandatory | A trivial change skips the ADR: a typo, copy, a one-line fix, or a change whose only option is forced by an already-accepted decision. Record that skip in the commit message, not in the log. |
+| T12 | mandatory | The agent asks, and does not invent, constraints only the user owns: budget, deadline, hard vendor lock, and production access. A risk that needs that answer stops the work until it has one. |
 
 ## Evidence
 

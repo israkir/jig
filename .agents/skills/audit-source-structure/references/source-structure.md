@@ -3,6 +3,7 @@
 This file is the source-structure standard. A new project follows it from the first module. An existing tree is audited against it. The layout is the one the Copinance family uses for a service and a library. Where the repositories disagree, the form here is the one the language or the framework specifies. A project cites this path from `AGENTS.md` and lists exceptions. Do not paste these rules into a second style guide.
 
 ## S1. Services and libraries
+Severity: conditional on stack.language
 
 Application code lives in one place.
 
@@ -20,6 +21,7 @@ A library has its own `pyproject.toml`, `src/<import_name>/`, and `tests/`. The 
 `infra/` holds process wiring. `docs/` holds documents. `scripts/` holds scripts. Application modules stay in `apps/` or `packages/`.
 
 ## S2. Python package
+Severity: conditional on stack.language
 
 Production code lives in `src/<import_name>/`. Tests live in `tests/` next to `src/` and import the installed package.
 
@@ -38,6 +40,7 @@ An application's Alembic tree is `alembic/` beside that app's `pyproject.toml`, 
 Modules, functions, and variables are `snake_case`. Classes are `PascalCase`. Constants are `UPPER_SNAKE`. A repository class is `Postgres<Thing>Repository`. A use case is `<Thing>Service`.
 
 ## S3. API layers
+Severity: conditional on stack.api
 
 An HTTP service has four packages under `src/app/`. Dependencies point inward.
 
@@ -74,6 +77,7 @@ A library does not gain empty layer packages. When a library has adapters, pure 
 | A job of this service | `application/` for the job, `infrastructure/` for its IO |
 
 ## S4. Web app
+Severity: conditional on stack.web
 
 Next.js App Router. React components. Configuration stays at `apps/web/`. Application code stays in `src/`, which keeps it apart from `package.json` and `next.config`. Accessibility, fetching, client state, and performance budgets follow `../../audit-web/references/web-contract.md`.
 
@@ -113,6 +117,7 @@ A function with branches lives in `lib/` or in the route's `_lib/`, with its tes
 | The HTTP handler the browser calls | `src/app/api/<name>/route.ts` |
 
 ## S5. Tests
+Severity: conditional on stack.language
 
 Python tests are `tests/test_*.py` next to `src/`, outside the import package. TypeScript tests are `*.test.ts` beside the module they guard. An end-to-end suite is `e2e/`. Application code imports nothing from it.
 

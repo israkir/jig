@@ -1,5 +1,5 @@
 name: audit-database
-version: "1.2.2"
+version: "1.2.3"
 purpose: "Audits a Postgres schema against the database standard, covering contexts, names, keys, indexes, comments, and migrations."
 mode: audit
 mutates_files: false

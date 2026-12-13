@@ -4,7 +4,7 @@ description: Finds the root cause of a failure from a reproduction and observed 
 license: GPL-2.0
 compatibility: Cursor, Claude Code, ChatGPT Codex, and Antigravity via .agents/skills.
 metadata:
-  version: "1.2.1"
+  version: "1.2.2"
   category: dev
   tags: debug,bugs,root-cause,regression
 ---
