@@ -1375,6 +1375,65 @@ def resolve_context(directory: Path) -> tuple[dict, list[str], list[tuple[str, s
     return project, applies, skips
 
 
+APPROVALS = {"pending", "approved", "rejected"}
+RULE_TOKEN_RE = re.compile(r"^[A-Z]\d{1,2}$")
+
+
+def evidence_errors(rel: str, data: dict, skills: list[Skill]) -> list[str]:
+    errors: list[str] = []
+    allowed = {"skill", "mode", "rules", "files", "commands", "approval"}
+    unknown = sorted(set(data) - allowed)
+    if unknown:
+        errors.append(f"{rel}: unknown keys {', '.join(unknown)}")
+    for key in ("skill", "mode", "rules", "files", "commands", "approval"):
+        if key not in data:
+            errors.append(f"{rel}: missing {key}")
+    by_name = {skill.name: skill for skill in skills}
+    skill = by_name.get(str(data.get("skill", "")))
+    if not isinstance(data.get("skill"), str) or skill is None:
+        errors.append(f"{rel}: skill must name a skill in this pack")
+    elif data.get("mode") != load_execution_mode(skill):
+        errors.append(f"{rel}: mode must be {load_execution_mode(skill)} for {skill.name}")
+    elif data.get("mode") not in MODES:
+        errors.append(f"{rel}: mode must be one of {', '.join(sorted(MODES))}")
+    for key in ("rules", "files", "commands"):
+        values = data.get(key)
+        if not isinstance(values, list) or not all(isinstance(item, str) and item for item in values):
+            errors.append(f"{rel}: {key} must be a list of strings")
+        elif key == "rules" and any(RULE_TOKEN_RE.match(item) is None for item in values):
+            errors.append(f"{rel}: rules must be rule ids such as D1")
+    if data.get("approval") not in APPROVALS:
+        errors.append(f"{rel}: approval must be one of {', '.join(sorted(APPROVALS))}")
+    return errors
+
+
+def load_execution_mode(skill: Skill) -> str:
+    path = skill.directory / "jig.yaml"
+    if not path.is_file():
+        return ""
+    try:
+        data = load_yaml_map(path)
+    except ValueError:
+        return ""
+    mode = data.get("mode")
+    return mode if isinstance(mode, str) else ""
+
+
+def cmd_evidence(path: str) -> None:
+    file_path = Path(path)
+    rel = str(file_path)
+    if not file_path.is_file():
+        die([f"{rel}: missing evidence file"])
+    try:
+        data = load_yaml_map(file_path)
+    except ValueError as exc:
+        die([f"{rel}: {exc}"])
+    errors = evidence_errors(rel, data, require_skills())
+    if errors:
+        die(errors)
+    print(f"ok  evidence {data['skill']} ({data['approval']})")
+
+
 def cmd_context(directory: str) -> None:
     project, applies, skips = resolve_context(Path(directory))
     print(f"project: {project['name']}")
@@ -1473,6 +1532,9 @@ def build_parser() -> argparse.ArgumentParser:
 
     context = sub.add_parser("context", help="Show which profile contracts apply to a project")
     context.add_argument("dir", help="Project directory that contains jig.project.yaml")
+
+    evidence = sub.add_parser("evidence", help="Validate an engineering evidence record")
+    evidence.add_argument("file", help="Evidence YAML file")
     return parser
 
 
@@ -1502,6 +1564,8 @@ def main(argv: list[str] | None = None) -> None:
         cmd_eval(args.id, bool(getattr(args, "run", False)))
     elif args.command == "context":
         cmd_context(args.dir)
+    elif args.command == "evidence":
+        cmd_evidence(args.file)
     else:
         parser.error(f"unknown command {args.command}")
 

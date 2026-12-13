@@ -78,6 +78,7 @@ Published `name` values stay stable. The setup skill is `new-project`. The API a
 | `new <id> --category <c>` | Scaffold a skill and its eval file |
 | `list --json` | Catalog as JSON |
 | `context <dir>` | Print which profile contracts apply to a project, and which are skipped |
+| `evidence <file>` | Validate an evidence record |
 
 Where symlinks are unavailable (Windows without Developer Mode), `link` copies the skill and marks it with `.jig-copy`. `doctor` reports a stale copy; re-run `link` to refresh it.
 

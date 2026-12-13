@@ -1,5 +1,5 @@
 name: new-skill
-version: "1.2.0"
+version: "1.2.1"
 purpose: "Scaffolds a new skill in the jig repository from the template and its eval file."
 mode: build
 mutates_files: true

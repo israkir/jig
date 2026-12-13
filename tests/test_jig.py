@@ -106,6 +106,26 @@ class ExecutionContract(unittest.TestCase):
         self.assertTrue(any("mode" in message for message in errors))
 
 
+class EvidenceRecord(unittest.TestCase):
+    def test_debug_fixture_is_valid(self):
+        code, out = run("evidence", str(ROOT / "evals" / "fixtures" / "debug" / "evidence.yaml"))
+        self.assertEqual(code, 0, out)
+        self.assertIn("debug", out)
+
+    def test_evidence_rejects_a_mode_that_disagrees(self):
+        # Guards: an evidence file whose mode is not the skill's mode passes.
+        data = {
+            "skill": "debug",
+            "mode": "audit",
+            "rules": ["D1"],
+            "files": ["tests/test_checkout.py"],
+            "commands": ["python3 -m unittest tests/test_checkout.py"],
+            "approval": "approved",
+        }
+        errors = jig.evidence_errors("evidence.yaml", data, jig.require_skills())
+        self.assertTrue(any("mode" in error for error in errors), errors)
+
+
 class ProjectProfile(unittest.TestCase):
     def test_no_database_fixture_skips_postgres_contract(self):
         code, out = run("context", str(ROOT / "evals" / "fixtures" / "no-database"))

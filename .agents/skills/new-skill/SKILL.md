@@ -4,7 +4,7 @@ description: Scaffolds a new skill in the jig repository from the template and i
 license: GPL-2.0
 compatibility: Cursor, Claude Code, ChatGPT Codex, and Antigravity. Invoked by name.
 metadata:
-  version: "1.2.0"
+  version: "1.2.1"
   category: repo
   tags: skills,scaffold
   distribute: "false"
@@ -14,7 +14,7 @@ metadata:
 
 Run `./bin/jig new <id> --category <category>`. It writes `.agents/skills/<id>/SKILL.md` from `assets/SKILL.md`, `jig.yaml` beside it, and `evals/<id>.yaml` from `assets/eval.yaml`.
 
-The execution contract is `references/execution-contract.md`. `mode`, `mutates_files`, and `requires_approval` live in `jig.yaml`, not in frontmatter.
+The execution contract is `references/execution-contract.md`. `mode`, `mutates_files`, and `requires_approval` live in `jig.yaml`, not in frontmatter. An evidence record follows `references/evidence.md`.
 
 Then:
 
