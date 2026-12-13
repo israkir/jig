@@ -17,6 +17,8 @@ contracts:
     when: model
   - id: audit-ai-agents
     when: model
+  - id: audit-ai-integration
+    when: model
   - id: audit-security
   - id: audit-observability
   - id: audit-tests

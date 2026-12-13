@@ -357,6 +357,11 @@ Setup and source layout, then API.
       <td><a href="./.agents/skills/audit-ai-agents/SKILL.md"><code>audit-ai-agents</code></a></td>
       <td>Tool scope, time and iteration bounds, interrupt, idempotent side effects, output checks, and traces. Applies when the profile calls a model. <a href="./.agents/skills/audit-ai-agents/references/ai-agents-contract.md">Standard</a>.</td>
     </tr>
+    <tr>
+      <td>31</td>
+      <td><a href="./.agents/skills/audit-ai-integration/SKILL.md"><code>audit-ai-integration</code></a></td>
+      <td>The pinned model, the fallback, and retrieval freshness. Retrieval rules apply only when the profile uses retrieval. <a href="./.agents/skills/audit-ai-integration/references/ai-integration-contract.md">Standard</a>.</td>
+    </tr>
   </tbody>
 </table>
 

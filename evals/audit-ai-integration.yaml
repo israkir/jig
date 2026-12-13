@@ -1,0 +1,10 @@
+skill: audit-ai-integration
+should_trigger:
+  - Audit the model integration for the pin, the fallback, and retrieval freshness.
+  - Use the audit-ai-integration skill. Retrieved answers have no source.
+  - Check whether a model outage fails closed or silently switches model.
+should_not_trigger:
+  - Audit the agent loop for tool scope and iteration bounds.
+  - Design the AI system and record the model boundary.
+  - Audit logs, the error envelope, and request ids.
+first_action: Read jig.project.yaml and the model-integration contract. Skip retrieval rules when retrieval is none. Report findings and wait. Do not edit on that turn.
