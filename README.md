@@ -289,6 +289,11 @@ Setup and source layout, then API.
       <td><a href="./.agents/skills/audit-observability/SKILL.md"><code>audit-observability</code></a></td>
       <td>Structured logs, one error envelope, health and ready checks, and request ids, so debug has evidence. <a href="./.agents/skills/audit-observability/references/observability-contract.md">Standard</a>.</td>
     </tr>
+    <tr>
+      <td>23</td>
+      <td><a href="./.agents/skills/deliver-feature/SKILL.md"><code>deliver-feature</code></a></td>
+      <td>A feature request is classified, gated, and carried to an evidence record. The workflow cites the product, design, test, and review skills. <a href="./.agents/skills/deliver-feature/references/gates.md">Gates</a>.</td>
+    </tr>
   </tbody>
 </table>
 

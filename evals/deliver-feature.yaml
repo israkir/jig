@@ -1,0 +1,10 @@
+skill: deliver-feature
+should_trigger:
+  - Deliver the payments endpoint as a feature and leave an evidence record.
+  - Use the deliver-feature skill. Ship this change through to a verified result.
+  - Take the export request through the feature workflow and stop at the approval gates.
+should_not_trigger:
+  - The checkout test fails on CI but passes locally. Find out why.
+  - Audit the orders API for authorization gaps.
+  - Should we build team workspaces, or is it too soon?
+first_action: Read jig.project.yaml and classify the request as simple or high-risk. Follow the product-manager skill and stop when there is no approved brief. Do not edit application code on that turn.

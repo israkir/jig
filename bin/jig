@@ -1308,7 +1308,7 @@ def project_errors(rel: str, data: dict, profile_ids: set[str]) -> list[str]:
     for key in ("name", "profile"):
         if not isinstance(data.get(key), str) or not data[key].strip():
             errors.append(f"{rel}: {key} must be a non-empty string")
-    unknown = sorted(set(data) - {"name", "profile", "stack", "skip"})
+    unknown = sorted(set(data) - {"name", "profile", "stack", "skip", "constraints"})
     if unknown:
         errors.append(f"{rel}: unknown keys {', '.join(unknown)}")
     if isinstance(data.get("profile"), str) and data["profile"] not in profile_ids:
@@ -1323,6 +1323,11 @@ def project_errors(rel: str, data: dict, profile_ids: set[str]) -> list[str]:
         skip = []
     if not isinstance(skip, list) or not all(isinstance(item, str) for item in skip):
         errors.append(f"{rel}: skip must be a list of strings")
+    constraints = data.get("constraints", {})
+    if constraints is None:
+        constraints = {}
+    if not isinstance(constraints, dict) or not all(isinstance(value, str) and value for value in constraints.values()):
+        errors.append(f"{rel}: constraints must be a map of strings")
     return errors
 
 

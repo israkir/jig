@@ -21,6 +21,7 @@ A profile names the stack and the skills that apply to it. Files live in `profil
 | `profile` | Profile id in this jig clone. |
 | `stack` | Overrides. A key must already exist on the profile. |
 | `skip` | Contract ids to skip even when the stack would include them. |
+| `constraints` | Optional map of strings. `security: high` marks the project high-risk for delivery. |
 
 `new-project` writes `jig.project.yaml` from its asset and sets `api`, `web`, or `database` to `none` when that surface was not asked for.
 

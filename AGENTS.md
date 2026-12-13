@@ -43,7 +43,8 @@ Name the skill and read it before the work. Take the first row that fits.
 
 | Situation | Skill |
 |-----------|-------|
-| A feature or a change in behaviour is requested | `product-manager` |
+| Deliver a feature through to a verified change | `deliver-feature` |
+| Question whether a feature should be built | `product-manager` |
 | What to build next | `plan-roadmap` |
 | A large technical change, or a design choice between options | `design-change` |
 | A failure, a failing test, a crash, or wrong behaviour | `debug` |
