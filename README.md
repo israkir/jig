@@ -362,6 +362,11 @@ Setup and source layout, then API.
       <td><a href="./.agents/skills/audit-ai-integration/SKILL.md"><code>audit-ai-integration</code></a></td>
       <td>The pinned model, the fallback, and retrieval freshness. Retrieval rules apply only when the profile uses retrieval. <a href="./.agents/skills/audit-ai-integration/references/ai-integration-contract.md">Standard</a>.</td>
     </tr>
+    <tr>
+      <td>32</td>
+      <td><a href="./.agents/skills/audit-ai-evaluation/SKILL.md"><code>audit-ai-evaluation</code></a></td>
+      <td>A golden set and a regression check for model changes. The project chooses the baseline. The audit does not invent the number. <a href="./.agents/skills/audit-ai-evaluation/references/ai-evaluation-contract.md">Standard</a>.</td>
+    </tr>
   </tbody>
 </table>
 
