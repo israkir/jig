@@ -67,3 +67,15 @@ Commit and push only when asked. One name per action. The procedure is `.agents/
 | `draft-pr-msg` | `/draft-pr-msg` | `$draft-pr-msg` | `@draft-pr-msg` |
 
 Commit messages follow the `commit` skill, including its rule against trailers.
+
+## Product
+
+Product standard: `.agents/skills/product-manager/references/product-contract.md`
+
+Users: the maintainer, and other people who want this same set of engineering skills for their agents.
+
+Goal: a linked project turns one feature request into a checkable evidence record.
+
+Roadmap: `docs/roadmap.md`
+
+Decisions: `docs/decisions.md`
