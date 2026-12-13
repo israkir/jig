@@ -22,4 +22,15 @@ Consequences: easier: `jig check` can reject a skill with no execution contract,
 
 First slice: record this decision and the roadmap, then check a `jig.yaml` execution contract on every skill.
 
+Implementation:
+
+- `bin/jig`
+- `.agents/skills/`
+- `profiles/`
+
+Verification:
+
+- `./bin/jig check`
+- `python3 -m unittest discover tests`
+
 Risks needing the user: none. The audience is people who want these skills, including projects that are not the default Python, Next.js, and PostgreSQL scaffold. GPL-2.0 stays.

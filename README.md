@@ -327,6 +327,11 @@ Setup and source layout, then API.
       <td><a href="./.agents/skills/fix-bug/SKILL.md"><code>fix-bug</code></a></td>
       <td>A failure is reproduced through the debug skill, guarded by a regression test, and recorded as evidence. The workflow stops at the debug skill's stop conditions. <a href="./.agents/skills/fix-bug/references/gates.md">Gates</a>.</td>
     </tr>
+    <tr>
+      <td>25</td>
+      <td><a href="./.agents/skills/change-architecture/SKILL.md"><code>change-architecture</code></a></td>
+      <td>An architecture change records implementation paths and the verification that keeps the decision true, then waits. <a href="./.agents/skills/change-architecture/references/gates.md">Gates</a>.</td>
+    </tr>
   </tbody>
 </table>
 

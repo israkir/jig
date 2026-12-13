@@ -4,7 +4,7 @@ description: Records a technical architecture decision before a large change, wr
 license: GPL-2.0
 compatibility: Cursor, Claude Code, ChatGPT Codex, and Antigravity via .agents/skills.
 metadata:
-  version: "1.0.3"
+  version: "1.0.4"
   category: dev
   tags: design,adr,architecture,decisions
 ---
@@ -40,6 +40,10 @@ Options:
 Decision: <chosen option>. <one sentence that names the trade-off accepted>
 Consequences: easier: <…>; harder: <…>; deferred: <item: signal that revives it>
 First slice: <what to build that proves the decision>
+Implementation:
+- <directory or module the decision binds>
+Verification:
+- <test or command that fails if the decision is broken>
 Risks needing the user: <budget, deadline, vendor lock, production access, or "none">
 ```
 

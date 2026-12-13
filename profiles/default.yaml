@@ -26,6 +26,7 @@ contracts:
     when: web
   - id: deliver-feature
   - id: fix-bug
+  - id: change-architecture
   - id: debug
   - id: design-change
   - id: integrate-service

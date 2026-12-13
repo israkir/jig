@@ -1,5 +1,5 @@
 name: design-change
-version: "1.0.3"
+version: "1.0.4"
 purpose: "Records a technical architecture decision before a large change, writing the options, choice, and trade-offs into docs/decisions.md and waiting for approval."
 mode: design
 mutates_files: true

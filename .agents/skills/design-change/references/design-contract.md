@@ -18,7 +18,9 @@ The product-manager skill decides whether to build. This skill decides how. A re
 | T10 | mandatory | Hand off by kind after acceptance: a product question to the product-manager skill, a behaviour-preserving restructure to the refactor skill, a vendor call to the integrate-service skill, a package change to the upgrade-dependencies skill, and new behaviour to `write-tests` then the build. |
 | T11 | mandatory | A trivial change skips the ADR: a typo, copy, a one-line fix, or a change whose only option is forced by an already-accepted decision. Record that skip in the commit message, not in the log. |
 | T12 | mandatory | The agent asks, and does not invent, constraints only the user owns: budget, deadline, hard vendor lock, and production access. A risk that needs that answer stops the work until it has one. |
+| T13 | mandatory | Name the implementation paths: the directories or modules the decision binds. A decision with no path is not ready to accept. |
+| T14 | mandatory | Name the verification: the test or command that fails when the decision is broken. A decision nothing checks is a note, not a contract. |
 
 ## Evidence
 
-T1: the force line. T2: the status-quo paragraph and the files read. T3 and T4: the options table. T5: the choice sentence. T6: the consequences. T7: the first-slice line. T8: the `docs/decisions.md` entry. T9: the stop before code, and the status change after the user's answer. T10: the skill named for the next step. T11: the commit message when skipped. T12: the questions asked and the answers.
+T1: the force line. T2: the status-quo paragraph and the files read. T3 and T4: the options table. T5: the choice sentence. T6: the consequences. T7: the first-slice line. T8: the `docs/decisions.md` entry. T9: the stop before code, and the status change after the user's answer. T10: the skill named for the next step. T11: the commit message when skipped. T12: the questions asked and the answers. T13: the implementation paths. T14: the verification command or test.

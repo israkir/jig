@@ -4,7 +4,7 @@ description: Scaffolds a minimal working API, web app, database, or any combinat
 license: GPL-2.0
 compatibility: Cursor, Claude Code, ChatGPT Codex, and Antigravity via .agents/skills.
 metadata:
-  version: "1.17.4"
+  version: "1.17.5"
   category: dev
   tags: project,scaffold,makefile,fastapi,nextjs,postgres,sops,ci
 ---
