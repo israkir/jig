@@ -4,7 +4,7 @@ description: Restructures code without changing its behaviour, pinning behaviour
 license: GPL-2.0
 compatibility: Cursor, Claude Code, ChatGPT Codex, and Antigravity via .agents/skills.
 metadata:
-  version: "1.0.1"
+  version: "1.0.2"
   category: dev
   tags: refactor,cleanup,structure,tests
 ---

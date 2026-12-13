@@ -1,0 +1,15 @@
+name: audit-service
+version: "1.0.2"
+purpose: "Audits an existing third-party integration against the service standard, including the pinned version, a real request and response, and webhook handling."
+mode: audit
+mutates_files: false
+requires_approval: true
+inputs:
+  required:
+    - project
+  optional:
+    - scope
+outputs:
+  - findings
+  - evidence
+  - recommendations

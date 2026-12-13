@@ -4,7 +4,7 @@ description: Audits a Postgres schema against the database standard, covering co
 license: GPL-2.0
 compatibility: Cursor, Claude Code, ChatGPT Codex, and Antigravity via .agents/skills.
 metadata:
-  version: "1.2.1"
+  version: "1.2.2"
   category: database
   tags: audit,database,postgres,schema,indexes
 ---

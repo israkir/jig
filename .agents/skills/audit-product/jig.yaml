@@ -1,0 +1,15 @@
+name: audit-product
+version: "1.0.1"
+purpose: "Audits a project's roadmap, backlog, and decision log against the product standard, including missing outcomes, evidence, and recorded decisions."
+mode: audit
+mutates_files: false
+requires_approval: true
+inputs:
+  required:
+    - project
+  optional:
+    - scope
+outputs:
+  - findings
+  - evidence
+  - recommendations

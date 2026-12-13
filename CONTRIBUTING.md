@@ -33,6 +33,8 @@ Keep `SKILL.md` as steps: new project versus existing project, then inventory, t
 
 Set `metadata.distribute: "false"` when the skill applies only to this catalog (see `commit`).
 
+Add `jig.yaml` beside `SKILL.md`. The fields are in `.agents/skills/new-skill/references/execution-contract.md`. `jig new` writes the file. `name` and `version` match the frontmatter. `mode` is `build`, `audit`, `review`, `design`, `plan`, `verify`, or `orchestrate`.
+
 `description` starts with a third-person verb and says "Use when ...". Keep `SKILL.md` under 500 lines. A skill with `disable-model-invocation: true` also needs `agents/openai.yaml`. Every distributed skill has `evals/<id>.yaml`: three prompts that must load it, three that must not, and the first action. `./bin/jig check` fails on a missing key, fewer than three prompts in a list, a leftover `TODO`, or a prompt in both lists. `./bin/jig eval <id>` only prints the file. It does not run an agent.
 
 Then:

@@ -4,7 +4,7 @@ description: Audits a project's roadmap, backlog, and decision log against the p
 license: GPL-2.0
 compatibility: Cursor, Claude Code, ChatGPT Codex, and Antigravity via .agents/skills.
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
   category: product
   tags: audit,product,roadmap,backlog
 ---

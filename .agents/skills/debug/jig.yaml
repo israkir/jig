@@ -1,0 +1,13 @@
+name: debug
+version: "1.2.1"
+purpose: "Finds the root cause of a failure from a reproduction and observed evidence, then fixes it with a regression test and a bounded number of attempts."
+mode: build
+mutates_files: true
+requires_approval: false
+inputs:
+  required:
+    - request
+  optional:
+    - scope
+outputs:
+  - change

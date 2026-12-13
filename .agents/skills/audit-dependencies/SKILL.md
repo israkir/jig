@@ -4,7 +4,7 @@ description: Audits a project's libraries, dev and test tools, container images,
 license: GPL-2.0
 compatibility: Cursor, Claude Code, ChatGPT Codex, and Antigravity via .agents/skills.
 metadata:
-  version: "1.0.1"
+  version: "1.0.2"
   category: dev
   tags: audit,dependencies,packages,supply-chain
 ---

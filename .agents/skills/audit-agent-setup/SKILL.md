@@ -4,7 +4,7 @@ description: Audits how a repository is set up for coding agents against the jig
 license: GPL-2.0
 compatibility: Cursor, Claude Code, ChatGPT Codex, and Antigravity via .agents/skills.
 metadata:
-  version: "1.6.1"
+  version: "1.6.2"
   category: agents
   tags: audit,agents,agents-md,skills,workflow
 ---

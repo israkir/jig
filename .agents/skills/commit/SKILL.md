@@ -5,7 +5,7 @@ license: GPL-2.0
 compatibility: Cursor, Claude Code, ChatGPT Codex, and Antigravity. Invoked by name.
 disable-model-invocation: true
 metadata:
-  version: "1.3.2"
+  version: "1.3.3"
   category: repo
   tags: git,commit
   distribute: "false"

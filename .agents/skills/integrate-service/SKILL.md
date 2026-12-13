@@ -4,7 +4,7 @@ description: Integrates a third-party service by checking a real request and res
 license: GPL-2.0
 compatibility: Cursor, Claude Code, ChatGPT Codex, and Antigravity via .agents/skills.
 metadata:
-  version: "1.1.2"
+  version: "1.1.3"
   category: dev
   tags: integration,http,sdk,webhooks
 ---

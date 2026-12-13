@@ -4,7 +4,7 @@ description: Builds or revises a project roadmap from evidence, ordering work as
 license: GPL-2.0
 compatibility: Cursor, Claude Code, ChatGPT Codex, and Antigravity via .agents/skills.
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
   category: product
   tags: product,roadmap,prioritisation,planning
 ---

@@ -4,7 +4,7 @@ description: Writes a test only when it guards one named break in product behavi
 license: GPL-2.0
 compatibility: Cursor, Claude Code, ChatGPT Codex, and Antigravity via .agents/skills.
 metadata:
-  version: "1.3.2"
+  version: "1.3.3"
   category: dev
   tags: tests,pytest,vitest
 ---

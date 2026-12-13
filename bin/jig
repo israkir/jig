@@ -66,6 +66,157 @@ def unquote(value: str) -> str:
     return value
 
 
+MODES = {"build", "audit", "review", "design", "plan", "verify", "orchestrate"}
+
+
+def parse_scalar(value: str):
+    if value == "[]":
+        return []
+    if value == "{}":
+        return {}
+    if value in ("true", "false"):
+        return value == "true"
+    return unquote(value)
+
+
+def parse_simple_yaml(text: str) -> dict:
+    """Parse the subset of YAML used for jig contracts.
+
+    Scalars, maps, and lists of scalars. Indentation is spaces. A bare key
+    starts a map or a list, decided by the next indented line. `[]` and `{}`
+    are empty containers. `true` and `false` are booleans.
+    """
+    root: dict = {}
+    stack: list[tuple[int, object]] = [(-1, root)]
+    pending: tuple[int, dict, str] | None = None
+
+    def close_pending(as_map: bool) -> object:
+        nonlocal pending
+        if pending is None:
+            raise ValueError("internal: no pending key")
+        indent, parent, key = pending
+        child: object = {} if as_map else []
+        parent[key] = child
+        stack.append((indent, child))
+        pending = None
+        return child
+
+    for index, raw in enumerate(text.splitlines(), start=1):
+        if not raw.strip() or raw.lstrip().startswith("#"):
+            continue
+        if raw.startswith("\t") or "\t" in raw[: len(raw) - len(raw.lstrip(" \t"))]:
+            raise ValueError(f"line {index}: indent with spaces")
+        indent = len(raw) - len(raw.lstrip(" "))
+        line = raw.strip()
+        while stack and indent <= stack[-1][0]:
+            stack.pop()
+        if pending is not None and indent <= pending[0]:
+            close_pending(as_map=True)
+            while stack and indent <= stack[-1][0]:
+                stack.pop()
+        parent = stack[-1][1]
+        if line.startswith("- "):
+            if pending is not None:
+                parent = close_pending(as_map=False)
+            if not isinstance(parent, list):
+                raise ValueError(f"line {index}: list item outside a list")
+            item = line[2:].strip()
+            if item.startswith("- ") or item.endswith(":"):
+                raise ValueError(f"line {index}: list items are scalars")
+            parent.append(parse_scalar(item))
+            continue
+        if ":" not in line:
+            raise ValueError(f"line {index}: expected key: value")
+        if pending is not None:
+            parent = close_pending(as_map=True)
+        if not isinstance(parent, dict):
+            raise ValueError(f"line {index}: key inside a list")
+        key, value = line.split(":", 1)
+        key = key.strip()
+        value = value.strip()
+        if not key:
+            raise ValueError(f"line {index}: empty key")
+        if value == "":
+            pending = (indent, parent, key)
+        else:
+            parent[key] = parse_scalar(value)
+    if pending is not None:
+        close_pending(as_map=True)
+    return root
+
+
+def execution_errors(rel: str, data: dict, name: str, version: str) -> list[str]:
+    errors: list[str] = []
+    required = (
+        "name",
+        "version",
+        "purpose",
+        "mode",
+        "mutates_files",
+        "requires_approval",
+        "inputs",
+        "outputs",
+    )
+    for key in required:
+        if key not in data:
+            errors.append(f"{rel}: missing {key}")
+    unknown = sorted(set(data) - set(required))
+    if unknown:
+        errors.append(f"{rel}: unknown keys {', '.join(unknown)}")
+    if data.get("name") != name:
+        errors.append(f"{rel}: name must be {name}")
+    if data.get("version") != version:
+        errors.append(f"{rel}: version must be {version}")
+    purpose = data.get("purpose")
+    if not isinstance(purpose, str) or not purpose.strip():
+        errors.append(f"{rel}: purpose must be a non-empty string")
+    elif "TODO" in purpose:
+        errors.append(f"{rel}: replace every TODO")
+    if data.get("mode") not in MODES:
+        errors.append(f"{rel}: mode must be one of {', '.join(sorted(MODES))}")
+    for flag in ("mutates_files", "requires_approval"):
+        if flag in data and not isinstance(data[flag], bool):
+            errors.append(f"{rel}: {flag} must be true or false")
+    inputs = data.get("inputs")
+    if inputs is not None and not isinstance(inputs, dict):
+        errors.append(f"{rel}: inputs must be a map")
+    elif isinstance(inputs, dict):
+        extra = sorted(set(inputs) - {"required", "optional"})
+        if extra:
+            errors.append(f"{rel}: inputs has unknown keys {', '.join(extra)}")
+        for side in ("required", "optional"):
+            values = inputs.get(side)
+            if not isinstance(values, list) or not all(isinstance(item, str) and item for item in values):
+                errors.append(f"{rel}: inputs.{side} must be a list of strings")
+            elif any("TODO" in item for item in values):
+                errors.append(f"{rel}: replace every TODO")
+    outputs = data.get("outputs")
+    if outputs is not None and (
+        not isinstance(outputs, list)
+        or not outputs
+        or not all(isinstance(item, str) and item for item in outputs)
+    ):
+        errors.append(f"{rel}: outputs must be a non-empty list of strings")
+    elif isinstance(outputs, list) and any("TODO" in item for item in outputs):
+        errors.append(f"{rel}: replace every TODO")
+    return errors
+
+
+def validate_execution(skill: Skill) -> list[str]:
+    path = skill.directory / "jig.yaml"
+    rel = str(path.relative_to(ROOT))
+    if not path.is_file():
+        return [f"{rel}: missing execution contract"]
+    try:
+        data = parse_simple_yaml(path.read_text(encoding="utf-8"))
+    except ValueError as exc:
+        return [f"{rel}: {exc}"]
+    if not isinstance(data, dict):
+        return [f"{rel}: document must be a map"]
+    version = str(skill.metadata.get("version", ""))
+    return execution_errors(rel, data, skill.name, version)
+
+
 def parse_frontmatter(text: str) -> tuple[dict, str]:
     if not text.startswith("---"):
         raise ValueError("missing frontmatter")
@@ -491,9 +642,30 @@ def cmd_new(skill_id: str, category: str) -> None:
     directory.mkdir(parents=True)
     (directory / "SKILL.md").write_text(fill("SKILL.md"), encoding="utf-8")
     (directory / "references").mkdir()
+    (directory / "jig.yaml").write_text(
+        "\n".join(
+            [
+                f"name: {skill_id}",
+                'version: "1.0.0"',
+                'purpose: "TODO"',
+                "mode: build",
+                "mutates_files: true",
+                "requires_approval: false",
+                "inputs:",
+                "  required:",
+                "    - TODO",
+                "  optional: []",
+                "outputs:",
+                "  - TODO",
+                "",
+            ]
+        ),
+        encoding="utf-8",
+    )
     eval_file.parent.mkdir(exist_ok=True)
     eval_file.write_text(fill("eval.yaml"), encoding="utf-8")
     print(f"created {directory.relative_to(ROOT)}/SKILL.md")
+    print(f"created {directory.relative_to(ROOT)}/jig.yaml")
     print(f"created {eval_file.relative_to(ROOT)}")
     print("Replace every TODO, add a README row, then run ./bin/jig check.")
 
@@ -1010,6 +1182,7 @@ def validate_skill(skill: Skill) -> list[str]:
         errors.append(f"{rel}: missing evals/{skill.name}.yaml")
     errors.extend(validate_sibling_cites(skill))
     errors.extend(validate_skill_contracts(skill))
+    errors.extend(validate_execution(skill))
     return errors
 
 

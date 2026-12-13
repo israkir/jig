@@ -60,6 +60,52 @@ class Frontmatter(unittest.TestCase):
             jig.parse_frontmatter("---\nname: x\n")
 
 
+class ExecutionContract(unittest.TestCase):
+    def test_parses_modes_lists_and_bools(self):
+        data = jig.parse_simple_yaml(
+            "\n".join(
+                [
+                    "name: debug",
+                    'version: "1.2.1"',
+                    'purpose: "Finds a cause."',
+                    "mode: build",
+                    "mutates_files: true",
+                    "requires_approval: false",
+                    "inputs:",
+                    "  required:",
+                    "    - failure",
+                    "  optional: []",
+                    "outputs:",
+                    "  - cause",
+                ]
+            )
+        )
+        self.assertEqual(data["mode"], "build")
+        self.assertTrue(data["mutates_files"])
+        self.assertFalse(data["requires_approval"])
+        self.assertEqual(data["inputs"]["required"], ["failure"])
+        self.assertEqual(data["inputs"]["optional"], [])
+        self.assertEqual(data["outputs"], ["cause"])
+
+    def test_rejects_unknown_mode(self):
+        errors = jig.execution_errors(
+            "jig.yaml",
+            {
+                "name": "debug",
+                "version": "1.2.1",
+                "purpose": "Finds a cause.",
+                "mode": "magic",
+                "mutates_files": False,
+                "requires_approval": False,
+                "inputs": {"required": ["failure"], "optional": []},
+                "outputs": ["cause"],
+            },
+            "debug",
+            "1.2.1",
+        )
+        self.assertTrue(any("mode" in message for message in errors))
+
+
 class Catalog(unittest.TestCase):
     def test_repo_is_valid(self):
         code, out = run("check")
@@ -262,6 +308,7 @@ class Scaffold(unittest.TestCase):
         code, _ = run("new", "zz-demo", "--category", "dev")
         self.assertEqual(code, 0)
         self.assertTrue((skill_dir / "SKILL.md").is_file())
+        self.assertIn("name: zz-demo", (skill_dir / "jig.yaml").read_text(encoding="utf-8"))
         self.assertIn("zz-demo", eval_file.read_text(encoding="utf-8"))
         self.assertEqual(run("new", "zz-demo", "--category", "dev")[0], 1)
 

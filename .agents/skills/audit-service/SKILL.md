@@ -4,7 +4,7 @@ description: Audits an existing third-party integration against the service stan
 license: GPL-2.0
 compatibility: Cursor, Claude Code, ChatGPT Codex, and Antigravity via .agents/skills.
 metadata:
-  version: "1.0.1"
+  version: "1.0.2"
   category: dev
   tags: audit,integration,http,sdk,webhooks
 ---

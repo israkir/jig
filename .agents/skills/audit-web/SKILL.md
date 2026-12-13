@@ -4,7 +4,7 @@ description: Audits a web app against the web standard for accessibility, state 
 license: GPL-2.0
 compatibility: Cursor, Claude Code, ChatGPT Codex, and Antigravity via .agents/skills.
 metadata:
-  version: "1.0.1"
+  version: "1.0.2"
   category: dev
   tags: audit,web,accessibility,performance,nextjs,react
 ---

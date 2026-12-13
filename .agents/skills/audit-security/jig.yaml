@@ -1,0 +1,15 @@
+name: audit-security
+version: "1.0.2"
+purpose: "Audits an application's own code against the security standard, covering authentication, authorization, input handling, injection, data exposure, and abuse limits, and waits before editing."
+mode: audit
+mutates_files: false
+requires_approval: true
+inputs:
+  required:
+    - project
+  optional:
+    - scope
+outputs:
+  - findings
+  - evidence
+  - recommendations

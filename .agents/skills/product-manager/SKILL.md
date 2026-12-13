@@ -4,7 +4,7 @@ description: Acts as the product manager before code is written, questioning a f
 license: GPL-2.0
 compatibility: Cursor, Claude Code, ChatGPT Codex, and Antigravity via .agents/skills.
 metadata:
-  version: "1.1.0"
+  version: "1.1.1"
   category: product
   tags: product,requirements,prioritisation,discovery
 ---

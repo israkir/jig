@@ -1,0 +1,15 @@
+name: audit-dependencies
+version: "1.0.2"
+purpose: "Audits a project's libraries, dev and test tools, container images, and CI actions against the dependency standard, including staleness, conflicts, advisories, and unused packages."
+mode: audit
+mutates_files: false
+requires_approval: true
+inputs:
+  required:
+    - project
+  optional:
+    - scope
+outputs:
+  - findings
+  - evidence
+  - recommendations
