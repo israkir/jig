@@ -24,7 +24,7 @@ contracts:
     when: api
   - id: audit-secrets
   - id: audit-security
-  - id: audit-service
+  - id: audit-integration
   - id: audit-source-structure
     when: language
   - id: audit-tests
@@ -34,10 +34,10 @@ contracts:
   - id: fix-bug
   - id: change-architecture
   - id: debug
-  - id: design-change
+  - id: record-decision
   - id: integrate-service
   - id: plan-roadmap
-  - id: product-manager
+  - id: shape-feature
   - id: refactor
   - id: review-change
   - id: upgrade-dependencies

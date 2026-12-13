@@ -12,7 +12,9 @@ Thanks for improving these standards. The contract for each one lives under `.ag
 
 ## Add a skill
 
-Run `./bin/jig new <id> --category <category>`. It writes the `SKILL.md` and an `evals/<id>.yaml` from templates. Fill every `TODO`. `<id>` is kebab-case and matches `name`. A skill that checks an existing project against a standard uses the `audit-` prefix. Its `metadata.category` stays the subject, such as `api`.
+Run `./bin/jig new <id> --category <category>`. It writes the `SKILL.md` and an `evals/<id>.yaml` from templates. Fill every `TODO`. `<id>` is kebab-case and matches `name`.
+
+A distributed skill is verb-noun, two tokens or more: no role titles, no abbreviations, and no gerunds. A skill that checks an existing project against a standard uses the `audit-` prefix, and the second token is the subject of that standard. Its `metadata.category` stays the subject, such as `api`. A skill with `distribute: "false"` may be a single imperative, because that id is the slash command. Do not take a name shipped by Anthropic or OpenAI.
 
 ```yaml
 ---
@@ -56,7 +58,7 @@ Add a row to the README standards table.
 3. Keep Record/Verify endings in `new-skill/references/close.md`; cite that file instead of pasting a second copy.
 4. Run `./bin/jig check`.
 
-Published `name` values stay stable. The setup skill is `new-project`. The API audit is `audit-restful-api`.
+Published `name` values stay stable. `draft-pr-msg`, `audit-service`, `product-manager`, and `design-change` were renamed to `draft-pr`, `audit-integration`, `shape-feature`, and `record-decision`. The setup skill is `new-project`.
 
 ## Compatibility
 
@@ -108,7 +110,7 @@ Where symlinks are unavailable (Windows without Developer Mode), `link` copies t
 - [ ] no second copy of a reference in the README or a tool-specific rule
 - [ ] no secrets
 
-Commit messages follow the [`commit` skill](.agents/skills/commit/SKILL.md). Branch, squash, and PR drafts are the `create-branch`, `squash`, and `draft-pr-msg` skills. Commit and push only when asked.
+Commit messages follow the [`commit` skill](.agents/skills/commit/SKILL.md). Branch, squash, and PR drafts are the `create-branch`, `squash`, and `draft-pr` skills. Commit and push only when asked.
 
 ```text
 feat(skills): add a security-headers standard

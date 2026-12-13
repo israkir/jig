@@ -44,10 +44,10 @@ Name the skill and read it before the work. Take the first row that fits.
 | Situation | Skill |
 |-----------|-------|
 | Deliver a feature through to a verified change | `deliver-feature` |
-| Question whether a feature should be built | `product-manager` |
+| Question whether a feature should be built | `shape-feature` |
 | What to build next | `plan-roadmap` |
 | Change the architecture and keep the decision verifiable | `change-architecture` |
-| Record an ADR or choose between designs | `design-change` |
+| Record an ADR or choose between designs | `record-decision` |
 | Design an application that calls a model | `design-ai-system` |
 | A failure, a failing test, a crash, or wrong behaviour | `fix-bug` |
 | Restructure code and keep its behaviour | `refactor` |
@@ -69,13 +69,13 @@ Commit and push only when asked. One name per action. The procedure is `.agents/
 | `commit` | `/commit` | `$commit` | `@commit` |
 | `create-branch` | `/create-branch` | `$create-branch` | `@create-branch` |
 | `squash` | `/squash` | `$squash` | `@squash` |
-| `draft-pr-msg` | `/draft-pr-msg` | `$draft-pr-msg` | `@draft-pr-msg` |
+| `draft-pr` | `/draft-pr` | `$draft-pr` | `@draft-pr` |
 
 Commit messages follow the `commit` skill, including its rule against trailers.
 
 ## Product
 
-Product standard: `.agents/skills/product-manager/references/product-contract.md`
+Product standard: `.agents/skills/shape-feature/references/product-contract.md`
 
 Users: the maintainer, and other people who want this same set of engineering skills for their agents.
 

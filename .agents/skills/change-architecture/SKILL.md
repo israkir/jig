@@ -4,18 +4,18 @@ description: Orchestrates an architecture change by recording a decision with im
 license: GPL-2.0
 compatibility: Cursor, Claude Code, ChatGPT Codex, and Antigravity via .agents/skills.
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
   category: dev
   tags: workflow,architecture,adr,verification
 ---
 
 # Change the architecture
 
-The gates are `references/gates.md`. Read them before editing. Follow the design-change skill for the decision itself. Do not copy the design contract.
+The gates are `references/gates.md`. Read them before editing. Follow the record-decision skill for the decision itself. Do not copy the design contract.
 
 ## Procedure
 
-1. Follow the design-change skill (C1). The ADR includes Implementation paths and Verification (T13, T14).
+1. Follow the record-decision skill (C1). The ADR includes Implementation paths and Verification (T13, T14).
 2. Stop while the status is `Proposed` (C2). Do not edit application code.
 3. After acceptance, the next edit stays inside the paths the ADR names (C3). A file outside those paths is a new decision, not a silent expansion.
 4. The verification named in the ADR is run before the work is called done (C4). A decision nothing checks is not finished.

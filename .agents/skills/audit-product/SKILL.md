@@ -4,14 +4,14 @@ description: Audits a project's roadmap, backlog, and decision log against the p
 license: GPL-2.0
 compatibility: Cursor, Claude Code, ChatGPT Codex, and Antigravity via .agents/skills.
 metadata:
-  version: "1.0.1"
+  version: "1.1.0"
   category: product
   tags: audit,product,roadmap,backlog
 ---
 
 # Audit the product plan
 
-The standard is `../product-manager/references/product-contract.md`. Read it before judging a plan. Audit the project against it. Do not redesign the product, and do not pick the user's goal or metrics (P10). Cite the contract from `AGENTS.md`. Do not paste the rules into a second style guide or tool-specific rule file.
+The standard is `../shape-feature/references/product-contract.md`. Read it before judging a plan. Audit the project against it. Do not redesign the product, and do not pick the user's goal or metrics (P10). Cite the contract from `AGENTS.md`. Do not paste the rules into a second style guide or tool-specific rule file.
 
 ## Inventory
 
@@ -45,7 +45,7 @@ Edit only the approved rows, in the contract's order. Move an item without evide
 
 ## Record
 
-Add or update the `## Product` section described in the product-manager skill. Create `CLAUDE.md` containing `@AGENTS.md` only when that file is missing.
+Add or update the `## Product` section described in the shape-feature skill. Create `CLAUDE.md` containing `@AGENTS.md` only when that file is missing.
 
 ## Verify
 

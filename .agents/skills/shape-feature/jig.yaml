@@ -1,5 +1,5 @@
-name: product-manager
-version: "1.1.2"
+name: shape-feature
+version: "1.2.0"
 purpose: "Acts as the product manager before code is written, questioning a feature request, cutting it to a measurable first slice, and filing requests for gaps."
 mode: plan
 mutates_files: false

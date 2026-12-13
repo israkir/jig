@@ -1,11 +1,11 @@
 ---
-name: draft-pr-msg
+name: draft-pr
 description: Writes the pull request title and body to PULL_REQUEST.md and does not open the pull request. Use when the user asks to draft that message in the jig repository.
 license: GPL-2.0
 compatibility: Cursor, Claude Code, ChatGPT Codex, and Antigravity. Invoked by name.
 disable-model-invocation: true
 metadata:
-  version: "1.3.2"
+  version: "1.4.0"
   category: repo
   tags: git,pull-request
   distribute: "false"

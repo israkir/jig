@@ -1,17 +1,17 @@
 ---
-name: design-change
+name: record-decision
 description: Records a technical architecture decision before a large change, writing the options, choice, and trade-offs into docs/decisions.md and waiting for approval. Use when the user asks to design, decide, or choose how to implement a large technical change, or to write an ADR.
 license: GPL-2.0
 compatibility: Cursor, Claude Code, ChatGPT Codex, and Antigravity via .agents/skills.
 metadata:
-  version: "1.0.4"
+  version: "1.1.0"
   category: dev
   tags: design,adr,architecture,decisions
 ---
 
 # Design a change
 
-The standard is `references/design-contract.md`. Read it before choosing how to implement a large change. That file is the only copy. Cite it from `AGENTS.md`. Do not paste the rules into a second style guide or tool-specific rule file. Whether to build at all is the product-manager skill.
+The standard is `references/design-contract.md`. Read it before choosing how to implement a large change. That file is the only copy. Cite it from `AGENTS.md`. Do not paste the rules into a second style guide or tool-specific rule file. Whether to build at all is the shape-feature skill.
 
 A large change with more than one honest technical path needs a decision on the record before code. Your job is to make the options and the trade-off visible, recommend one, and stop.
 
@@ -51,7 +51,7 @@ Say the recommendation plainly, including "keep the status quo". Agreeing with e
 
 ## When not to write an ADR
 
-Skip under T11: a typo, copy, a one-line fix, or a change already forced by an accepted decision. A product question with no technical fork is the product-manager skill. A behaviour-preserving restructure with one obvious shape is the refactor skill.
+Skip under T11: a typo, copy, a one-line fix, or a change already forced by an accepted decision. A product question with no technical fork is the shape-feature skill. A behaviour-preserving restructure with one obvious shape is the refactor skill.
 
 ## A gap found while working
 
@@ -62,7 +62,7 @@ When a large change forks into two honest designs mid-flight, stop coding. Write
 Follow `../new-skill/references/close.md`. Add or update this line under Conventions or a short Design section in `AGENTS.md`.
 
 ```markdown
-Design decisions: `.agents/skills/design-change/references/design-contract.md` → `docs/decisions.md`
+Design decisions: `.agents/skills/record-decision/references/design-contract.md` → `docs/decisions.md`
 ```
 
 ## Verify

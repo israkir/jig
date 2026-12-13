@@ -1,5 +1,5 @@
 name: design-ai-system
-version: "1.0.0"
+version: "1.1.0"
 purpose: "Records the architecture of an application that calls a model, including tools and evaluation data, and waits for approval."
 mode: design
 mutates_files: true

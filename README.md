@@ -63,7 +63,7 @@ One path, using files that are already in this repository:
 ```text
 You:    Deliver the export as a feature.
 Agent:  Reads jig.project.yaml, classifies the request, and follows
-        product-manager. It stops until you approve the brief.
+        shape-feature. It stops until you approve the brief.
 You:    Approved. The slice is the orders table only.
 Agent:  Follows write-tests, makes that slice, then review-change.
         Writes the evidence record and runs jig evidence.
@@ -100,8 +100,8 @@ Skills come in five kinds. Each says how it behaves, so you know what to expect.
 | Build | `new-project`, `integrate-service`, `write-tests`, `debug`, `refactor`, `upgrade-dependencies` | Follows the standard while it writes. |
 | Review | `review-change` | Reads the diff against the project's contracts. Reports ranked findings and a verdict. Edits nothing. |
 | Audit | `audit-*` | Reports a table of rule, status, evidence, and proposed change. Edits only the rows you approve. |
-| Product | `product-manager`, `plan-roadmap`, `audit-product` | Questions the request and writes a brief or roadmap. Writes no code until you approve. |
-| Design | `design-change` | Writes a technical ADR (options, choice, trade-offs) into `docs/decisions.md`. Writes no code until you approve. |
+| Product | `shape-feature`, `plan-roadmap`, `audit-product` | Questions the request and writes a brief or roadmap. Writes no code until you approve. |
+| Design | `record-decision` | Writes a technical ADR (options, choice, trade-offs) into `docs/decisions.md`. Writes no code until you approve. |
 
 Say what you want in plain words after the skill name. Name a file, route, or table when you mean one. Without a skill name, the agent may not load the skill. In a project, the Skills section of `AGENTS.md` is the map the agent reads first.
 
@@ -125,7 +125,7 @@ Say what you want in plain words after the skill name. Name a file, route, or ta
 | The test suite | `Use the audit-tests skill. Audit this project.` |
 | Secrets | `Use the audit-secrets skill. Audit this project.` |
 | The database | `Use the audit-database skill. Check the orders schema.` |
-| A vendor client | `Use the audit-service skill. Audit the Paddle integration.` |
+| A vendor client | `Use the audit-integration skill. Audit the Paddle integration.` |
 | The roadmap | `Use the audit-product skill. Audit the roadmap.` |
 | Packages, dev and test tools, images | `Use the audit-dependencies skill. Audit the dependencies.` |
 | Auth, input, and data exposure | `Use the audit-security skill. Check the orders API for authorization gaps.` |
@@ -136,8 +136,8 @@ Say what you want in plain words after the skill name. Name a file, route, or ta
 
 | You want | Say this |
 |----------|----------|
-| A feature questioned before it is built | `Use the product-manager skill. Add CSV export.` |
-| An idea reviewed | `Use the product-manager skill. Should we build team workspaces?` |
+| A feature questioned before it is built | `Use the shape-feature skill. Add CSV export.` |
+| An idea reviewed | `Use the shape-feature skill. Should we build team workspaces?` |
 | What to build next | `Use the plan-roadmap skill. Plan next quarter.` |
 | An existing roadmap checked | `Use the audit-product skill. Audit the roadmap.` |
 
@@ -147,11 +147,11 @@ The reply is a brief you approve, cut, or reject. Then the agent builds only the
 
 | You want | Say this |
 |----------|----------|
-| An ADR before a large change | `Use the design-change skill. Split billing into its own service.` |
-| A choice between two designs | `Use the design-change skill. Postgres or object storage for documents?` |
+| An ADR before a large change | `Use the record-decision skill. Split billing into its own service.` |
+| A choice between two designs | `Use the record-decision skill. Postgres or object storage for documents?` |
 
 ```text
-You:   Use the product-manager skill. Add CSV export.
+You:   Use the shape-feature skill. Add CSV export.
 Agent: Who needs it, and what do they do with the file today? Is there a
        support thread or request behind this? (one message, only what the
        repo could not answer)
@@ -178,7 +178,7 @@ Commit, branch, squash, and the pull request draft stay in this repository. The 
 | Commit | `/commit` | `$commit` | `@commit` |
 | A branch | `/create-branch` | `$create-branch` | `@create-branch` |
 | Squash the last 3 commits | `/squash` the last 3 commits | `$squash` the last 3 commits | `@squash` the last 3 commits |
-| A pull request message | `/draft-pr-msg` | `$draft-pr-msg` | `@draft-pr-msg` |
+| A pull request message | `/draft-pr` | `$draft-pr` | `@draft-pr` |
 
 Run `~/git/jig/bin/jig doctor --user` any time to confirm every agent sees the skills. It names the broken link and the command that fixes it. `jig link --dry-run` previews a link and `jig unlink` removes only what jig made.
 
@@ -250,27 +250,27 @@ Setup and source layout, then API.
     <tr>
       <td>9</td>
       <td><a href="./.agents/skills/integrate-service/SKILL.md"><code>integrate-service</code></a></td>
-      <td>A third-party call is checked against one real sandbox exchange and the official docs for the pinned version. <a href="./.agents/skills/audit-service/references/service-contract.md">Standard</a>.</td>
+      <td>A third-party call is checked against one real sandbox exchange and the official docs for the pinned version. <a href="./.agents/skills/audit-integration/references/service-contract.md">Standard</a>.</td>
     </tr>
     <tr>
       <td>10</td>
-      <td><a href="./.agents/skills/audit-service/SKILL.md"><code>audit-service</code></a></td>
-      <td>An existing vendor client is audited against that same standard. <a href="./.agents/skills/audit-service/references/service-contract.md">Standard</a>.</td>
+      <td><a href="./.agents/skills/audit-integration/SKILL.md"><code>audit-integration</code></a></td>
+      <td>An existing vendor client is audited against that same standard. <a href="./.agents/skills/audit-integration/references/service-contract.md">Standard</a>.</td>
     </tr>
     <tr>
       <td>11</td>
-      <td><a href="./.agents/skills/product-manager/SKILL.md"><code>product-manager</code></a></td>
-      <td>An agent questions a feature request as a product manager: user, outcome, evidence, alternatives, and a first slice, then a recommendation before any code. <a href="./.agents/skills/product-manager/references/product-contract.md">Standard</a>.</td>
+      <td><a href="./.agents/skills/shape-feature/SKILL.md"><code>shape-feature</code></a></td>
+      <td>An agent questions a feature request as a product manager: user, outcome, evidence, alternatives, and a first slice, then a recommendation before any code. <a href="./.agents/skills/shape-feature/references/product-contract.md">Standard</a>.</td>
     </tr>
     <tr>
       <td>12</td>
       <td><a href="./.agents/skills/plan-roadmap/SKILL.md"><code>plan-roadmap</code></a></td>
-      <td>A roadmap of scored bets ordered now, next, and later, each with an outcome measure and evidence. <a href="./.agents/skills/product-manager/references/product-contract.md">Standard</a>.</td>
+      <td>A roadmap of scored bets ordered now, next, and later, each with an outcome measure and evidence. <a href="./.agents/skills/shape-feature/references/product-contract.md">Standard</a>.</td>
     </tr>
     <tr>
       <td>13</td>
       <td><a href="./.agents/skills/audit-product/SKILL.md"><code>audit-product</code></a></td>
-      <td>An existing roadmap, backlog, and decision log are audited against that same standard. <a href="./.agents/skills/product-manager/references/product-contract.md">Standard</a>.</td>
+      <td>An existing roadmap, backlog, and decision log are audited against that same standard. <a href="./.agents/skills/shape-feature/references/product-contract.md">Standard</a>.</td>
     </tr>
     <tr>
       <td>14</td>
@@ -304,8 +304,8 @@ Setup and source layout, then API.
     </tr>
     <tr>
       <td>20</td>
-      <td><a href="./.agents/skills/design-change/SKILL.md"><code>design-change</code></a></td>
-      <td>A technical ADR before a large change: options, decision, and trade-offs in <code>docs/decisions.md</code>, then a wait for approval. <a href="./.agents/skills/design-change/references/design-contract.md">Standard</a>.</td>
+      <td><a href="./.agents/skills/record-decision/SKILL.md"><code>record-decision</code></a></td>
+      <td>A technical ADR before a large change: options, decision, and trade-offs in <code>docs/decisions.md</code>, then a wait for approval. <a href="./.agents/skills/record-decision/references/design-contract.md">Standard</a>.</td>
     </tr>
     <tr>
       <td>21</td>

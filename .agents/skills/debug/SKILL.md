@@ -4,7 +4,7 @@ description: Finds the root cause of a failure from a reproduction and observed 
 license: GPL-2.0
 compatibility: Cursor, Claude Code, ChatGPT Codex, and Antigravity via .agents/skills.
 metadata:
-  version: "1.2.2"
+  version: "1.3.0"
   category: dev
   tags: debug,bugs,root-cause,regression
 ---
@@ -38,7 +38,7 @@ Stop and ask the user when:
 - three hypotheses are ruled out, or the same command gave the same result twice (D9);
 - the next observation needs production, a secret, or a destructive command (D10);
 - only a workaround is available (see below);
-- the cause is a product decision, not a defect (the spec and the behaviour disagree). Use the product-manager skill for that.
+- the cause is a product decision, not a defect (the spec and the behaviour disagree). Use the shape-feature skill for that.
 
 The stop report names what is known, what is ruled out, and the one thing you need.
 

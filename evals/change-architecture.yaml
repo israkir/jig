@@ -7,4 +7,4 @@ should_not_trigger:
   - Deliver the export as a feature and leave an evidence record.
   - The checkout test fails on CI but passes locally. Fix the bug.
   - Audit the orders schema against the database standard.
-first_action: Follow the design-change skill and include implementation paths and verification on the ADR. Stop while the status is Proposed. Do not edit application code on that turn.
+first_action: Follow the record-decision skill and include implementation paths and verification on the ADR. Stop while the status is Proposed. Do not edit application code on that turn.

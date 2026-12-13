@@ -1,6 +1,6 @@
 # Architecture drift standard
 
-This file is the standard for telling whether the code still matches accepted decisions and whether capacity has been thought about. A project cites it from `AGENTS.md`. How to write a decision stays in `../../design-change/references/design-contract.md`.
+This file is the standard for telling whether the code still matches accepted decisions and whether capacity has been thought about. A project cites it from `AGENTS.md`. How to write a decision stays in `../../record-decision/references/design-contract.md`.
 
 | Id | Severity | Rule |
 |----|----------|------|

@@ -26,8 +26,8 @@ contracts:
   - id: audit-security
   - id: audit-observability
   - id: audit-tests
-  - id: product-manager
-  - id: design-change
+  - id: shape-feature
+  - id: record-decision
   - id: write-tests
   - id: review-change
   - id: deliver-feature

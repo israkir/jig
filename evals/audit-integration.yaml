@@ -1,4 +1,4 @@
-skill: audit-service
+skill: audit-integration
 should_trigger:
   - Audit this project's Paddle integration against the service standard.
   - Check the Stripe client, the pinned SDK version, and the webhook signature.

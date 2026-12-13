@@ -2,7 +2,7 @@
 
 This file is the standard for the security of an application's own code. A project cites it from `AGENTS.md` and states only its own trust boundaries, roles, and exceptions.
 
-Secrets storage follows `../../audit-secrets/references/secrets-contract.md`. A vendor's webhook signature follows `../../audit-service/references/service-contract.md`. This file does not repeat either.
+Secrets storage follows `../../audit-secrets/references/secrets-contract.md`. A vendor's webhook signature follows `../../audit-integration/references/service-contract.md`. This file does not repeat either.
 
 S8 applies when the profile stack `web` is not `none`. A trust boundary is any place data or a caller crosses into the application: an HTTP route, a webhook, a queue message, a file upload, a CLI argument, a database row another system wrote, and the output of a model. Everything that crosses one is untrusted until checked.
 

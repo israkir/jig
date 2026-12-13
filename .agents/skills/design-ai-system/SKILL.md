@@ -4,7 +4,7 @@ description: Records the architecture of an application that calls a model, incl
 license: GPL-2.0
 compatibility: Cursor, Claude Code, ChatGPT Codex, and Antigravity via .agents/skills.
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
   category: dev
   tags: design,ai,models,tools
 ---
@@ -18,7 +18,7 @@ A project that calls a model selects the `ai-engineering` profile, or sets `mode
 ## Procedure
 
 1. Read `jig.project.yaml`. If `model` is `none` or unset, say so and stop.
-2. Write the decision with the design-change skill, and fill M1 to M4 that apply.
+2. Write the decision with the record-decision skill, and fill M1 to M4 that apply.
 3. Stop while the decision is `Proposed`.
 
 ## Record

@@ -4,7 +4,7 @@ description: Orchestrates a feature from the request to an evidence record, clas
 license: GPL-2.0
 compatibility: Cursor, Claude Code, ChatGPT Codex, and Antigravity via .agents/skills.
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
   category: dev
   tags: workflow,feature,evidence,approval
 ---
@@ -16,8 +16,8 @@ The gates are `references/gates.md`. Read them before editing. Cite that file fr
 ## Procedure
 
 1. Read `jig.project.yaml`. If it is missing, say so and stop. Classify the request with the table in `references/gates.md` (F1).
-2. When there is no approved product brief, follow the product-manager skill and stop (F2). Do not edit application code.
-3. When the class is high-risk, or the approved slice still has two honest technical designs, follow the design-change skill and stop (F3).
+2. When there is no approved product brief, follow the shape-feature skill and stop (F2). Do not edit application code.
+3. When the class is high-risk, or the approved slice still has two honest technical designs, follow the record-decision skill and stop (F3).
 4. After those gates are approved, follow `write-tests` for the acceptance examples, then implement only that slice (F4).
 5. Follow `review-change` on the diff. It edits nothing (F5).
 6. Write `docs/jig-evidence/<slug>.yaml` using `../new-skill/references/evidence.md` (F6). Set `approval` to `pending` until the person accepts the review, then `approved`.

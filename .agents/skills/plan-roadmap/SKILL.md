@@ -4,14 +4,14 @@ description: Builds or revises a project roadmap from evidence, ordering work as
 license: GPL-2.0
 compatibility: Cursor, Claude Code, ChatGPT Codex, and Antigravity via .agents/skills.
 metadata:
-  version: "1.0.1"
+  version: "1.1.0"
   category: product
   tags: product,roadmap,prioritisation,planning
 ---
 
 # Plan the roadmap
 
-The standard is `../product-manager/references/product-contract.md`. Read it before ordering work. That file is the only copy. To judge one feature, use the product-manager skill.
+The standard is `../shape-feature/references/product-contract.md`. Read it before ordering work. That file is the only copy. To judge one feature, use the shape-feature skill.
 
 A roadmap is a set of bets with outcomes, not a list of features. Each item states the problem it addresses and the measure that says it worked (P1, P2).
 
@@ -39,7 +39,7 @@ Stop. Wait for approval before writing the roadmap file.
 
 ## Write
 
-Write the approved plan to the path `AGENTS.md` names under `## Product`, or `docs/roadmap.md` when none is named. Keep the table, the date, and the review date. Record the decisions under P12. Add or update the `## Product` section from the product-manager skill.
+Write the approved plan to the path `AGENTS.md` names under `## Product`, or `docs/roadmap.md` when none is named. Keep the table, the date, and the review date. Record the decisions under P12. Add or update the `## Product` section from the shape-feature skill.
 
 ## Verify
 

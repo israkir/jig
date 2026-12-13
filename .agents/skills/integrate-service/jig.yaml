@@ -1,5 +1,5 @@
 name: integrate-service
-version: "1.1.3"
+version: "1.2.0"
 purpose: "Integrates a third-party service by checking a real request and response against the official docs for the pinned version."
 mode: build
 mutates_files: true

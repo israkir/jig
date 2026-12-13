@@ -1,10 +1,10 @@
 ---
-name: product-manager
+name: shape-feature
 description: Acts as the product manager before code is written, questioning a feature request, cutting it to a measurable first slice, and filing requests for gaps. Use when the user asks to add a feature, change behaviour, prioritise work, or review a product idea.
 license: GPL-2.0
 compatibility: Cursor, Claude Code, ChatGPT Codex, and Antigravity via .agents/skills.
 metadata:
-  version: "1.1.2"
+  version: "1.2.0"
   category: product
   tags: product,requirements,prioritisation,discovery
 ---
@@ -21,7 +21,7 @@ Take the product manager's seat. A request is a hypothesis, not a spec. Your job
 2. Look in the repo first: `AGENTS.md`, the roadmap, the decision log, open issues, existing features that overlap (P7). Do not ask what the code answers.
 3. Write the brief below. Fill every field. A field you cannot fill is a question for the user or a reason to say "not yet".
 4. Stop. Wait for the user to approve, cut, or reject the brief. Do not edit code before that.
-5. After approval, hand the acceptance examples to `write-tests` and build only the first slice (P5). A first slice that still forks into two honest technical designs goes to the design-change skill before code. A failure found while building goes to the debug skill, and a restructure to the refactor skill.
+5. After approval, hand the acceptance examples to `write-tests` and build only the first slice (P5). A first slice that still forks into two honest technical designs goes to the record-decision skill before code. A failure found while building goes to the debug skill, and a restructure to the refactor skill.
 
 ```markdown
 ## Brief: <name>
@@ -53,7 +53,7 @@ Append the decision to the project's decision log with the date and reason (P12)
 
 ```markdown
 ## Product
-Product standard: `.agents/skills/product-manager/references/product-contract.md`
+Product standard: `.agents/skills/shape-feature/references/product-contract.md`
 Users: <who>
 Goal: <one measurable line>
 Roadmap: <path or "none">

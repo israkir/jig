@@ -2,7 +2,7 @@
 
 This file is the standard an agent follows when a large change needs a technical decision before code. A project cites it from `AGENTS.md` and states only its own decision-log path.
 
-The product-manager skill decides whether to build. This skill decides how. A request that names only an implementation gets one question: what force makes the current design wrong or incomplete?
+The shape-feature skill decides whether to build. This skill decides how. A request that names only an implementation gets one question: what force makes the current design wrong or incomplete?
 
 | Id | Severity | Rule |
 |----|----------|------|
@@ -15,7 +15,7 @@ The product-manager skill decides whether to build. This skill decides how. A re
 | T7 | mandatory | Bound the first implementation slice that proves the decision. Everything else waits. The slice is small enough that a wrong choice can still be reversed. |
 | T8 | mandatory | Record the decision in `docs/decisions.md` (create the file when missing) with the date, a short title, status `Proposed`, the force, the options, the choice, the trade-offs, and the first slice. A rejected or superseded decision stays in the log with its reason. |
 | T9 | mandatory | Stop after the record is written. Wait for the user to accept, cut, or reject. Do not edit application code, schemas, or config before that. On accept, set the status to `Accepted`. On reject, set it to `Rejected` with the reason. |
-| T10 | mandatory | Hand off by kind after acceptance: a product question to the product-manager skill, a behaviour-preserving restructure to the refactor skill, a vendor call to the integrate-service skill, a package change to the upgrade-dependencies skill, and new behaviour to `write-tests` then the build. |
+| T10 | mandatory | Hand off by kind after acceptance: a product question to the shape-feature skill, a behaviour-preserving restructure to the refactor skill, a vendor call to the integrate-service skill, a package change to the upgrade-dependencies skill, and new behaviour to `write-tests` then the build. |
 | T11 | mandatory | A trivial change skips the ADR: a typo, copy, a one-line fix, or a change whose only option is forced by an already-accepted decision. Record that skip in the commit message, not in the log. |
 | T12 | mandatory | The agent asks, and does not invent, constraints only the user owns: budget, deadline, hard vendor lock, and production access. A risk that needs that answer stops the work until it has one. |
 | T13 | mandatory | Name the implementation paths: the directories or modules the decision binds. A decision with no path is not ready to accept. |

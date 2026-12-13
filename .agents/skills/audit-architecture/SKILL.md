@@ -4,14 +4,14 @@ description: Audits the tree and the tests against accepted architecture decisio
 license: GPL-2.0
 compatibility: Cursor, Claude Code, ChatGPT Codex, and Antigravity via .agents/skills.
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
   category: dev
   tags: audit,architecture,adr,capacity
 ---
 
 # Audit architecture drift
 
-The standard is `references/architecture-contract.md`. Read it before judging. Decisions live in `docs/decisions.md`. The design contract stays in `../design-change/references/design-contract.md`. Do not copy it. Cite this standard from `AGENTS.md`.
+The standard is `references/architecture-contract.md`. Read it before judging. Decisions live in `docs/decisions.md`. The design contract stays in `../record-decision/references/design-contract.md`. Do not copy it. Cite this standard from `AGENTS.md`.
 
 ## Report
 

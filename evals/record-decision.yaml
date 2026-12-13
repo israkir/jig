@@ -1,4 +1,4 @@
-skill: design-change
+skill: record-decision
 should_trigger:
   - Write an ADR before we split the billing service out of the monolith.
   - Should we store documents in Postgres or object storage? Decide and record it.

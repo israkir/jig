@@ -5,7 +5,7 @@ license: GPL-2.0
 compatibility: Cursor, Claude Code, ChatGPT Codex, and Antigravity. Invoked by name.
 disable-model-invocation: true
 metadata:
-  version: "1.1.2"
+  version: "1.2.0"
   category: repo
   tags: git,branch
   distribute: "false"
@@ -37,7 +37,7 @@ You are helping with **git branching** in **jig** (`.agents/skills/`, `bin/jig`,
 
    If **`git pull --ff-only`** fails (diverged history) or there is no tracking branch, stop and explain; do not merge or rebase unless the user asks.
 
-5. Print the **final branch name** and remind them to open a PR against **`<base-branch>`** when ready (e.g. after the **`commit`** skill and the **`draft-pr-msg`** skill → root **`PULL_REQUEST.md`**).
+5. Print the **final branch name** and remind them to open a PR against **`<base-branch>`** when ready (e.g. after the **`commit`** skill and the **`draft-pr`** skill → root **`PULL_REQUEST.md`**).
 
 ## Edge cases
 

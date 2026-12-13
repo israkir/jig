@@ -4,7 +4,7 @@ description: Restructures code without changing its behaviour, pinning behaviour
 license: GPL-2.0
 compatibility: Cursor, Claude Code, ChatGPT Codex, and Antigravity via .agents/skills.
 metadata:
-  version: "1.0.3"
+  version: "1.1.0"
   category: dev
   tags: refactor,cleanup,structure,tests
 ---
@@ -36,7 +36,7 @@ Stop and ask the user when (F11):
 - two steps in a row were reverted;
 - the scope has to grow beyond the listed files;
 - the code cannot be pinned (F9);
-- you find a bug (use the debug skill), a product question (use the product-manager skill), or two honest design paths (use the design-change skill).
+- you find a bug (use the debug skill), a product question (use the shape-feature skill), or two honest design paths (use the record-decision skill).
 
 The stop report names what was tried, what stayed green, and the one thing you need.
 

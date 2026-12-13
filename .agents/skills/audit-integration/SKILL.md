@@ -1,10 +1,10 @@
 ---
-name: audit-service
+name: audit-integration
 description: Audits an existing third-party integration against the service standard, including the pinned version, a real request and response, and webhook handling. Use when the user asks to check or audit a vendor client, SDK, or webhook.
 license: GPL-2.0
 compatibility: Cursor, Claude Code, ChatGPT Codex, and Antigravity via .agents/skills.
 metadata:
-  version: "1.0.3"
+  version: "1.1.0"
   category: dev
   tags: audit,integration,http,sdk,webhooks
 ---
@@ -45,7 +45,7 @@ An approved I2 row is one real sandbox request and its response, redacted. Where
 Follow `../new-skill/references/close.md`. Add or update this section in `AGENTS.md`. 
 ```markdown
 ## Services
-Service standard: `.agents/skills/audit-service/references/service-contract.md`
+Service standard: `.agents/skills/audit-integration/references/service-contract.md`
 <Vendor product>: version <pinned>, docs <url>, sandbox <base url>
 Exceptions:
 - <one line each, or "None.">

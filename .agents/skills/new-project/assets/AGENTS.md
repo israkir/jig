@@ -31,10 +31,10 @@ Name the skill in your plan and read it before the work. Take the first row that
 | Situation | Skill |
 |-----------|-------|
 | Deliver a feature through to a verified change | `deliver-feature` |
-| Question whether a feature should be built | `product-manager` |
+| Question whether a feature should be built | `shape-feature` |
 | What to build next | `plan-roadmap` |
 | Change the architecture and keep the decision verifiable | `change-architecture` |
-| Record an ADR or choose between designs | `design-change` |
+| Record an ADR or choose between designs | `record-decision` |
 | Design an application that calls a model | `design-ai-system` |
 | A failure, a failing test, a crash, or wrong behaviour | `fix-bug` |
 | Restructure code and keep its behaviour | `refactor` |
