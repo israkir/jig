@@ -58,6 +58,10 @@ Add a row to the README standards table.
 
 Published `name` values stay stable. The setup skill is `new-project`. The API audit is `audit-restful-api`.
 
+## Compatibility
+
+What the tests prove, and which host behaviours are still unproven, is [docs/compatibility.md](docs/compatibility.md). A badge in the README means the skill files can be linked. It does not mean a host was executed.
+
 ## CLI
 
 `bin/jig` is Python 3, standard library only.
