@@ -1,0 +1,13 @@
+skill: deliver-feature
+mode: orchestrate
+rules:
+  - F1
+  - F2
+  - F4
+  - F5
+  - F6
+files:
+  - docs/jig-evidence/export.yaml
+commands:
+  - ./bin/jig evidence docs/jig-evidence/export.yaml
+approval: pending

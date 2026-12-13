@@ -20,6 +20,8 @@
 <p>
   <a href="#why">Why</a>
   &middot;
+  <a href="#principles">Principles</a>
+  &middot;
   <a href="#use">Use</a>
   &middot;
   <a href="#standards">Standards</a>
@@ -42,6 +44,32 @@
 In a workshop, a jig is what you clamp on after "I'll just eyeball it" produces a third unique hole. It holds the work so every cut lands in the same place. This repository is that guide for a coding agent: the standard it follows when it starts a project or checks one that already exists. The rules live here once. [Cursor](https://cursor.com), [Claude Code](https://claude.ai/code), ChatGPT Codex, and [Antigravity](https://antigravity.google) read that same copy.
 
 A new project is scaffolded to the standard. An existing project is compared with it, and only the drift is changed.
+
+---
+
+<a name="principles"></a>
+
+### Principles
+
+Four rules hold the rest of the catalog.
+
+- **Standards live in contracts.** A skill says what to do. The rules live in `references/` once, and every agent reads that copy.
+- **The profile picks the context.** `profiles/default.yaml` is the Python, FastAPI, Next.js, PostgreSQL, Make, and GitHub Actions scaffold. Another project points `jig.project.yaml` at a profile, sets a stack value to `none`, or records an exception in its own `AGENTS.md`.
+- **Work leaves evidence.** A delivery writes a record of the skill, the rules it considered, the files, the commands, and whether a person approved. `./bin/jig evidence <file>` checks that record.
+- **Risky steps wait for a person.** An audit reports and waits. A high-risk feature waits for a product brief and a design decision before application code changes.
+
+One path, using files that are already in this repository:
+
+```text
+You:    Deliver the export as a feature.
+Agent:  Reads jig.project.yaml, classifies the request, and follows
+        product-manager. It stops until you approve the brief.
+You:    Approved. The slice is the orders table only.
+Agent:  Follows write-tests, makes that slice, then review-change.
+        Writes the evidence record and runs jig evidence.
+```
+
+The record for that shape is [`evals/fixtures/deliver-feature/evidence.yaml`](evals/fixtures/deliver-feature/evidence.yaml). `./bin/jig evidence evals/fixtures/deliver-feature/evidence.yaml` accepts it. A debug run uses [`evals/fixtures/debug/evidence.yaml`](evals/fixtures/debug/evidence.yaml) the same way.
 
 ---
 
@@ -309,7 +337,7 @@ Each standard is a skill: a short procedure plus a contract in `references/`. Th
 
 `bin/jig` needs Python 3.
 
-`new-project` scaffolds one stack. Use it when the new project matches. A different language, framework, or database is an exception recorded in that project's `AGENTS.md`.
+`new-project` scaffolds the default profile: Python, FastAPI, Next.js, PostgreSQL, Make, and GitHub Actions. Use it when the new project matches. Another project selects a profile in `jig.project.yaml` or records an exception in that project's `AGENTS.md`. `./bin/jig context <dir>` prints which contracts apply.
 
 | Piece | Requirement |
 |-------|-------------|
