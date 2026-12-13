@@ -60,7 +60,19 @@ Published `name` values stay stable. The setup skill is `new-project`. The API a
 
 ## Compatibility
 
-What the tests prove, and which host behaviours are still unproven, is [docs/compatibility.md](docs/compatibility.md). A badge in the README means the skill files can be linked. It does not mean a host was executed.
+Same skill files are not the same behaviour. `tests/test_jig.py` checks the catalog and the install path.
+
+| Capability | What the test shows |
+|------------|---------------------|
+| Skill files | `jig check` agrees names, contracts, evals, versions, and profiles. |
+| Link | `link` is idempotent, accepts a nested destination, and a dry run writes nothing. |
+| Doctor | A removed link is reported, and `link` again heals it. |
+| Unlink | Only links and copies that point into jig are removed. |
+| Evidence and context | `jig evidence` and `jig context` accept the fixtures in `evals/fixtures/`. |
+
+Linking installs one tree for Cursor, Claude Code, Codex, and Antigravity. That is file install. It is what `link`, `doctor`, and `unlink` prove.
+
+No test in this repository runs Cursor, Claude Code, Codex, or Antigravity. Skill discovery, explicit invocation, loading `references/`, approval before a mutating skill, subagent orchestration, and a live agent following an eval prompt are unproven until a person runs them and records the result. Do not describe an unproven behaviour as supported. `jig eval --run` scores prompt wording. It does not run an agent. A badge in the README means the skill files can be linked. It does not mean a host was executed.
 
 ## CLI
 

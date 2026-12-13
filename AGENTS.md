@@ -81,6 +81,3 @@ Users: the maintainer, and other people who want this same set of engineering sk
 
 Goal: a linked project turns one feature request into a checkable evidence record.
 
-Roadmap: `docs/roadmap.md`
-
-Decisions: `docs/decisions.md`
