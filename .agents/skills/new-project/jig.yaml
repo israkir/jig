@@ -1,5 +1,5 @@
 name: new-project
-version: "1.17.3"
+version: "1.17.4"
 purpose: "Scaffolds a minimal working API, web app, database, or any combination of them, with the shared layout, the colored Makefile, and a workflow that runs make check, plus SOPS with age when secrets are requested, then links the project so every agent can read the jig skills."
 mode: build
 mutates_files: true

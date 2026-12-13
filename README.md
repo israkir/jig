@@ -322,6 +322,11 @@ Setup and source layout, then API.
       <td><a href="./.agents/skills/deliver-feature/SKILL.md"><code>deliver-feature</code></a></td>
       <td>A feature request is classified, gated, and carried to an evidence record. The workflow cites the product, design, test, and review skills. <a href="./.agents/skills/deliver-feature/references/gates.md">Gates</a>.</td>
     </tr>
+    <tr>
+      <td>24</td>
+      <td><a href="./.agents/skills/fix-bug/SKILL.md"><code>fix-bug</code></a></td>
+      <td>A failure is reproduced through the debug skill, guarded by a regression test, and recorded as evidence. The workflow stops at the debug skill's stop conditions. <a href="./.agents/skills/fix-bug/references/gates.md">Gates</a>.</td>
+    </tr>
   </tbody>
 </table>
 

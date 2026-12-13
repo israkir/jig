@@ -25,6 +25,7 @@ contracts:
   - id: audit-web
     when: web
   - id: deliver-feature
+  - id: fix-bug
   - id: debug
   - id: design-change
   - id: integrate-service

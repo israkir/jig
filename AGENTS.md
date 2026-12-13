@@ -47,7 +47,7 @@ Name the skill and read it before the work. Take the first row that fits.
 | Question whether a feature should be built | `product-manager` |
 | What to build next | `plan-roadmap` |
 | A large technical change, or a design choice between options | `design-change` |
-| A failure, a failing test, a crash, or wrong behaviour | `debug` |
+| A failure, a failing test, a crash, or wrong behaviour | `fix-bug` |
 | Restructure code and keep its behaviour | `refactor` |
 | Add or change a test | `write-tests` |
 | Call a vendor API, SDK, or webhook | `integrate-service` |
