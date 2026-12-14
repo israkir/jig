@@ -518,9 +518,16 @@ def link_same_tree(source: Path, dest: Path, skills: list[Skill]) -> None:
     die([f"{dest} exists and is not a directory."])
 
 
-def print_ready(skills: list[Skill]) -> None:
+def print_try(where: str) -> None:
+    print(f"Open {where} and enter /audit-observability in Claude Code, Cursor, or Antigravity.")
+    print("Enter $audit-observability in Codex, or @audit-observability in ChatGPT.")
+    print("The skill reports a table and waits.")
+
+
+def print_ready(skills: list[Skill], where: str) -> None:
     print()
     print("Ready. The same skill names work in Cursor, Claude Code, Codex, and Antigravity.")
+    print_try(where)
     for skill in skills:
         action = "Check" if skill.name.startswith("audit-") else "Start"
         print(f"{action}: Use the {skill.name} skill.")
@@ -539,7 +546,7 @@ def cmd_link(target: str | None, user: bool) -> None:
         # ~/.gemini/config/skills. Cursor and Codex read ~/.agents/skills.
         link_same_tree(agents_skills, home / ".claude" / "skills", selected)
         link_same_tree(agents_skills, home / ".gemini" / "config" / "skills", selected)
-        print_ready(selected)
+        print_ready(selected, "any project on this machine")
         return
     if not target:
         die(["link requires a target directory, or --user"])
@@ -553,7 +560,7 @@ def cmd_link(target: str | None, user: bool) -> None:
     link_into(agents_skills, selected)
     # Claude Code loads .claude/skills and does not scan .agents/skills.
     link_directory_alias(agents_skills, destination / ".claude" / "skills")
-    print_ready(selected)
+    print_ready(selected, "that repository")
 
 
 def user_locations() -> list[Path]:
@@ -628,7 +635,9 @@ def cmd_doctor(target: str | None, user: bool) -> None:
         print(f"{status:14}{directory}")
         problems.extend(found)
     if not problems:
-        print(f"Healthy. {len(selected)} skills visible to every agent.")
+        print(f"Healthy. {len(selected)} skills linked.")
+        where = "any project on this machine" if user else "that repository"
+        print_try(where)
         return
     for line in problems:
         print(f"  {line}")

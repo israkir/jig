@@ -60,29 +60,16 @@ Four rules hold the rest of the catalog.
 - **Work leaves evidence.** A delivery writes a record of the skill, the rules it considered, the files, the commands, and whether a person approved. `./bin/jig evidence <file>` checks that record.
 - **Risky steps wait for a person.** An audit reports and waits. A high-risk feature waits for a product brief and a design decision before application code changes.
 
-One path, using files that are already in this repository. The prompts on this page follow one venue, Half Light, through the night the room sells out.
-
-```text
-You:    Deliver the waiting room as a feature.
-Agent:  Reads jig.project.yaml, classifies the request, and follows
-        shape-feature. It stops until you approve the brief.
-You:    Approved. The slice is 200 people at a time.
-Agent:  Follows write-tests, makes that slice, then review-change.
-        Writes the evidence record and runs jig evidence.
-```
-
-The record for that shape is [`evals/fixtures/deliver-feature/evidence.yaml`](evals/fixtures/deliver-feature/evidence.yaml). `./bin/jig evidence evals/fixtures/deliver-feature/evidence.yaml` accepts it. A debug run uses [`evals/fixtures/debug/evidence.yaml`](evals/fixtures/debug/evidence.yaml) the same way. Those fixtures are sample records.
-
 ---
 
 <a name="use"></a>
 
 ### &#128640; Use
 
-Clone jig once. Link it once. Then any agent, in any folder, can start a project or check one.
+Clone jig once. Link it for this machine, or into one repository.
 
 ```bash
-# macOS / Linux
+# macOS / Linux — every project on this machine
 git clone https://github.com/israkir/jig.git ~/git/jig
 ~/git/jig/bin/jig link --user
 ```
@@ -93,15 +80,34 @@ git clone https://github.com/israkir/jig.git "$env:USERPROFILE\git\jig"
 python "$env:USERPROFILE\git\jig\bin\jig" link --user
 ```
 
-Run `~/git/jig/bin/jig doctor --user` any time to confirm every agent sees the skills. It names the broken link and the command that fixes it. `jig link --dry-run` previews a link and `jig unlink` removes only what jig made. `jig list` prints the skills.
+`~/git/jig/bin/jig doctor --user` checks those links and prints the command that repairs a broken one. `jig link --dry-run` previews a link. `jig unlink` removes only what jig made. `jig list` prints the skills.
+
+`link --user` is this machine. Cursor and Codex read `~/.agents/skills`. Claude Code reads `~/.claude/skills`. Antigravity reads `~/.gemini/config/skills`. Those directories are one tree, so open any project.
 
 To carry the skills inside one repository, for the people who clone it:
 
 ```bash
 ~/git/jig/bin/jig link /path/to/app
+~/git/jig/bin/jig doctor /path/to/app
 ```
 
-The same words work in Cursor, Claude Code, Codex, and Antigravity. Name the skill, then say what you want.
+Open that repository. Cursor, Codex, and Antigravity read its `.agents/skills`. Claude Code reads `.claude/skills`, which points at that directory.
+
+<a name="try"></a>
+
+**Try it.** Doctor checks the links. You check the agent: open a project there and enter one skill. `audit-observability` reports a table and waits, and it edits a row only after you approve it. jig's own checks stop at the links. This is the step you run.
+
+| Agent | Open a project and enter |
+|-------|--------------------------|
+| Claude Code | `/audit-observability` |
+| Cursor | `/audit-observability` |
+| Antigravity | `/audit-observability` |
+| Codex | `$audit-observability` |
+| ChatGPT | `@audit-observability` |
+
+The words after the name are the same in every agent. A sentence works too: `Use the audit-observability skill. A failed ready check during the onsale leaves no request id.`
+
+`link` installs the distributed skills, including every `audit-*` skill. Commit, branch, squash, and the pull request draft stay in this repository. Call them when jig itself is the project you have open. The Git table uses these same prefixes.
 
 Skills come in six kinds. The examples below follow this order. [Standards](#standards) is the full list.
 
@@ -115,6 +121,8 @@ Skills come in six kinds. The examples below follow this order. [Standards](#sta
 | Orchestrate | `deliver-feature`, `fix-bug`, `change-architecture` | Orders the other skills and stops at their gates. |
 
 Say what you want in plain words after the skill name. Name a file, route, or table when you mean one. Without a skill name, the agent may not load the skill. In a project, the Skills section of `AGENTS.md` is the map the agent reads first.
+
+Every prompt below is the same project: Half Light, a club, on the night it sells out.
 
 **Build.** The skill follows the standard while it writes.
 
@@ -192,19 +200,19 @@ Say what you want in plain words after the skill name. Name a file, route, or ta
 | What to build next | `Use the plan-roadmap skill. Plan the summer season.` |
 | An existing roadmap checked | `Use the audit-product skill. The roadmap has no outcome for the onsale. Audit it.` |
 
-The reply is a brief you approve, cut, or reject. Then the agent builds only the first slice.
+The reply is a brief you approve, cut, or reject. Code waits for that approval. For "open checkout to everyone at once" the brief comes back like this:
 
-```text
-You:   Use the shape-feature skill. Open checkout to everyone at once.
-Agent: Who is hitting it, and what happens to them when the page dies?
-       Is there a drop or a request behind this? (one message, only what
-       the repo could not answer)
-You:   The box office. The last onsale died. Four hundred people got an
-       error and wrote in.
-Agent: Brief: first slice is a waiting room that admits 200 people at a
-       time, success is the next drop staying up. Alternative: sell the
-       next show from a list. Recommendation: build smaller. Approve?
-```
+| Field | What comes back |
+|-------|-----------------|
+| User | Box office, during an onsale |
+| Problem | The page dies and people get an error |
+| Evidence | The last drop, 400 people wrote in |
+| First slice | A waiting room that admits 200 people at a time |
+| Outcome | The next drop stays up |
+| Alternative | Sell the next show from a list |
+| Recommendation | Build the smaller slice |
+
+You answer `Approved`, or you cut the slice. The path from that approval through the test, the change, and the evidence record is under Orchestrate.
 
 **Design.** The technical counterpart to product. Before a large change it writes the options, the decision, and the trade-offs into `docs/decisions.md`, then waits.
 
@@ -222,7 +230,41 @@ Agent: Brief: first slice is a waiting room that admits 200 people at a
 | A bug fixed through the workflow | `Use the fix-bug skill. The waiting room returns 500 when the line is empty.` |
 | An architecture change that stays checkable | `Use the change-architecture skill. Split checkout into its own service.` |
 
-**Git.** Commit, branch, squash, and the pull request draft stay in this repository. The prefix depends on the agent.
+Open the project and send:
+
+```text
+Use the deliver-feature skill. Checkout falls over when the onsale starts. Add a waiting room.
+```
+
+Claude Code, Cursor, and Antigravity take that as `/deliver-feature` plus the sentence. Codex uses `$deliver-feature`. ChatGPT uses `@deliver-feature`.
+
+The agent reads `jig.project.yaml`, follows `shape-feature`, and stops. The reply is a brief in the shape above. Reply with the slice:
+
+```text
+Approved. Admit 200 people at a time. Success is the next drop staying up.
+```
+
+The agent then:
+
+1. Writes the test for that limit before the implementation.
+2. Builds the slice.
+3. Reviews the diff and leaves the findings in the reply.
+4. Writes `docs/jig-evidence/waiting-room.yaml` and runs `jig evidence` on it.
+
+```bash
+./bin/jig evidence docs/jig-evidence/waiting-room.yaml
+```
+
+Sample records of that shape are already in this repository. Both pass:
+
+```bash
+./bin/jig evidence evals/fixtures/deliver-feature/evidence.yaml
+./bin/jig evidence evals/fixtures/debug/evidence.yaml
+```
+
+The [first](evals/fixtures/deliver-feature/evidence.yaml) is a delivery. The [second](evals/fixtures/debug/evidence.yaml) is a debug run.
+
+**Git.** Commit, branch, squash, and the pull request draft stay in this repository. Call them with the same prefix as [Try it](#try).
 
 | You want | Cursor, Claude Code, Antigravity | Codex | ChatGPT |
 |----------|----------------------------------|-------|---------|

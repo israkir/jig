@@ -206,7 +206,11 @@ class Linking(unittest.TestCase):
         self.assertEqual(run("link", str(self.project))[0], 0)
         _, second = run("link", str(self.project))
         self.assertFalse([l for l in second.splitlines() if l.startswith("linked")])
-        self.assertEqual(run("doctor", str(self.project))[0], 0)
+        code, out = run("doctor", str(self.project))
+        self.assertEqual(code, 0)
+        self.assertIn("/audit-observability", out)
+        self.assertIn("$audit-observability", out)
+        self.assertIn("@audit-observability", out)
         for name in self.distributed():
             self.assertTrue((self.project / ".claude" / "skills" / name / "SKILL.md").is_file())
 
@@ -340,6 +344,9 @@ class EvalAndReadme(unittest.TestCase):
         text = (ROOT / "README.md").read_text(encoding="utf-8")
         self.assertIn(r"$env:USERPROFILE\git\jig", text)
         self.assertIn(r'python "$env:USERPROFILE\git\jig\bin\jig" link --user', text)
+        # Guards: the Use section drops the per-agent try command.
+        for prompt in ("/audit-observability", "$audit-observability", "@audit-observability"):
+            self.assertIn(prompt, text)
         # Path.home() is what jig link --user uses; expanduser must agree.
         self.assertEqual(Path("~").expanduser(), Path.home())
 
