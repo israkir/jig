@@ -51,6 +51,7 @@ Name the skill and read it before the work. Take the first row that fits.
 | Start a project, or add an API, web app, database, or secrets | `new-project` |
 | Deliver a feature through to a verified change | `deliver-feature` |
 | Question whether a feature should be built | `shape-feature` |
+| Harden features that already ship, without adding one | `audit-completeness` |
 | What to build next | `plan-roadmap` |
 | Change the architecture and keep the decision verifiable | `change-architecture` |
 | Record an ADR or choose between designs | `record-decision` |
@@ -87,6 +88,10 @@ Product standard: `.agents/skills/shape-feature/references/product-contract.md`
 Users: the maintainer, and other people who want this same set of engineering skills for their agents.
 
 Goal: a linked project turns one feature request into a checkable evidence record.
+
+Roadmap: none
+
+Decisions: docs/decisions.md
 
 Long-term goal: `docs/engineering-context-graph.md` (later; the graph stays version-controlled YAML and Markdown).
 

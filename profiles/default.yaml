@@ -19,6 +19,7 @@ contracts:
   - id: audit-distributed-systems
   - id: audit-observability
   - id: audit-product
+  - id: audit-completeness
   - id: audit-production-readiness
   - id: audit-slo
   - id: audit-deployment

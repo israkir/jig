@@ -116,7 +116,7 @@ Skills come in six kinds. The examples below follow this order. [Standards](#sta
 | Build | `new-project`, `integrate-service`, `write-tests`, `debug`, `refactor`, `upgrade-dependencies` | Follows the standard while it writes. |
 | Review | `review-change` | Reads the diff against the project's contracts. Reports ranked findings and a verdict. Edits nothing. |
 | Audit | `audit-*` | Reports a table of rule, status, evidence, and proposed change. Edits only the rows you approve. |
-| Product | `shape-feature`, `plan-roadmap`, `audit-product` | Questions the request and writes a brief or roadmap. Writes no code until you approve. |
+| Product | `shape-feature`, `plan-roadmap`, `audit-product`, `audit-completeness` | Questions the request, writes a brief or roadmap, or audits the features that already ship. Writes no code until you approve. |
 | Design | `record-decision`, `design-ai-system` | Writes a technical ADR (options, choice, trade-offs) into `docs/decisions.md`. Writes no code until you approve. |
 | Orchestrate | `deliver-feature`, `fix-bug`, `change-architecture` | Orders the other skills and stops at their gates. |
 
@@ -199,6 +199,7 @@ Every prompt below is the same project: Half Light, a club, on the night it sell
 | An idea reviewed | `Use the shape-feature skill. Should the door agent comp a ticket?` |
 | What to build next | `Use the plan-roadmap skill. Plan the summer season.` |
 | An existing roadmap checked | `Use the audit-product skill. The roadmap has no outcome for the onsale. Audit it.` |
+| Features that already ship, made robust | `Use the audit-completeness skill. The door screen already sells the ticket. Make that screen robust. No new feature.` |
 
 The reply is a brief you approve, cut, or reject. Code waits for that approval. For "open checkout to everyone at once" the brief comes back like this:
 
@@ -482,15 +483,20 @@ Grouped as in [Use](#use). Audits are project, quality, operations, and models.
       <td>An existing roadmap, backlog, and decision log are audited against that same standard. <a href="./.agents/skills/shape-feature/references/product-contract.md">Standard</a>.</td>
     </tr>
     <tr>
+      <td>35</td>
+      <td><a href="./.agents/skills/audit-completeness/SKILL.md"><code>audit-completeness</code></a></td>
+      <td>Features that already ship are judged for completeness, data integrity, UX friction, and insight. A new capability is out of scope. The audit waits before editing. <a href="./.agents/skills/audit-completeness/references/completeness-contract.md">Standard</a>.</td>
+    </tr>
+    <tr>
       <td colspan="3"><strong>Design</strong></td>
     </tr>
     <tr>
-      <td>35</td>
+      <td>36</td>
       <td><a href="./.agents/skills/record-decision/SKILL.md"><code>record-decision</code></a></td>
       <td>A technical ADR before a large change: options, decision, and trade-offs in <code>docs/decisions.md</code>, then a wait for approval. <a href="./.agents/skills/record-decision/references/design-contract.md">Standard</a>.</td>
     </tr>
     <tr>
-      <td>36</td>
+      <td>37</td>
       <td><a href="./.agents/skills/design-ai-system/SKILL.md"><code>design-ai-system</code></a></td>
       <td>Architecture for a model call, its tools, and the evaluation set. Security rule S11 is cited, not copied. Select the <code>ai-engineering</code> profile. <a href="./.agents/skills/design-ai-system/references/ai-system-contract.md">Standard</a>.</td>
     </tr>
@@ -498,17 +504,17 @@ Grouped as in [Use](#use). Audits are project, quality, operations, and models.
       <td colspan="3"><strong>Orchestrate</strong></td>
     </tr>
     <tr>
-      <td>37</td>
+      <td>38</td>
       <td><a href="./.agents/skills/deliver-feature/SKILL.md"><code>deliver-feature</code></a></td>
       <td>A feature request is classified, gated, and carried to an evidence record. The workflow cites the product, design, test, and review skills. <a href="./.agents/skills/deliver-feature/references/gates.md">Gates</a>.</td>
     </tr>
     <tr>
-      <td>38</td>
+      <td>39</td>
       <td><a href="./.agents/skills/fix-bug/SKILL.md"><code>fix-bug</code></a></td>
       <td>A failure is reproduced through the debug skill, guarded by a regression test, and recorded as evidence. The workflow stops at the debug skill's stop conditions. <a href="./.agents/skills/fix-bug/references/gates.md">Gates</a>.</td>
     </tr>
     <tr>
-      <td>39</td>
+      <td>40</td>
       <td><a href="./.agents/skills/change-architecture/SKILL.md"><code>change-architecture</code></a></td>
       <td>An architecture change records implementation paths and the verification that keeps the decision true, then waits. <a href="./.agents/skills/change-architecture/references/gates.md">Gates</a>.</td>
     </tr>

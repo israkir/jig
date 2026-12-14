@@ -33,6 +33,7 @@ Name the skill in your plan and read it before the work. Take the first row that
 | Start a project, or add an API, web app, database, or secrets | `new-project` |
 | Deliver a feature through to a verified change | `deliver-feature` |
 | Question whether a feature should be built | `shape-feature` |
+| Harden features that already ship, without adding one | `audit-completeness` |
 | What to build next | `plan-roadmap` |
 | Change the architecture and keep the decision verifiable | `change-architecture` |
 | Record an ADR or choose between designs | `record-decision` |

@@ -1,0 +1,10 @@
+skill: audit-completeness
+should_trigger:
+  - Criticize the shipped features for completeness. Harden data, integrity, UX friction, and insight without adding a feature.
+  - Make the current features robust. The chart and the table disagree, and the empty state drops the user.
+  - Use the audit-completeness skill. The screens we already ship are incomplete for the job they claim.
+should_not_trigger:
+  - Should we add a waiting room so checkout survives the onsale?
+  - Audit our roadmap. Do the items have outcomes and evidence?
+  - The README says checkout admits 200 people at a time. Prove the command on a disposable copy.
+first_action: List features a person can use today. Copy each purpose from the project's own words. Build the feature, purpose, lens, evidence, proposed hardening table and wait for approval before any edit.
