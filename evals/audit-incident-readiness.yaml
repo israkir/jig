@@ -1,0 +1,10 @@
+skill: audit-incident-readiness
+should_trigger:
+  - Who is told during an outage, where do the service logs live, and how do we stop traffic?
+  - Use the audit-incident-readiness skill. We have no on-call note.
+  - Check incident response and who declares the outage over.
+should_not_trigger:
+  - Is this service ready to ship? Give a comprehensive readiness verdict.
+  - Audit our structured logging and request ids.
+  - Audit the waiting-room API for authorization gaps.
+first_action: Read the incident-readiness contract and the observability contract it cites. Report who is told, where the logs are, and how traffic stops. Wait. Do not edit on that turn.

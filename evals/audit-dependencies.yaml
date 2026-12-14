@@ -5,6 +5,6 @@ should_trigger:
   - Do we have unused or vulnerable packages?
 should_not_trigger:
   - Upgrade fastapi to the latest version.
-  - Security-review the orders API before launch.
+  - Security-review the waiting-room API before launch.
   - Audit where secrets are stored with SOPS.
 first_action: Run the verify command and record it green, read the newest stable release of each direct dependency from its registry, then build the rule table and the package table and wait for approval before any edit.

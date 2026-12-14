@@ -20,6 +20,11 @@ contracts:
   - id: audit-observability
   - id: audit-product
   - id: audit-production-readiness
+  - id: audit-slo
+  - id: audit-deployment
+  - id: audit-incident-readiness
+  - id: audit-backup-recovery
+  - id: audit-cost-efficiency
   - id: audit-restful-api
     when: api
   - id: audit-secrets
@@ -28,6 +33,7 @@ contracts:
   - id: audit-source-structure
     when: language
   - id: audit-tests
+  - id: audit-behavior
   - id: audit-web
     when: web
   - id: deliver-feature

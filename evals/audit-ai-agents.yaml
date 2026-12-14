@@ -5,6 +5,6 @@ should_trigger:
   - Check that agent side effects are idempotent and that a run can be traced.
 should_not_trigger:
   - Design the AI system and record where the model boundary sits.
-  - Audit the orders API for authorization gaps.
+  - Audit the waiting-room API for authorization gaps.
   - Is this service ready for production?
 first_action: Read jig.project.yaml and the agent-execution contract. If model is none, stop. Otherwise report findings and wait. Do not edit on that turn.

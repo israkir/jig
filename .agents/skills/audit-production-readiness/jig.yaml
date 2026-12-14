@@ -1,6 +1,6 @@
 name: audit-production-readiness
-version: "1.0.0"
-purpose: "Audits whether a service is ready to run in production, including recovery, rollback, and objectives, and waits before editing."
+version: "1.1.0"
+purpose: "Audits whether a service is ready to ship as one readiness verdict, and waits before editing."
 mode: audit
 mutates_files: false
 requires_approval: true

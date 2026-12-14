@@ -39,7 +39,11 @@ Numbered rules carry a severity: `mandatory`, `recommended`, `conditional`, or `
 
 Add `jig.yaml` beside `SKILL.md`. The fields are in `.agents/skills/new-skill/references/execution-contract.md`. `jig new` writes the file. `name` and `version` match the frontmatter. `mode` is `build`, `audit`, `review`, `design`, `plan`, `verify`, or `orchestrate`.
 
-`description` starts with a third-person verb and says "Use when ...". Keep `SKILL.md` under 500 lines. A skill with `disable-model-invocation: true` also needs `agents/openai.yaml`. Every distributed skill has `evals/<id>.yaml`: three prompts that must load it, three that must not, and the first action. `./bin/jig check` fails on a missing key, fewer than three prompts in a list, a leftover `TODO`, or a prompt in both lists. `./bin/jig eval <id>` only prints the file. It does not run an agent.
+`description` starts with a third-person verb and says "Use when ...". Keep `SKILL.md` under 500 lines. A skill with `disable-model-invocation: true` also needs `agents/openai.yaml`.
+
+Every distributed skill has `evals/<id>.yaml`. The file is how this repository checks that a request loads this skill and that a neighbouring request loads another one. Three `should_trigger` prompts share wording with the description. Three `should_not_trigger` prompts belong to a different skill. `first_action` is the step before any edit. `./bin/jig check` fails on a missing file, a missing key, fewer than three prompts in a list, a leftover `TODO`, a prompt in both lists, or a trigger that scores closer to another skill. `./bin/jig eval <id>` prints the file. `./bin/jig eval <id> --run` scores the prompts by word overlap with the descriptions. The score is the check. Running a host is a separate, unproven step, recorded under Compatibility. A skill with `distribute: "false"` has no eval file.
+
+`evals/fixtures/` holds sample inputs for the commands: a project with `database: none` for `jig context`, and evidence records for `jig evidence`.
 
 Then:
 
@@ -84,8 +88,8 @@ No test in this repository runs Cursor, Claude Code, Codex, or Antigravity. Skil
 |---------|---------|
 | `list` | Print id, category, and description from frontmatter |
 | `check` | Names, descriptions, cited paths, contract rule ids, eval vocabulary, version bumps, and a single `.agents/skills` tree |
-| `eval <id>` | Print trigger prompts |
-| `eval <id> --run` | Score prompts against descriptions (optional `JIG_EVAL_CMD` for a model) |
+| `eval <id>` | Print the requests that should and should not load that skill |
+| `eval <id> --run` | Score those requests against skill descriptions (optional `JIG_EVAL_CMD` for a model) |
 | `show <id>` | Print the procedure |
 | `show --full <id>` | Procedure plus references and assets |
 | `link <dir>` | Symlink distributed skills into that repo and point `.claude/skills` at them |
@@ -101,6 +105,8 @@ No test in this repository runs Cursor, Claude Code, Codex, or Antigravity. Skil
 Where symlinks are unavailable (Windows without Developer Mode), `link` copies the skill and marks it with `.jig-copy`. `doctor` reports a stale copy; re-run `link` to refresh it.
 
 ## Pull requests
+
+The GitHub form is [`.github/pull_request_template.md`](.github/pull_request_template.md). It is generic: Testing names the verify command that project uses. `draft-pr` mirrors the form and, in this repository, fills Testing with the commands below.
 
 - [ ] `./bin/jig check` passes
 - [ ] `python3 -m unittest discover tests` passes

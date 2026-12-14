@@ -1,10 +1,10 @@
 skill: record-decision
 should_trigger:
-  - Write an ADR before we split the billing service out of the monolith.
-  - Should we store documents in Postgres or object storage? Decide and record it.
-  - Design how we will migrate the orders table to the new schema.
+  - Write an ADR before we split checkout out of the monolith.
+  - A counter in Postgres, or a separate tally, for the seats that remain? Decide and record it.
+  - Decide and record an ADR before we migrate the waiting-room table.
 should_not_trigger:
-  - Add CSV export for finance.
-  - Refactor the order service into layers without changing behaviour.
-  - Fix the null pointer when the cart is empty.
+  - Open checkout to everyone at once.
+  - Refactor checkout into layers without changing behaviour.
+  - Fix the bug: the waiting room returns 500 when the line is empty.
 first_action: Read AGENTS.md, docs/decisions.md, and the code the change would touch. Restate the force, ask any questions the repo cannot answer in one message, write the ADR into docs/decisions.md as Proposed, and stop for approval before any implementation edit.

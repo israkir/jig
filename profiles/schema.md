@@ -1,6 +1,6 @@
 # Project profile
 
-A profile names the stack and the skills that apply to it. Files live in `profiles/<id>.yaml`. A project points at one profile from `jig.project.yaml` in its root and overrides only the stack values that differ. Other exceptions stay in that project's `AGENTS.md` under `## Exceptions`.
+A profile names the stack and the skills that apply to it. Files live in `profiles/<id>.yaml`. This repository ships `default` and `ai-engineering`. A project points at one profile from `jig.project.yaml` in its root and overrides only the stack values that differ. Other exceptions stay in that project's `AGENTS.md` under `## Exceptions`.
 
 `./bin/jig check` validates every profile in this repository. `./bin/jig context <dir>` reads a project's `jig.project.yaml` and prints the contracts that apply and the ones that are skipped.
 
@@ -10,7 +10,7 @@ A profile names the stack and the skills that apply to it. Files live in `profil
 |-------|---------|
 | `id` | Matches the file name. |
 | `summary` | One sentence. |
-| `stack` | Map of string values. `none` means the surface is absent. `messaging`, `writers`, and `calls` gate distributed-systems rules. |
+| `stack` | Map of string values. `none` means the surface is absent. `messaging`, `writers`, and `calls` gate distributed-systems rules. `model` and `retrieval`, on `ai-engineering`, gate the AI contracts. |
 | `contracts` | Skills this profile can select. `id` is a skill name. `when` is a stack key. The contract is skipped when that value is missing or `none`. A contract with no `when` always applies. |
 
 ## Project

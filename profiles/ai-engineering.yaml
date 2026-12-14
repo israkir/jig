@@ -26,6 +26,7 @@ contracts:
   - id: audit-security
   - id: audit-observability
   - id: audit-tests
+  - id: audit-behavior
   - id: shape-feature
   - id: record-decision
   - id: write-tests

@@ -54,22 +54,22 @@ A new project is scaffolded to the standard. An existing project is compared wit
 Four rules hold the rest of the catalog.
 
 - **Standards live in contracts.** A skill says what to do. The rules live in `references/` once, and every agent reads that copy.
-- **The profile picks the context.** `profiles/default.yaml` is the Python, FastAPI, Next.js, PostgreSQL, Make, and GitHub Actions scaffold. Another project points `jig.project.yaml` at a profile, sets a stack value to `none`, or records an exception in its own `AGENTS.md`.
+- **The profile picks the context.** A project points `jig.project.yaml` at a profile, sets a stack value to `none`, or records an exception in its own `AGENTS.md`. The profiles are under [Stack](#stack).
 - **Work leaves evidence.** A delivery writes a record of the skill, the rules it considered, the files, the commands, and whether a person approved. `./bin/jig evidence <file>` checks that record.
 - **Risky steps wait for a person.** An audit reports and waits. A high-risk feature waits for a product brief and a design decision before application code changes.
 
-One path, using files that are already in this repository:
+One path, using files that are already in this repository. The prompts on this page follow one venue, Half Light, through the night the room sells out.
 
 ```text
-You:    Deliver the export as a feature.
+You:    Deliver the waiting room as a feature.
 Agent:  Reads jig.project.yaml, classifies the request, and follows
         shape-feature. It stops until you approve the brief.
-You:    Approved. The slice is the orders table only.
+You:    Approved. The slice is 200 people at a time.
 Agent:  Follows write-tests, makes that slice, then review-change.
         Writes the evidence record and runs jig evidence.
 ```
 
-The record for that shape is [`evals/fixtures/deliver-feature/evidence.yaml`](evals/fixtures/deliver-feature/evidence.yaml). `./bin/jig evidence evals/fixtures/deliver-feature/evidence.yaml` accepts it. A debug run uses [`evals/fixtures/debug/evidence.yaml`](evals/fixtures/debug/evidence.yaml) the same way.
+The record for that shape is [`evals/fixtures/deliver-feature/evidence.yaml`](evals/fixtures/deliver-feature/evidence.yaml). `./bin/jig evidence evals/fixtures/deliver-feature/evidence.yaml` accepts it. A debug run uses [`evals/fixtures/debug/evidence.yaml`](evals/fixtures/debug/evidence.yaml) the same way. Those fixtures are sample records.
 
 ---
 
@@ -91,9 +91,17 @@ git clone https://github.com/israkir/jig.git "$env:USERPROFILE\git\jig"
 python "$env:USERPROFILE\git\jig\bin\jig" link --user
 ```
 
+Run `~/git/jig/bin/jig doctor --user` any time to confirm every agent sees the skills. It names the broken link and the command that fixes it. `jig link --dry-run` previews a link and `jig unlink` removes only what jig made. `jig list` prints the skills.
+
+To carry the skills inside one repository, for the people who clone it:
+
+```bash
+~/git/jig/bin/jig link /path/to/app
+```
+
 The same words work in Cursor, Claude Code, Codex, and Antigravity. Name the skill, then say what you want.
 
-Skills come in five kinds. Each says how it behaves, so you know what to expect.
+Skills come in six kinds. The examples below follow this order. [Standards](#standards) is the full list.
 
 | Kind | Examples | What the agent does |
 |------|----------|---------------------|
@@ -101,77 +109,118 @@ Skills come in five kinds. Each says how it behaves, so you know what to expect.
 | Review | `review-change` | Reads the diff against the project's contracts. Reports ranked findings and a verdict. Edits nothing. |
 | Audit | `audit-*` | Reports a table of rule, status, evidence, and proposed change. Edits only the rows you approve. |
 | Product | `shape-feature`, `plan-roadmap`, `audit-product` | Questions the request and writes a brief or roadmap. Writes no code until you approve. |
-| Design | `record-decision` | Writes a technical ADR (options, choice, trade-offs) into `docs/decisions.md`. Writes no code until you approve. |
+| Design | `record-decision`, `design-ai-system` | Writes a technical ADR (options, choice, trade-offs) into `docs/decisions.md`. Writes no code until you approve. |
+| Orchestrate | `deliver-feature`, `fix-bug`, `change-architecture` | Orders the other skills and stops at their gates. |
 
 Say what you want in plain words after the skill name. Name a file, route, or table when you mean one. Without a skill name, the agent may not load the skill. In a project, the Skills section of `AGENTS.md` is the map the agent reads first.
 
-**New project.** `new-project` scaffolds the surfaces you name and links the project to jig. Name no surface and you get an API, a web app, and a database.
+**Build.** The skill follows the standard while it writes.
+
+`new-project` scaffolds the surfaces you name and links the project to jig. Name no surface and you get an API, a web app, and a database.
 
 | You want | Say this |
 |----------|----------|
-| API and a database | `Use the new-project skill. The project name is Northwind. I need an API and a database.` |
-| A web app | `Use the new-project skill. The project name is Northwind. I need a web app.` |
-| API, web, and a database | `Use the new-project skill. The project name is Northwind.` |
-| Secrets as well | `Use the new-project skill. The project name is Northwind. I need an API, a database, and secrets.` |
+| API and a database | `Use the new-project skill. The project name is Half Light. I need an API and a database.` |
+| A web app | `Use the new-project skill. The project name is Half Light. I need a web app.` |
+| API, web, and a database | `Use the new-project skill. The project name is Half Light.` |
+| Secrets as well | `Use the new-project skill. The project name is Half Light. I need an API, a database, and secrets.` |
 | A database on this repo | `Use the new-project skill. Add a database to this project.` |
+| One test for one named break | `Use the write-tests skill. Someone who jumps the queue should get 409. Write the test.` |
+| A failure fixed at its cause | `Use the debug skill. The waiting room returns 500 when the line is empty.` |
+| A restructure that keeps behaviour | `Use the refactor skill. Split checkout by layer.` |
+| A vendor API, SDK, or webhook | `Use the integrate-service skill. Add the card-network webhook.` |
+| Packages at the newest stable set | `Use the upgrade-dependencies skill. Upgrade the web app before doors.` |
+
+`debug` stops and asks after three ruled-out hypotheses. `refactor` stops if a test must change. `upgrade-dependencies` reads each major's changelog and reverts on red.
+
+**Review.** `review-change` reports ranked findings with evidence and a verdict, and edits nothing: `Use the review-change skill. Review the onsale branch against main.`
 
 **Audit.** A skill whose name starts with `audit-` compares the project with one standard and waits before it edits.
 
+**Project**
+
 | You want | Say this |
 |----------|----------|
-| Where a module lives | `Use the audit-source-structure skill. Where does a new route belong?` |
-| The HTTP API | `Use the audit-restful-api skill. Audit the order routes.` |
+| Where a module lives | `Use the audit-source-structure skill. Where does the scan route belong?` |
+| The HTTP API | `Use the audit-restful-api skill. Audit the waiting-room routes.` |
 | The agent setup | `Use the audit-agent-setup skill. Audit this project.` |
-| The test suite | `Use the audit-tests skill. Audit this project.` |
-| Secrets | `Use the audit-secrets skill. Audit this project.` |
-| The database | `Use the audit-database skill. Check the orders schema.` |
-| A vendor client | `Use the audit-integration skill. Audit the Paddle integration.` |
-| The roadmap | `Use the audit-product skill. Audit the roadmap.` |
-| Packages, dev and test tools, images | `Use the audit-dependencies skill. Audit the dependencies.` |
-| Auth, input, and data exposure | `Use the audit-security skill. Check the orders API for authorization gaps.` |
-| Accessibility, fetching, performance | `Use the audit-web skill. Audit the orders pages.` |
-| Logs, error envelope, health, request ids | `Use the audit-observability skill. Audit logging and /api/ready.` |
+| The database | `Use the audit-database skill. Check the waiting-room schema.` |
+| Secrets | `Use the audit-secrets skill. Audit the scanner keys.` |
+
+**Quality**
+
+| You want | Say this |
+|----------|----------|
+| The test suite | `Use the audit-tests skill. The suite is slow, and nothing guards someone who jumps the queue.` |
+| Whether it does what it claims | `Use the audit-behavior skill. The README says checkout admits 200 people at a time. Prove it.` |
+| Auth, input, and data exposure | `Use the audit-security skill. A scanner can refund only a ticket that door sold.` |
+| Accessibility, fetching, performance | `Use the audit-web skill. Sold out has to reach someone who cannot see the color.` |
+| Logs, error envelope, health, request ids | `Use the audit-observability skill. A failed ready check during the onsale leaves no request id.` |
+| Packages, dev and test tools, images | `Use the audit-dependencies skill. Audit the dependencies before doors.` |
+| A vendor client | `Use the audit-integration skill. Audit the card-network webhook.` |
+
+**Operations**
+
+| You want | Say this |
+|----------|----------|
+| Architecture and capacity | `Use the audit-architecture skill. The decision says checkout and the door are separate. Check the tree.` |
+| Races, timeouts, and queues | `Use the audit-distributed-systems skill. The same webhook opens two charges.` |
+| Ready to ship | `Use the audit-production-readiness skill. Doors are at 19:00. Is this service ready?` |
+| Availability and latency | `Use the audit-slo skill. Checkout has to answer within 300 milliseconds while the room hits it. Check the error budget.` |
+| Release and rollback | `Use the audit-deployment skill. The last release double-sold aisle 4. Can this release be undone?` |
+| An outage | `Use the audit-incident-readiness skill. The scanners died at doors. Who is told, and how does traffic stop?` |
+| Backup and restore | `Use the audit-backup-recovery skill. Has anyone restored last night's waiting room onto a copy?` |
+| Spend | `Use the audit-cost-efficiency skill. The card-network bill tripled on a show that sold the same number of tickets.` |
+
+**Models**
+
+| You want | Say this |
+|----------|----------|
+| An agent loop | `Use the audit-ai-agents skill. The door agent can comp a ticket. Check its tools and the way a supervisor stops it.` |
+| A model and its fallback | `Use the audit-ai-integration skill. The reply model is pinned. What answers when it times out at the door?` |
+| A golden set | `Use the audit-ai-evaluation skill. Last month's transfer threads are the golden set. Check this model change against them.` |
+| Model traces and token cost | `Use the audit-ai-observability skill. One transfer answer burned 40,000 tokens. Tie it to the request.` |
 
 **Product.** The agent acts as the product manager. It asks what the user is trying to do, wants evidence and a measure, offers a smaller option, and may answer "not yet" or "no".
 
 | You want | Say this |
 |----------|----------|
-| A feature questioned before it is built | `Use the shape-feature skill. Add CSV export.` |
-| An idea reviewed | `Use the shape-feature skill. Should we build team workspaces?` |
-| What to build next | `Use the plan-roadmap skill. Plan next quarter.` |
-| An existing roadmap checked | `Use the audit-product skill. Audit the roadmap.` |
+| A feature questioned before it is built | `Use the shape-feature skill. Open checkout to everyone at once.` |
+| An idea reviewed | `Use the shape-feature skill. Should the door agent comp a ticket?` |
+| What to build next | `Use the plan-roadmap skill. Plan the summer season.` |
+| An existing roadmap checked | `Use the audit-product skill. The roadmap has no outcome for the onsale. Audit it.` |
 
 The reply is a brief you approve, cut, or reject. Then the agent builds only the first slice.
+
+```text
+You:   Use the shape-feature skill. Open checkout to everyone at once.
+Agent: Who is hitting it, and what happens to them when the page dies?
+       Is there a drop or a request behind this? (one message, only what
+       the repo could not answer)
+You:   The box office. The last onsale died. Four hundred people got an
+       error and wrote in.
+Agent: Brief: first slice is a waiting room that admits 200 people at a
+       time, success is the next drop staying up. Alternative: sell the
+       next show from a list. Recommendation: build smaller. Approve?
+```
 
 **Design.** The technical counterpart to product. Before a large change it writes the options, the decision, and the trade-offs into `docs/decisions.md`, then waits.
 
 | You want | Say this |
 |----------|----------|
-| An ADR before a large change | `Use the record-decision skill. Split billing into its own service.` |
-| A choice between two designs | `Use the record-decision skill. Postgres or object storage for documents?` |
+| An ADR before a large change | `Use the record-decision skill. Split checkout into its own service.` |
+| A choice between two designs | `Use the record-decision skill. A counter in Postgres, or a separate tally, for the seats that remain?` |
+| An application that calls a model | `Use the design-ai-system skill. Design the door agent, the tools it may call, and the threads we grade it on.` |
 
-```text
-You:   Use the shape-feature skill. Add CSV export.
-Agent: Who needs it, and what do they do with the file today? Is there a
-       support thread or request behind this? (one message, only what the
-       repo could not answer)
-You:   Finance, monthly reconciliation. Three requests this month.
-Agent: Brief: first slice is the orders table only, success is 3 requests
-       closed by 31 Jan. Alternative: a saved report link. Recommendation:
-       build smaller. Approve?
-```
+**Orchestrate.** `deliver-feature`, `fix-bug`, and `change-architecture` order the other skills and stop at their gates.
 
-**Debug.** `debug` reproduces the failure, tests hypotheses one at a time, and fixes the cause: `Use the debug skill. Orders return 500 when the cart is empty.` It stops and asks after three ruled-out hypotheses.
+| You want | Say this |
+|----------|----------|
+| A feature carried through to evidence | `Use the deliver-feature skill. Add the waiting room.` |
+| A bug fixed through the workflow | `Use the fix-bug skill. The waiting room returns 500 when the line is empty.` |
+| An architecture change that stays checkable | `Use the change-architecture skill. Split checkout into its own service.` |
 
-**Review.** `review-change` reports ranked findings with evidence and a verdict, and edits nothing: `Use the review-change skill. Review this branch against main.`
-
-**Refactor.** `refactor` pins behaviour with tests, moves code in small steps, and stops if a test must change: `Use the refactor skill. Split the order service by layer.`
-
-**Dependencies.** `upgrade-dependencies` moves packages to the newest stable releases that install together, reads each major's changelog, and reverts on red: `Use the upgrade-dependencies skill. Upgrade everything in the web app.`
-
-**Other work.** `write-tests` adds one test for one named break: `Use the write-tests skill. A missing order should return 404. Write the test.` `integrate-service` wires a vendor from one real sandbox exchange and the official docs for that pinned version: `Use the integrate-service skill. Add the Paddle webhook.`
-
-Commit, branch, squash, and the pull request draft stay in this repository. The prefix depends on the agent.
+**Git.** Commit, branch, squash, and the pull request draft stay in this repository. The prefix depends on the agent.
 
 | You want | Cursor, Claude Code, Antigravity | Codex | ChatGPT |
 |----------|----------------------------------|-------|---------|
@@ -180,23 +229,13 @@ Commit, branch, squash, and the pull request draft stay in this repository. The 
 | Squash the last 3 commits | `/squash` the last 3 commits | `$squash` the last 3 commits | `@squash` the last 3 commits |
 | A pull request message | `/draft-pr` | `$draft-pr` | `@draft-pr` |
 
-Run `~/git/jig/bin/jig doctor --user` any time to confirm every agent sees the skills. It names the broken link and the command that fixes it. `jig link --dry-run` previews a link and `jig unlink` removes only what jig made.
-
-`jig list` prints the skills.
-
-To carry the skills inside one repository, for the people who clone it:
-
-```bash
-~/git/jig/bin/jig link /path/to/app
-```
-
 ---
 
 <a name="standards"></a>
 
 ### &#127760; Standards
 
-Setup and source layout, then API.
+Grouped as in [Use](#use). Audits are project, quality, operations, and models.
 
 <table>
   <thead>
@@ -208,89 +247,101 @@ Setup and source layout, then API.
   </thead>
   <tbody>
     <tr>
+      <td colspan="3"><strong>Build</strong></td>
+    </tr>
+    <tr>
       <td>1</td>
       <td><a href="./.agents/skills/new-project/SKILL.md"><code>new-project</code></a></td>
       <td>A minimal API, web app, and database, alone or together, and a workflow that runs <code>make check</code>. <a href="./.agents/skills/new-project/references/layout.md">Layout</a>.</td>
     </tr>
     <tr>
       <td>2</td>
-      <td><a href="./.agents/skills/audit-source-structure/SKILL.md"><code>audit-source-structure</code></a></td>
-      <td>Where a module lives: service directories, the Python package, API layers, and the Next.js tree. <a href="./.agents/skills/audit-source-structure/references/source-structure.md">Standard</a>.</td>
-    </tr>
-    <tr>
-      <td>3</td>
-      <td><a href="./.agents/skills/audit-restful-api/SKILL.md"><code>audit-restful-api</code></a></td>
-      <td>An existing API is audited against the REST standard. <a href="./.agents/skills/audit-restful-api/references/rest-rules.md">Standard</a>.</td>
-    </tr>
-    <tr>
-      <td>4</td>
-      <td><a href="./.agents/skills/audit-agent-setup/SKILL.md"><code>audit-agent-setup</code></a></td>
-      <td>A project's own agent setup is audited: one <code>AGENTS.md</code>, one skills tree, one verify command. <a href="./.agents/skills/audit-agent-setup/references/agent-setup-rules.md">Standard</a>.</td>
-    </tr>
-    <tr>
-      <td>5</td>
       <td><a href="./.agents/skills/write-tests/SKILL.md"><code>write-tests</code></a></td>
       <td>Tests guard one named break in product behaviour, at the cheapest tier that can catch it. <a href="./.agents/skills/audit-tests/references/testing-contract.md">Standard</a>.</td>
     </tr>
     <tr>
-      <td>6</td>
-      <td><a href="./.agents/skills/audit-tests/SKILL.md"><code>audit-tests</code></a></td>
-      <td>An existing suite is audited against the testing standard. <a href="./.agents/skills/audit-tests/references/testing-contract.md">Standard</a>.</td>
-    </tr>
-    <tr>
-      <td>7</td>
-      <td><a href="./.agents/skills/audit-secrets/SKILL.md"><code>audit-secrets</code></a></td>
-      <td>Secrets are SOPS + age: a schema, in-memory injection, and a separate production store. <a href="./.agents/skills/audit-secrets/references/secrets-contract.md">Standard</a>.</td>
-    </tr>
-    <tr>
-      <td>8</td>
-      <td><a href="./.agents/skills/audit-database/SKILL.md"><code>audit-database</code></a></td>
-      <td>Postgres for a new project: one database per owner, a constraint for every invariant, and an index only for a measured access path. <a href="./.agents/skills/audit-database/references/database-contract.md">Standard</a>.</td>
-    </tr>
-    <tr>
-      <td>9</td>
-      <td><a href="./.agents/skills/integrate-service/SKILL.md"><code>integrate-service</code></a></td>
-      <td>A third-party call is checked against one real sandbox exchange and the official docs for the pinned version. <a href="./.agents/skills/audit-integration/references/service-contract.md">Standard</a>.</td>
-    </tr>
-    <tr>
-      <td>10</td>
-      <td><a href="./.agents/skills/audit-integration/SKILL.md"><code>audit-integration</code></a></td>
-      <td>An existing vendor client is audited against that same standard. <a href="./.agents/skills/audit-integration/references/service-contract.md">Standard</a>.</td>
-    </tr>
-    <tr>
-      <td>11</td>
-      <td><a href="./.agents/skills/shape-feature/SKILL.md"><code>shape-feature</code></a></td>
-      <td>An agent questions a feature request as a product manager: user, outcome, evidence, alternatives, and a first slice, then a recommendation before any code. <a href="./.agents/skills/shape-feature/references/product-contract.md">Standard</a>.</td>
-    </tr>
-    <tr>
-      <td>12</td>
-      <td><a href="./.agents/skills/plan-roadmap/SKILL.md"><code>plan-roadmap</code></a></td>
-      <td>A roadmap of scored bets ordered now, next, and later, each with an outcome measure and evidence. <a href="./.agents/skills/shape-feature/references/product-contract.md">Standard</a>.</td>
-    </tr>
-    <tr>
-      <td>13</td>
-      <td><a href="./.agents/skills/audit-product/SKILL.md"><code>audit-product</code></a></td>
-      <td>An existing roadmap, backlog, and decision log are audited against that same standard. <a href="./.agents/skills/shape-feature/references/product-contract.md">Standard</a>.</td>
-    </tr>
-    <tr>
-      <td>14</td>
+      <td>3</td>
       <td><a href="./.agents/skills/debug/SKILL.md"><code>debug</code></a></td>
       <td>A failure is reproduced, narrowed with evidence, fixed at its cause, and guarded by a test that failed first. The agent stops after three ruled-out hypotheses. <a href="./.agents/skills/debug/references/debugging-contract.md">Standard</a>.</td>
     </tr>
     <tr>
-      <td>15</td>
+      <td>4</td>
+      <td><a href="./.agents/skills/refactor/SKILL.md"><code>refactor</code></a></td>
+      <td>Code is restructured without changing behaviour: pinned by tests first, moved in small steps, reverted on red, and never mixed with a fix. <a href="./.agents/skills/refactor/references/refactor-contract.md">Standard</a>.</td>
+    </tr>
+    <tr>
+      <td>5</td>
+      <td><a href="./.agents/skills/integrate-service/SKILL.md"><code>integrate-service</code></a></td>
+      <td>A third-party call is checked against one real sandbox exchange and the official docs for the pinned version. <a href="./.agents/skills/audit-integration/references/service-contract.md">Standard</a>.</td>
+    </tr>
+    <tr>
+      <td>6</td>
+      <td><a href="./.agents/skills/upgrade-dependencies/SKILL.md"><code>upgrade-dependencies</code></a></td>
+      <td>Packages move to the newest stable releases that install together, one manifest and one major at a time, with changelogs read and a revert on red. <a href="./.agents/skills/audit-dependencies/references/dependency-contract.md">Standard</a>.</td>
+    </tr>
+    <tr>
+      <td colspan="3"><strong>Review</strong></td>
+    </tr>
+    <tr>
+      <td>7</td>
       <td><a href="./.agents/skills/review-change/SKILL.md"><code>review-change</code></a></td>
       <td>A diff, branch, or pull request is reviewed against the project's own contracts. Findings are ranked and carry evidence, and the reviewer makes no edit. <a href="./.agents/skills/review-change/references/review-contract.md">Standard</a>.</td>
     </tr>
     <tr>
-      <td>16</td>
+      <td colspan="3"><strong>Audit: project</strong></td>
+    </tr>
+    <tr>
+      <td>8</td>
+      <td><a href="./.agents/skills/audit-source-structure/SKILL.md"><code>audit-source-structure</code></a></td>
+      <td>Where a module lives: service directories, the Python package, API layers, and the Next.js tree. <a href="./.agents/skills/audit-source-structure/references/source-structure.md">Standard</a>.</td>
+    </tr>
+    <tr>
+      <td>9</td>
+      <td><a href="./.agents/skills/audit-restful-api/SKILL.md"><code>audit-restful-api</code></a></td>
+      <td>An existing API is audited against the REST standard. <a href="./.agents/skills/audit-restful-api/references/rest-rules.md">Standard</a>.</td>
+    </tr>
+    <tr>
+      <td>10</td>
+      <td><a href="./.agents/skills/audit-agent-setup/SKILL.md"><code>audit-agent-setup</code></a></td>
+      <td>A project's own agent setup is audited: one <code>AGENTS.md</code>, one skills tree, one verify command. <a href="./.agents/skills/audit-agent-setup/references/agent-setup-rules.md">Standard</a>.</td>
+    </tr>
+    <tr>
+      <td>11</td>
+      <td><a href="./.agents/skills/audit-database/SKILL.md"><code>audit-database</code></a></td>
+      <td>Postgres for a new project: one database per owner, a constraint for every invariant, and an index only for a measured access path. <a href="./.agents/skills/audit-database/references/database-contract.md">Standard</a>.</td>
+    </tr>
+    <tr>
+      <td>12</td>
+      <td><a href="./.agents/skills/audit-secrets/SKILL.md"><code>audit-secrets</code></a></td>
+      <td>Secrets are SOPS + age: a schema, in-memory injection, and a separate production store. <a href="./.agents/skills/audit-secrets/references/secrets-contract.md">Standard</a>.</td>
+    </tr>
+    <tr>
+      <td colspan="3"><strong>Audit: quality</strong></td>
+    </tr>
+    <tr>
+      <td>13</td>
+      <td><a href="./.agents/skills/audit-tests/SKILL.md"><code>audit-tests</code></a></td>
+      <td>An existing suite is audited against the testing standard. <a href="./.agents/skills/audit-tests/references/testing-contract.md">Standard</a>.</td>
+    </tr>
+    <tr>
+      <td>14</td>
+      <td><a href="./.agents/skills/audit-behavior/SKILL.md"><code>audit-behavior</code></a></td>
+      <td>Each outcome the project itself promises is checked with one command or test that can fail. The audit waits before editing. <a href="./.agents/skills/audit-behavior/references/behavior-contract.md">Standard</a>.</td>
+    </tr>
+    <tr>
+      <td>15</td>
       <td><a href="./.agents/skills/audit-security/SKILL.md"><code>audit-security</code></a></td>
       <td>An application's own code is audited for authentication, object-level authorization, input handling, injection, data exposure, and abuse limits. The audit stays local. <a href="./.agents/skills/audit-security/references/security-contract.md">Standard</a>.</td>
     </tr>
     <tr>
+      <td>16</td>
+      <td><a href="./.agents/skills/audit-web/SKILL.md"><code>audit-web</code></a></td>
+      <td>A web app is audited for accessibility, state and data fetching, and performance budgets. <a href="./.agents/skills/audit-web/references/web-contract.md">Standard</a>.</td>
+    </tr>
+    <tr>
       <td>17</td>
-      <td><a href="./.agents/skills/refactor/SKILL.md"><code>refactor</code></a></td>
-      <td>Code is restructured without changing behaviour: pinned by tests first, moved in small steps, reverted on red, and never mixed with a fix. <a href="./.agents/skills/refactor/references/refactor-contract.md">Standard</a>.</td>
+      <td><a href="./.agents/skills/audit-observability/SKILL.md"><code>audit-observability</code></a></td>
+      <td>Structured logs, one error envelope, health and ready checks, and request ids, so debug has evidence. <a href="./.agents/skills/audit-observability/references/observability-contract.md">Standard</a>.</td>
     </tr>
     <tr>
       <td>18</td>
@@ -299,85 +350,130 @@ Setup and source layout, then API.
     </tr>
     <tr>
       <td>19</td>
-      <td><a href="./.agents/skills/upgrade-dependencies/SKILL.md"><code>upgrade-dependencies</code></a></td>
-      <td>Packages move to the newest stable releases that install together, one manifest and one major at a time, with changelogs read and a revert on red. <a href="./.agents/skills/audit-dependencies/references/dependency-contract.md">Standard</a>.</td>
+      <td><a href="./.agents/skills/audit-integration/SKILL.md"><code>audit-integration</code></a></td>
+      <td>An existing vendor client is audited against that same standard. <a href="./.agents/skills/audit-integration/references/service-contract.md">Standard</a>.</td>
+    </tr>
+    <tr>
+      <td colspan="3"><strong>Audit: operations</strong></td>
     </tr>
     <tr>
       <td>20</td>
-      <td><a href="./.agents/skills/record-decision/SKILL.md"><code>record-decision</code></a></td>
-      <td>A technical ADR before a large change: options, decision, and trade-offs in <code>docs/decisions.md</code>, then a wait for approval. <a href="./.agents/skills/record-decision/references/design-contract.md">Standard</a>.</td>
-    </tr>
-    <tr>
-      <td>21</td>
-      <td><a href="./.agents/skills/audit-web/SKILL.md"><code>audit-web</code></a></td>
-      <td>A web app is audited for accessibility, state and data fetching, and performance budgets. <a href="./.agents/skills/audit-web/references/web-contract.md">Standard</a>.</td>
-    </tr>
-    <tr>
-      <td>22</td>
-      <td><a href="./.agents/skills/audit-observability/SKILL.md"><code>audit-observability</code></a></td>
-      <td>Structured logs, one error envelope, health and ready checks, and request ids, so debug has evidence. <a href="./.agents/skills/audit-observability/references/observability-contract.md">Standard</a>.</td>
-    </tr>
-    <tr>
-      <td>23</td>
-      <td><a href="./.agents/skills/deliver-feature/SKILL.md"><code>deliver-feature</code></a></td>
-      <td>A feature request is classified, gated, and carried to an evidence record. The workflow cites the product, design, test, and review skills. <a href="./.agents/skills/deliver-feature/references/gates.md">Gates</a>.</td>
-    </tr>
-    <tr>
-      <td>24</td>
-      <td><a href="./.agents/skills/fix-bug/SKILL.md"><code>fix-bug</code></a></td>
-      <td>A failure is reproduced through the debug skill, guarded by a regression test, and recorded as evidence. The workflow stops at the debug skill's stop conditions. <a href="./.agents/skills/fix-bug/references/gates.md">Gates</a>.</td>
-    </tr>
-    <tr>
-      <td>25</td>
-      <td><a href="./.agents/skills/change-architecture/SKILL.md"><code>change-architecture</code></a></td>
-      <td>An architecture change records implementation paths and the verification that keeps the decision true, then waits. <a href="./.agents/skills/change-architecture/references/gates.md">Gates</a>.</td>
-    </tr>
-    <tr>
-      <td>26</td>
-      <td><a href="./.agents/skills/audit-distributed-systems/SKILL.md"><code>audit-distributed-systems</code></a></td>
-      <td>Races, timeouts, duplicate effects, and queue behaviour. Rules apply only when the profile says the project has multiple writers, external calls, or messaging. <a href="./.agents/skills/audit-distributed-systems/references/distributed-systems-contract.md">Standard</a>.</td>
-    </tr>
-    <tr>
-      <td>27</td>
-      <td><a href="./.agents/skills/audit-production-readiness/SKILL.md"><code>audit-production-readiness</code></a></td>
-      <td>A ready or not-ready report covering objectives, rollback, restore, incidents, and cost. A missing database restore is critical when the profile has a database. <a href="./.agents/skills/audit-production-readiness/references/production-readiness-contract.md">Standard</a>.</td>
-    </tr>
-    <tr>
-      <td>28</td>
       <td><a href="./.agents/skills/audit-architecture/SKILL.md"><code>audit-architecture</code></a></td>
       <td>Accepted decisions are compared with the tree and the tests that keep them true, including capacity. <a href="./.agents/skills/audit-architecture/references/architecture-contract.md">Standard</a>.</td>
     </tr>
     <tr>
-      <td>29</td>
-      <td><a href="./.agents/skills/design-ai-system/SKILL.md"><code>design-ai-system</code></a></td>
-      <td>Architecture for a model call, its tools, and the evaluation set. Security rule S11 is cited, not copied. Select the <code>ai-engineering</code> profile. <a href="./.agents/skills/design-ai-system/references/ai-system-contract.md">Standard</a>.</td>
+      <td>21</td>
+      <td><a href="./.agents/skills/audit-distributed-systems/SKILL.md"><code>audit-distributed-systems</code></a></td>
+      <td>Races, timeouts, duplicate effects, and queue behaviour. Rules apply only when the profile says the project has multiple writers, external calls, or messaging. <a href="./.agents/skills/audit-distributed-systems/references/distributed-systems-contract.md">Standard</a>.</td>
     </tr>
     <tr>
-      <td>30</td>
+      <td>22</td>
+      <td><a href="./.agents/skills/audit-production-readiness/SKILL.md"><code>audit-production-readiness</code></a></td>
+      <td>A single ready or not-ready verdict. A critical finding in a cited operational standard makes the service not ready. <a href="./.agents/skills/audit-production-readiness/references/production-readiness-contract.md">Standard</a>.</td>
+    </tr>
+    <tr>
+      <td>23</td>
+      <td><a href="./.agents/skills/audit-slo/SKILL.md"><code>audit-slo</code></a></td>
+      <td>Availability, latency, and error budgets. A missing objective is high when the service already takes production traffic. <a href="./.agents/skills/audit-slo/references/slo-contract.md">Standard</a>.</td>
+    </tr>
+    <tr>
+      <td>24</td>
+      <td><a href="./.agents/skills/audit-deployment/SKILL.md"><code>audit-deployment</code></a></td>
+      <td>The release artifact and how to roll it back. An untested rollback is a high finding. <a href="./.agents/skills/audit-deployment/references/deployment-contract.md">Standard</a>.</td>
+    </tr>
+    <tr>
+      <td>25</td>
+      <td><a href="./.agents/skills/audit-incident-readiness/SKILL.md"><code>audit-incident-readiness</code></a></td>
+      <td>Who is told, where the logs are, and how to stop traffic during an outage. <a href="./.agents/skills/audit-incident-readiness/references/incident-readiness-contract.md">Standard</a>.</td>
+    </tr>
+    <tr>
+      <td>26</td>
+      <td><a href="./.agents/skills/audit-backup-recovery/SKILL.md"><code>audit-backup-recovery</code></a></td>
+      <td>Backup coverage and a restore that has been run. A missing database restore is critical when the profile has a database. <a href="./.agents/skills/audit-backup-recovery/references/backup-recovery-contract.md">Standard</a>.</td>
+    </tr>
+    <tr>
+      <td>27</td>
+      <td><a href="./.agents/skills/audit-cost-efficiency/SKILL.md"><code>audit-cost-efficiency</code></a></td>
+      <td>The main infrastructure and operational cost driver. The audit does not require a saving. <a href="./.agents/skills/audit-cost-efficiency/references/cost-efficiency-contract.md">Standard</a>.</td>
+    </tr>
+    <tr>
+      <td colspan="3"><strong>Audit: models</strong></td>
+    </tr>
+    <tr>
+      <td>28</td>
       <td><a href="./.agents/skills/audit-ai-agents/SKILL.md"><code>audit-ai-agents</code></a></td>
       <td>Tool scope, time and iteration bounds, interrupt, idempotent side effects, output checks, and traces. Applies when the profile calls a model. <a href="./.agents/skills/audit-ai-agents/references/ai-agents-contract.md">Standard</a>.</td>
     </tr>
     <tr>
-      <td>31</td>
+      <td>29</td>
       <td><a href="./.agents/skills/audit-ai-integration/SKILL.md"><code>audit-ai-integration</code></a></td>
       <td>The pinned model, the fallback, and retrieval freshness. Retrieval rules apply only when the profile uses retrieval. <a href="./.agents/skills/audit-ai-integration/references/ai-integration-contract.md">Standard</a>.</td>
     </tr>
     <tr>
-      <td>32</td>
+      <td>30</td>
       <td><a href="./.agents/skills/audit-ai-evaluation/SKILL.md"><code>audit-ai-evaluation</code></a></td>
       <td>A golden set and a regression check for model changes. The project chooses the baseline. The audit does not invent the number. <a href="./.agents/skills/audit-ai-evaluation/references/ai-evaluation-contract.md">Standard</a>.</td>
     </tr>
     <tr>
-      <td>33</td>
+      <td>31</td>
       <td><a href="./.agents/skills/audit-ai-observability/SKILL.md"><code>audit-ai-observability</code></a></td>
       <td>Traces and token cost for model calls, tied to the request id from the observability standard. The project chooses any budget. <a href="./.agents/skills/audit-ai-observability/references/ai-observability-contract.md">Standard</a>.</td>
+    </tr>
+    <tr>
+      <td colspan="3"><strong>Product</strong></td>
+    </tr>
+    <tr>
+      <td>32</td>
+      <td><a href="./.agents/skills/shape-feature/SKILL.md"><code>shape-feature</code></a></td>
+      <td>An agent questions a feature request as a product manager: user, outcome, evidence, alternatives, and a first slice, then a recommendation before any code. <a href="./.agents/skills/shape-feature/references/product-contract.md">Standard</a>.</td>
+    </tr>
+    <tr>
+      <td>33</td>
+      <td><a href="./.agents/skills/plan-roadmap/SKILL.md"><code>plan-roadmap</code></a></td>
+      <td>A roadmap of scored bets ordered now, next, and later, each with an outcome measure and evidence. <a href="./.agents/skills/shape-feature/references/product-contract.md">Standard</a>.</td>
+    </tr>
+    <tr>
+      <td>34</td>
+      <td><a href="./.agents/skills/audit-product/SKILL.md"><code>audit-product</code></a></td>
+      <td>An existing roadmap, backlog, and decision log are audited against that same standard. <a href="./.agents/skills/shape-feature/references/product-contract.md">Standard</a>.</td>
+    </tr>
+    <tr>
+      <td colspan="3"><strong>Design</strong></td>
+    </tr>
+    <tr>
+      <td>35</td>
+      <td><a href="./.agents/skills/record-decision/SKILL.md"><code>record-decision</code></a></td>
+      <td>A technical ADR before a large change: options, decision, and trade-offs in <code>docs/decisions.md</code>, then a wait for approval. <a href="./.agents/skills/record-decision/references/design-contract.md">Standard</a>.</td>
+    </tr>
+    <tr>
+      <td>36</td>
+      <td><a href="./.agents/skills/design-ai-system/SKILL.md"><code>design-ai-system</code></a></td>
+      <td>Architecture for a model call, its tools, and the evaluation set. Security rule S11 is cited, not copied. Select the <code>ai-engineering</code> profile. <a href="./.agents/skills/design-ai-system/references/ai-system-contract.md">Standard</a>.</td>
+    </tr>
+    <tr>
+      <td colspan="3"><strong>Orchestrate</strong></td>
+    </tr>
+    <tr>
+      <td>37</td>
+      <td><a href="./.agents/skills/deliver-feature/SKILL.md"><code>deliver-feature</code></a></td>
+      <td>A feature request is classified, gated, and carried to an evidence record. The workflow cites the product, design, test, and review skills. <a href="./.agents/skills/deliver-feature/references/gates.md">Gates</a>.</td>
+    </tr>
+    <tr>
+      <td>38</td>
+      <td><a href="./.agents/skills/fix-bug/SKILL.md"><code>fix-bug</code></a></td>
+      <td>A failure is reproduced through the debug skill, guarded by a regression test, and recorded as evidence. The workflow stops at the debug skill's stop conditions. <a href="./.agents/skills/fix-bug/references/gates.md">Gates</a>.</td>
+    </tr>
+    <tr>
+      <td>39</td>
+      <td><a href="./.agents/skills/change-architecture/SKILL.md"><code>change-architecture</code></a></td>
+      <td>An architecture change records implementation paths and the verification that keeps the decision true, then waits. <a href="./.agents/skills/change-architecture/references/gates.md">Gates</a>.</td>
     </tr>
   </tbody>
 </table>
 
 Each standard is a skill: a short procedure plus a contract in `references/`. The app records local facts and exceptions in its own `AGENTS.md` and cites the contract. It does not keep a second copy.
 
-`./bin/jig list` prints the live catalog.
+`./bin/jig list` prints the live catalog. Each `evals/<id>.yaml` lists requests that should load that skill and requests that should load a different one. `./bin/jig eval <id> --run` scores the wording.
 
 ---
 
@@ -385,9 +481,14 @@ Each standard is a skill: a short procedure plus a contract in `references/`. Th
 
 ### &#9881; Stack
 
-`bin/jig` needs Python 3.
+`bin/jig` needs Python 3. `./bin/jig context <dir>` prints which contracts apply.
 
-`new-project` scaffolds the default profile: Python, FastAPI, Next.js, PostgreSQL, Make, and GitHub Actions. Use it when the new project matches. Another project selects a profile in `jig.project.yaml` or records an exception in that project's `AGENTS.md`. `./bin/jig context <dir>` prints which contracts apply.
+| Profile | What it covers |
+|---------|----------------|
+| [`profiles/default.yaml`](profiles/default.yaml) | Python, FastAPI, Next.js, PostgreSQL, Make, and GitHub Actions. `new-project` scaffolds this profile. |
+| [`profiles/ai-engineering.yaml`](profiles/ai-engineering.yaml) | An application that calls a model. Extra stack keys: `model` and `retrieval`. |
+
+Point `jig.project.yaml` at one profile. Set a stack value to `none` when that surface is absent. An exception stays in that project's `AGENTS.md`.
 
 | Piece | Requirement |
 |-------|-------------|

@@ -4,7 +4,7 @@ description: Audits an existing HTTP API against the REST standard. Use when the
 license: GPL-2.0
 compatibility: Cursor, Claude Code, ChatGPT Codex, and Antigravity via .agents/skills.
 metadata:
-  version: "2.1.2"
+  version: "2.1.3"
   category: api
   tags: audit,rest,api,http,openapi,hypermedia
 ---

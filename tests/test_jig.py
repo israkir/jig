@@ -330,7 +330,7 @@ class EvalAndReadme(unittest.TestCase):
     def test_choose_skill_honours_explicit_name(self):
         skills = jig.require_skills()
         name, margin = jig.choose_skill(
-            "Use the debug skill. Orders return 500.", skills, ""
+            "Use the debug skill. The waiting room returns 500.", skills, ""
         )
         self.assertEqual(name, "debug")
         self.assertEqual(margin, 1.0)

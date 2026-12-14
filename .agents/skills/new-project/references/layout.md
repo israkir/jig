@@ -4,11 +4,11 @@ One repository. Processes run on the host. Postgres runs in a container and list
 
 ## Tokens
 
-| Token | Rule | Example for "Northwind" |
-|-------|------|-------------------------|
-| `{{slug}}` | Lowercase letters, digits, and hyphens. Used in paths, the compose project, and the container name | `northwind` |
-| `{{db}}` | `{{slug}}` with hyphens replaced by underscores. Must match `^[a-z][a-z0-9_]*$`. Database name, role, and schema | `northwind` |
-| `{{title}}` | The name a person reads | `Northwind` |
+| Token | Rule | Example for "Half Light" |
+|-------|------|---------------------------|
+| `{{slug}}` | Lowercase letters, digits, and hyphens. Used in paths, the compose project, and the container name | `half-light` |
+| `{{db}}` | `{{slug}}` with hyphens replaced by underscores. Must match `^[a-z][a-z0-9_]*$`. Database name, role, and schema | `half_light` |
+| `{{title}}` | The name a person reads | `Half Light` |
 
 The database password in the starter is `{{db}}`. It is for the loopback container only.
 

@@ -69,21 +69,21 @@ One consistent contract project-wide:
 
 | Rule | Preferred (this project) | Avoid |
 |------|--------------------------|-------|
-| Nouns | `/orders`, `/users/{id}` | `/createOrder`, `/getUser` |
-| Collection naming | Plural: `/orders` | Singular `/order` mixed with plural elsewhere |
-| Item in collection | `/orders/{order_id}` | `/orders/item/{order_id}` |
+| Nouns | `/tickets`, `/users/{id}` | `/createTicket`, `/getUser` |
+| Collection naming | Plural: `/tickets` | Singular `/ticket` mixed with plural elsewhere |
+| Item in collection | `/tickets/{ticket_id}` | `/tickets/item/{ticket_id}` |
 | Sub-resources | Prefer shallow nesting (`/users/{id}/preferences`); deeper paths OK when the child is a true sub-resource | Long action chains disguised as paths |
-| Query for filters | `/orders?status=open&sort=-created_at` | `/orders/open/sorted` |
+| Query for filters | `/tickets?status=open&sort=-created_at` | `/tickets/open/sorted` |
 
 ### Actions that aren’t CRUD
 
 Prefer, in order:
 
-1. **State transition sub-resource:** `POST /orders/{id}/cancellation` (noun, not verb path)
+1. **State transition sub-resource:** `POST /tickets/{id}/cancellation` (noun, not verb path)
 2. **Link relation in hypermedia:** `{ "rel": "cancel", "href": "…", "method": "POST" }`
 3. **PATCH** on resource with status field (when transition is a field update)
 
-Avoid: `/orders/{id}/cancel`, `/doCancel`, RPC-style command endpoints unless appendix allows Level-1 exceptions.
+Avoid: `/tickets/{id}/cancel`, `/doCancel`, RPC-style command endpoints unless appendix allows Level-1 exceptions.
 
 ### URI rules
 
@@ -135,10 +135,10 @@ Use `Accept` and `Content-Type` validation; **415 Unsupported Media Type** when 
 
 | Role | Pattern | Example |
 |------|---------|---------|
-| Create representation | `OrderCreate` / `CreateOrderRequest` | Body for `POST /orders` |
-| Update representation | `OrderUpdate` / `OrderPatch` | Body for `PATCH /orders/{id}` |
-| Resource representation | `Order` / `OrderResponse` | Single resource in responses |
-| Collection representation | `OrderCollection` / `OrderListResponse` | Paginated collection wrapper |
+| Create representation | `TicketCreate` / `CreateTicketRequest` | Body for `POST /tickets` |
+| Update representation | `TicketUpdate` / `TicketPatch` | Body for `PATCH /tickets/{id}` |
+| Resource representation | `Ticket` / `TicketResponse` | Single resource in responses |
+| Collection representation | `TicketCollection` / `TicketListResponse` | Paginated collection wrapper |
 
 ### Field rules
 
@@ -172,14 +172,14 @@ Include navigable links on resource and collection representations. Example (abs
 
 ```json
 {
-  "id": "ord_123",
+  "id": "tkt_123",
   "status": "open",
   "total": "99.50",
   "_links": {
-    "self": { "href": "https://api.example.com/api/v1/orders/ord_123" },
-    "collection": { "href": "https://api.example.com/api/v1/orders" },
+    "self": { "href": "https://api.example.com/api/v1/tickets/tkt_123" },
+    "collection": { "href": "https://api.example.com/api/v1/tickets" },
     "cancel": {
-      "href": "https://api.example.com/api/v1/orders/ord_123/cancellation",
+      "href": "https://api.example.com/api/v1/tickets/tkt_123/cancellation",
       "method": "POST"
     }
   }
@@ -226,12 +226,12 @@ Use **one** error shape project-wide. Prefer **[RFC 9457 Problem Details](https:
 
 ```json
 {
-  "type": "https://api.example.com/problems/order-not-cancellable",
-  "title": "Order cannot be cancelled",
+  "type": "https://api.example.com/problems/ticket-not-cancellable",
+  "title": "Ticket cannot be cancelled",
   "status": 409,
-  "detail": "Order cannot be cancelled in status 'shipped'.",
-  "instance": "/api/v1/orders/ord_123/cancellation",
-  "code": "order_not_cancellable"
+  "detail": "Ticket cannot be cancelled in status 'admitted'.",
+  "instance": "/api/v1/tickets/tkt_123/cancellation",
+  "code": "ticket_not_cancellable"
 }
 ```
 
@@ -240,8 +240,8 @@ Use **one** error shape project-wide. Prefer **[RFC 9457 Problem Details](https:
 ```json
 {
   "error": {
-    "code": "order_not_cancellable",
-    "message": "Order cannot be cancelled in status 'shipped'.",
+    "code": "ticket_not_cancellable",
+    "message": "Ticket cannot be cancelled in status 'admitted'.",
     "details": [{ "field": "status", "issue": "invalid_transition" }]
   }
 }
@@ -263,8 +263,8 @@ Use **one** error shape project-wide. Prefer **[RFC 9457 Problem Details](https:
   "items": [ "…" ],
   "total": 842,
   "_links": {
-    "self": { "href": "https://api.example.com/api/v1/orders?status=open&page[cursor]=abc" },
-    "next": { "href": "https://api.example.com/api/v1/orders?status=open&page[cursor]=def" }
+    "self": { "href": "https://api.example.com/api/v1/tickets?status=open&page[cursor]=abc" },
+    "next": { "href": "https://api.example.com/api/v1/tickets?status=open&page[cursor]=def" }
   }
 }
 ```

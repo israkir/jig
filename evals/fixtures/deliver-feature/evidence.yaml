@@ -7,7 +7,7 @@ rules:
   - F5
   - F6
 files:
-  - docs/jig-evidence/export.yaml
+  - docs/jig-evidence/waiting-room.yaml
 commands:
-  - ./bin/jig evidence docs/jig-evidence/export.yaml
+  - ./bin/jig evidence docs/jig-evidence/waiting-room.yaml
 approval: pending

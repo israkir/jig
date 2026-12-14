@@ -1,6 +1,6 @@
 skill: audit-security
 should_trigger:
-  - Security-review the orders API before launch.
+  - Security-review the waiting-room API before launch.
   - Check this app for auth and injection problems.
   - Can one user read another user's data here? Audit it.
 should_not_trigger:
