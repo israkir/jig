@@ -1,0 +1,13 @@
+name: commit
+version: "1.4.0"
+purpose: "Prepares a git commit for the jig repository and waits for approval before staging."
+mode: build
+mutates_files: true
+requires_approval: true
+inputs:
+  required:
+    - request
+  optional:
+    - base
+outputs:
+  - git-result

@@ -1,0 +1,13 @@
+name: plan-roadmap
+version: "1.1.0"
+purpose: "Builds or revises a project roadmap from evidence, ordering work as now, next, and later by scored value and cost."
+mode: plan
+mutates_files: true
+requires_approval: true
+inputs:
+  required:
+    - request
+  optional:
+    - evidence
+outputs:
+  - roadmap

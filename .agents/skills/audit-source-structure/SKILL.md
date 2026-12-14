@@ -4,7 +4,7 @@ description: Audits a repository's source tree against the source-structure stan
 license: GPL-2.0
 compatibility: Cursor, Claude Code, ChatGPT Codex, and Antigravity via .agents/skills.
 metadata:
-  version: "1.2.2"
+  version: "1.2.4"
   category: dev
   tags: audit,layout,python,fastapi,nextjs
 ---

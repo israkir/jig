@@ -6,5 +6,5 @@ should_trigger:
 should_not_trigger:
   - Audit the test suite and drop what does not earn its keep.
   - Audit this API against the REST standard.
-  - Start a new project named Northwind.
+  - Start a new project named Half Light.
 first_action: Read ../audit-tests/references/testing-contract.md. Name an input and a wrong result in a Guards comment, run the test once while that break is present, then make it pass.

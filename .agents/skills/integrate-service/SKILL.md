@@ -4,14 +4,14 @@ description: Integrates a third-party service by checking a real request and res
 license: GPL-2.0
 compatibility: Cursor, Claude Code, ChatGPT Codex, and Antigravity via .agents/skills.
 metadata:
-  version: "1.1.2"
+  version: "1.2.0"
   category: dev
   tags: integration,http,sdk,webhooks
 ---
 
 # Integrate a third-party service
 
-The standard is `../audit-service/references/service-contract.md`. Read it before calling the vendor. That file is the only copy. Cite it from `AGENTS.md`. Do not paste the rules into a second style guide or tool-specific rule file. To check an existing integration, use the audit-service skill.
+The standard is `../audit-integration/references/service-contract.md`. Read it before calling the vendor. That file is the only copy. Cite it from `AGENTS.md`. Do not paste the rules into a second style guide or tool-specific rule file. To check an existing integration, use the audit-integration skill.
 
 Credentials follow `../audit-secrets/references/secrets-contract.md`. A test of the vendor call follows the Live tier in `../audit-tests/references/testing-contract.md`.
 
@@ -32,7 +32,7 @@ A missing sandbox credential stops the work. Ask for a sandbox call or a redacte
 Follow `../new-skill/references/close.md`. Add or update this section in `AGENTS.md`. 
 ```markdown
 ## Services
-Service standard: `.agents/skills/audit-service/references/service-contract.md`
+Service standard: `.agents/skills/audit-integration/references/service-contract.md`
 <Vendor product>: version <pinned>, docs <url>, sandbox <base url>
 Exceptions:
 - <one line each, or "None.">

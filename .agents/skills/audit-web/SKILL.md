@@ -4,7 +4,7 @@ description: Audits a web app against the web standard for accessibility, state 
 license: GPL-2.0
 compatibility: Cursor, Claude Code, ChatGPT Codex, and Antigravity via .agents/skills.
 metadata:
-  version: "1.0.1"
+  version: "1.1.0"
   category: dev
   tags: audit,web,accessibility,performance,nextjs,react
 ---
@@ -41,7 +41,7 @@ A project with no web app records that under `## Exceptions`.
 
 Edit only the rows the user approved, in the order the reference lists the rules. Prefer a server component and a smaller client leaf over moving more code to the client. Do not disable a lint rule, drop a budget, or add an `eslint-disable` to make a failure disappear.
 
-A structural move of modules is a refactor: use the refactor skill so behaviour stays the same. A product change to what the page does is the product-manager skill.
+A structural move of modules is a refactor: use the refactor skill so behaviour stays the same. A product change to what the page does is the shape-feature skill.
 
 ## Record the contract
 

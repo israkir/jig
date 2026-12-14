@@ -1,0 +1,10 @@
+skill: shape-feature
+should_trigger:
+  - Add a dark mode toggle to the settings page.
+  - Should the door agent comp a ticket? Review this idea before we start.
+  - Users keep asking to open checkout to everyone at once. Prioritise it against what we already have.
+should_not_trigger:
+  - Audit this API against the REST standard.
+  - Write a test for someone who jumps the queue returning 409.
+  - Fix the typo in the pricing page heading.
+first_action: Read AGENTS.md, the roadmap, and the decision log. Restate the request as a problem for a named user, ask any questions the repo cannot answer in one message, and write the brief with a recommendation before any edit.

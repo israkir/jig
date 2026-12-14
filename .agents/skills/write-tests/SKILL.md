@@ -4,7 +4,7 @@ description: Writes a test only when it guards one named break in product behavi
 license: GPL-2.0
 compatibility: Cursor, Claude Code, ChatGPT Codex, and Antigravity via .agents/skills.
 metadata:
-  version: "1.3.2"
+  version: "1.3.4"
   category: dev
   tags: tests,pytest,vitest
 ---
@@ -22,6 +22,7 @@ Write the test first, and only when it guards product behaviour. A test that fai
 3. Take the expected value from the requirement or a worked example.
 4. Replace only a process boundary with a hand-written fake or a recorded fixture.
 5. Run the test once while the break is still present. The failure is the one the comment names. Then make it pass.
+6. When the profile stack `api` is not `none` and the change touches a published contract, also add the producer and consumer tests in Q4. When `calls` is `external` and the change touches that call, add the timeout, retry, or partial-failure test in Q5.
 
 ## Bug fix
 

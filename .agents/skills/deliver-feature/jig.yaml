@@ -1,0 +1,13 @@
+name: deliver-feature
+version: "1.1.0"
+purpose: "Orchestrates a feature from the request to an evidence record, classifying risk and stopping at approval gates."
+mode: orchestrate
+mutates_files: true
+requires_approval: true
+inputs:
+  required:
+    - request
+  optional:
+    - brief
+outputs:
+  - evidence

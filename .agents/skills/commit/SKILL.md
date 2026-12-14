@@ -5,7 +5,7 @@ license: GPL-2.0
 compatibility: Cursor, Claude Code, ChatGPT Codex, and Antigravity. Invoked by name.
 disable-model-invocation: true
 metadata:
-  version: "1.3.2"
+  version: "1.4.0"
   category: repo
   tags: git,commit
   distribute: "false"
@@ -110,4 +110,4 @@ If the commit fails on hooks, read the hook output, fix issues, and retry. Remin
 
 **Proposal (default response):** status summary, full proposed commit subject + body, and **copy-paste-ready** example commands (`git add …`, then `git commit …`) so the user can run them locally. End with a short line inviting approval to run staging + commit from the agent if they prefer.
 
-**After an approved commit:** show the full message with `git log -1` (or `git log -1 --format=medium`) and remind them they can use the **`draft-pr-msg`** skill next for the PR title and body (`PULL_REQUEST.md`).
+**After an approved commit:** show the full message with `git log -1` (or `git log -1 --format=medium`) and remind them they can use the **`draft-pr`** skill next for the PR title and body (`PULL_REQUEST.md`).

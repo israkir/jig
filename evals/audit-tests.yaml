@@ -6,5 +6,5 @@ should_trigger:
 should_not_trigger:
   - Add a test for the invoice total.
   - Audit this API against the REST standard.
-  - Start a new project named Northwind.
+  - Start a new project named Half Light.
 first_action: Read references/testing-contract.md, inventory without opening files, build the verdict table, and stop for approval before editing.

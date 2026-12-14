@@ -4,7 +4,7 @@ description: Upgrades named or all dependencies to the newest stable releases th
 license: GPL-2.0
 compatibility: Cursor, Claude Code, ChatGPT Codex, and Antigravity via .agents/skills.
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
   category: dev
   tags: dependencies,upgrade,packages,changelog
 ---

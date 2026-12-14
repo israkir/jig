@@ -1,0 +1,13 @@
+name: squash
+version: "1.2.2"
+purpose: "Squashes the last N local commits into one after approval."
+mode: build
+mutates_files: true
+requires_approval: true
+inputs:
+  required:
+    - request
+  optional:
+    - base
+outputs:
+  - git-result

@@ -1,0 +1,10 @@
+name: {{slug}}
+profile: default
+stack:
+  language: python
+  api: fastapi
+  web: nextjs
+  database: postgres
+  build: make
+  ci: github-actions
+skip: []

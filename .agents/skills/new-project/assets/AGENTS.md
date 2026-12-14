@@ -30,12 +30,17 @@ Name the skill in your plan and read it before the work. Take the first row that
 
 | Situation | Skill |
 |-----------|-------|
-| A feature or a change in behaviour is requested | `product-manager` |
+| Start a project, or add an API, web app, database, or secrets | `new-project` |
+| Deliver a feature through to a verified change | `deliver-feature` |
+| Question whether a feature should be built | `shape-feature` |
 | What to build next | `plan-roadmap` |
-| A large technical change, or a design choice between options | `design-change` |
-| A failure, a failing test, a crash, or wrong behaviour | `debug` |
+| Change the architecture and keep the decision verifiable | `change-architecture` |
+| Record an ADR or choose between designs | `record-decision` |
+| Design an application that calls a model | `design-ai-system` |
+| A failure, a failing test, a crash, or wrong behaviour | `fix-bug` |
 | Restructure code and keep its behaviour | `refactor` |
 | Add or change a test | `write-tests` |
+| Whether the program does what it claims | `audit-behavior` |
 | Call a vendor API, SDK, or webhook | `integrate-service` |
 | Add, upgrade, or remove a package | `upgrade-dependencies` |
 | A change is ready to merge | `review-change` |

@@ -4,7 +4,7 @@ description: Scaffolds a minimal working API, web app, database, or any combinat
 license: GPL-2.0
 compatibility: Cursor, Claude Code, ChatGPT Codex, and Antigravity via .agents/skills.
 metadata:
-  version: "1.17.0"
+  version: "1.19.2"
   category: dev
   tags: project,scaffold,makefile,fastapi,nextjs,postgres,sops,ci
 ---
@@ -39,15 +39,16 @@ The repository has none of these surfaces yet.
 2. Replace `{{slug}}`, `{{db}}`, and `{{title}}` in every copied file.
 3. Copy `assets/Makefile` to `Makefile`. Remove every target the project does not have, using the trim list in `references/makefile.md`.
 4. Write `AGENTS.md` from `assets/AGENTS.md` and `CLAUDE.md` from `assets/CLAUDE.md`. Replace `{{surfaces}}` with the chosen surfaces. Keep the Commands, Verify, Conventions, Skills, and Exceptions sections.
-5. Copy `assets/gitignore` to `.gitignore` and `assets/README.md` to `README.md`.
-6. When the API, the web app, or secrets is included, copy `assets/github/workflows/check.yml` to `.github/workflows/check.yml`.
-7. `chmod +x postgres/initdb/00-init-database.sh` when the database surface is included.
-8. When the secrets surface is included, copy it from the map in `references/layout.md`. Append `assets/secrets/gitignore.lines` to `.gitignore`. Add the Secrets targets from `references/makefile.md`. Do not generate a private key.
-9. Raise the library floors in every copied manifest, as `references/libraries.md` describes.
+5. Write `jig.project.yaml` from `assets/jig.project.yaml`. Replace `{{slug}}`. The profile schema is `profiles/schema.md` in the jig repository. Set `api`, `web`, or `database` to `none` when that surface was not included. Leave `language`, `build`, and `ci` as in the asset.
+6. Copy `assets/gitignore` to `.gitignore` and `assets/README.md` to `README.md`.
+7. When the API, the web app, or secrets is included, copy `assets/github/workflows/check.yml` to `.github/workflows/check.yml`.
+8. `chmod +x postgres/initdb/00-init-database.sh` when the database surface is included.
+9. When the secrets surface is included, copy it from the map in `references/layout.md`. Append `assets/secrets/gitignore.lines` to `.gitignore`. Add the Secrets targets from `references/makefile.md`. Do not generate a private key.
+10. Raise the library floors in every copied manifest, as `references/libraries.md` describes.
 
 ## Existing repository
 
-Inventory first. Add a missing surface from the same assets. Keep a working target, app, or compose file. Add the missing help lines and recipes from `references/makefile.md`. Append any line of `assets/gitignore` that `.gitignore` lacks. When the web app is present and `apps/web/.prettierignore` is missing, copy `assets/web/.prettierignore` there. When the API, the web app, or secrets is present and `.github/workflows/check.yml` is missing, copy `assets/github/workflows/check.yml` there. Record the surfaces in `AGENTS.md`, and add the Skills section from `assets/AGENTS.md` when it is missing. When the new surface adds dependencies, raise those floors as `references/libraries.md` describes. Leave a floor the repository already had.
+Inventory first. Add a missing surface from the same assets. Keep a working target, app, or compose file. Add the missing help lines and recipes from `references/makefile.md`. Append any line of `assets/gitignore` that `.gitignore` lacks. When the web app is present and `apps/web/.prettierignore` is missing, copy `assets/web/.prettierignore` there. When the API, the web app, or secrets is present and `.github/workflows/check.yml` is missing, copy `assets/github/workflows/check.yml` there. Record the surfaces in `AGENTS.md`, and add the Skills section from `assets/AGENTS.md` when it is missing. Write `jig.project.yaml` from `assets/jig.project.yaml` when it is missing. When it exists, set `api`, `web`, or `database` from `none` to the asset value if this change adds that surface. When the new surface adds dependencies, raise those floors as `references/libraries.md` describes. Leave a floor the repository already had.
 
 ## Link the project
 

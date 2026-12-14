@@ -1,0 +1,14 @@
+name: review-change
+version: "1.0.3"
+purpose: "Reviews a diff, branch, or pull request against the project's own contracts, with ranked findings that each carry evidence, and does not edit the change."
+mode: review
+mutates_files: false
+requires_approval: true
+inputs:
+  required:
+    - diff
+  optional:
+    - base
+outputs:
+  - findings
+  - verdict

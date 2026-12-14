@@ -1,0 +1,10 @@
+skill: audit-cost-efficiency
+should_trigger:
+  - What is the main infrastructure spend driver, and is there an unexplained bill?
+  - Use the audit-cost-efficiency skill. Name the operational unit cost.
+  - Check spend and which environment nobody owns.
+should_not_trigger:
+  - Is this service ready to ship? Give a comprehensive readiness verdict.
+  - Audit AI traces and token cost for the model calls.
+  - Audit the waiting-room API for authorization gaps.
+first_action: Read the cost contract and the AI observability contract it cites. Name the spend driver. Do not require a saving or set a price. Wait. Do not edit on that turn.

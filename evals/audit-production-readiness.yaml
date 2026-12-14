@@ -1,0 +1,10 @@
+skill: audit-production-readiness
+should_trigger:
+  - Is this service ready to ship? Give me a comprehensive readiness assessment.
+  - Use the audit-production-readiness skill. I need one ready or not-ready verdict.
+  - Audit production readiness before we open the service to customers.
+should_not_trigger:
+  - Audit the waiting-room API for authorization gaps.
+  - Deliver the waiting room as a feature and leave an evidence record.
+  - Check races and duplicate webhook effects.
+first_action: Read the production-readiness contract, the contracts it cites, and jig.project.yaml. Report READY or NOT READY with critical, high, and medium findings. Do not edit on that turn.

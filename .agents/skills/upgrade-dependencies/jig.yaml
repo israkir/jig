@@ -1,0 +1,13 @@
+name: upgrade-dependencies
+version: "1.0.1"
+purpose: "Upgrades named or all dependencies to the newest stable releases that install together, one manifest and one major at a time, reading changelogs and reverting on red."
+mode: build
+mutates_files: true
+requires_approval: false
+inputs:
+  required:
+    - request
+  optional:
+    - scope
+outputs:
+  - change

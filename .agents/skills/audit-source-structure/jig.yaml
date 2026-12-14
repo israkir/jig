@@ -1,0 +1,15 @@
+name: audit-source-structure
+version: "1.2.4"
+purpose: "Audits a repository's source tree against the source-structure standard, covering service directories, Python packages, API layers, and the Next.js app."
+mode: audit
+mutates_files: false
+requires_approval: true
+inputs:
+  required:
+    - project
+  optional:
+    - scope
+outputs:
+  - findings
+  - evidence
+  - recommendations

@@ -60,6 +60,82 @@ class Frontmatter(unittest.TestCase):
             jig.parse_frontmatter("---\nname: x\n")
 
 
+class ExecutionContract(unittest.TestCase):
+    def test_parses_modes_lists_and_bools(self):
+        data = jig.parse_simple_yaml(
+            "\n".join(
+                [
+                    "name: debug",
+                    'version: "1.2.1"',
+                    'purpose: "Finds a cause."',
+                    "mode: build",
+                    "mutates_files: true",
+                    "requires_approval: false",
+                    "inputs:",
+                    "  required:",
+                    "    - failure",
+                    "  optional: []",
+                    "outputs:",
+                    "  - cause",
+                ]
+            )
+        )
+        self.assertEqual(data["mode"], "build")
+        self.assertTrue(data["mutates_files"])
+        self.assertFalse(data["requires_approval"])
+        self.assertEqual(data["inputs"]["required"], ["failure"])
+        self.assertEqual(data["inputs"]["optional"], [])
+        self.assertEqual(data["outputs"], ["cause"])
+
+    def test_rejects_unknown_mode(self):
+        errors = jig.execution_errors(
+            "jig.yaml",
+            {
+                "name": "debug",
+                "version": "1.2.1",
+                "purpose": "Finds a cause.",
+                "mode": "magic",
+                "mutates_files": False,
+                "requires_approval": False,
+                "inputs": {"required": ["failure"], "optional": []},
+                "outputs": ["cause"],
+            },
+            "debug",
+            "1.2.1",
+        )
+        self.assertTrue(any("mode" in message for message in errors))
+
+
+class EvidenceRecord(unittest.TestCase):
+    def test_debug_fixture_is_valid(self):
+        code, out = run("evidence", str(ROOT / "evals" / "fixtures" / "debug" / "evidence.yaml"))
+        self.assertEqual(code, 0, out)
+        self.assertIn("debug", out)
+
+    def test_evidence_rejects_a_mode_that_disagrees(self):
+        # Guards: an evidence file whose mode is not the skill's mode passes.
+        data = {
+            "skill": "debug",
+            "mode": "audit",
+            "rules": ["D1"],
+            "files": ["tests/test_checkout.py"],
+            "commands": ["python3 -m unittest tests/test_checkout.py"],
+            "approval": "approved",
+        }
+        errors = jig.evidence_errors("evidence.yaml", data, jig.require_skills())
+        self.assertTrue(any("mode" in error for error in errors), errors)
+
+
+class ProjectProfile(unittest.TestCase):
+    def test_no_database_fixture_skips_postgres_contract(self):
+        code, out = run("context", str(ROOT / "evals" / "fixtures" / "no-database"))
+        self.assertEqual(code, 0, out)
+        applies, skips = out.split("skips:", 1)
+        self.assertNotIn("audit-database", applies)
+        self.assertIn("audit-database: database is none", skips)
+        self.assertIn("audit-security", applies)
+
+
 class Catalog(unittest.TestCase):
     def test_repo_is_valid(self):
         code, out = run("check")
@@ -204,8 +280,25 @@ class Contracts(unittest.TestCase):
 
     def test_evidence_range_covers_the_span(self):
         # Guards: D1–D2 in Evidence is treated as D2 missing.
-        text = "\n".join(["## D1. One", "## D2. Two", "", "## Evidence", "", "D1–D2: the files."])
+        text = "\n".join(
+            [
+                "## D1. One",
+                "Severity: mandatory",
+                "## D2. Two",
+                "Severity: mandatory",
+                "",
+                "## Evidence",
+                "",
+                "D1–D2: the files.",
+            ]
+        )
         self.assertEqual(jig.validate_contract("contract.md", text), [])
+
+    def test_rule_without_severity_fails(self):
+        # Guards: a numbered rule with no severity passes jig check.
+        text = "\n".join(["## D1. One", "A rule with no severity.", "", "## Evidence", "", "D1: a."])
+        errors = jig.validate_contract("contract.md", text)
+        self.assertTrue(any("D1" in error and "Severity" in error for error in errors), errors)
 
     def test_skill_cite_must_name_a_real_rule(self):
         # Guards: a skill citing D99 passes jig check.
@@ -237,7 +330,7 @@ class EvalAndReadme(unittest.TestCase):
     def test_choose_skill_honours_explicit_name(self):
         skills = jig.require_skills()
         name, margin = jig.choose_skill(
-            "Use the debug skill. Orders return 500.", skills, ""
+            "Use the debug skill. The waiting room returns 500.", skills, ""
         )
         self.assertEqual(name, "debug")
         self.assertEqual(margin, 1.0)
@@ -262,6 +355,7 @@ class Scaffold(unittest.TestCase):
         code, _ = run("new", "zz-demo", "--category", "dev")
         self.assertEqual(code, 0)
         self.assertTrue((skill_dir / "SKILL.md").is_file())
+        self.assertIn("name: zz-demo", (skill_dir / "jig.yaml").read_text(encoding="utf-8"))
         self.assertIn("zz-demo", eval_file.read_text(encoding="utf-8"))
         self.assertEqual(run("new", "zz-demo", "--category", "dev")[0], 1)
 

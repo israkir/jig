@@ -1,0 +1,10 @@
+skill: audit-ai-observability
+should_trigger:
+  - Audit AI traces and token cost for the model calls.
+  - Use the audit-ai-observability skill. A model call cannot be tied to a request id.
+  - Check whether we record token use and a cost budget for the agent.
+should_not_trigger:
+  - Audit logs, the error envelope, health, and request ids for the API.
+  - Audit the golden set for model regression.
+  - Audit the model pin and retrieval freshness.
+first_action: Read the AI observability contract and the observability contract it cites. Report findings and wait. Do not edit on that turn. Do not invent a budget number.

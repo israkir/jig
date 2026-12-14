@@ -1,0 +1,10 @@
+skill: design-ai-system
+should_trigger:
+  - Design the AI system for an agent that can call tools and must be evaluated.
+  - Use the design-ai-system skill. Where should the model boundary sit?
+  - We are adding a model call. Record the architecture, the tools, and the evaluation set.
+should_not_trigger:
+  - Audit the waiting-room API for authorization gaps.
+  - Change the architecture of checkout and record the ADR.
+  - Is this service ready for production?
+first_action: Read jig.project.yaml and the AI system contract. Cite S11 instead of copying it. Write the decision and stop while it is Proposed.

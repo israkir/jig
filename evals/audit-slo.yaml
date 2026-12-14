@@ -1,0 +1,10 @@
+skill: audit-slo
+should_trigger:
+  - Check our availability target, latency percentile, and error budget.
+  - Use the audit-slo skill. We have no availability objective.
+  - What happens when the latency error budget is spent?
+should_not_trigger:
+  - Is this service ready to ship? Give a comprehensive readiness verdict.
+  - Audit the waiting-room API for authorization gaps.
+  - Audit AI traces and token cost for the model calls.
+first_action: Read the SLO contract. Report availability, latency, and error budget with a table, and wait. Do not choose the numbers. Do not edit on that turn.

@@ -1,5 +1,7 @@
 # Testing standard
 
+Severity: mandatory
+
 This file is the testing standard. A project cites it from `AGENTS.md` and states only its own commands. Where a project file disagrees, fix the one that is wrong.
 
 A test is a tripwire for one specific way an agent could break behaviour that works today. It earns its place only by catching a break in product behaviour. It is not a coverage target. A test that fails while that behaviour is still correct is friction, and it is not added. Thoroughness, a higher count, or a new function is not a reason to write one.
@@ -58,6 +60,8 @@ Replace only what crosses the process boundary: provider HTTP, clock, secret sto
 
 ## Stack conventions
 
+Severity: conditional on stack.language
+
 - **Python.** `pytest`, files named `test_<topic>.py`, `parametrize` instead of copy-paste. Register every marker in `pyproject` and run with strict markers. Coverage is off by default and run on demand.
 - **Node and TypeScript.** Vitest for pure `lib/` functions. No component or DOM tests unless the component holds logic. Playwright only for the single smoke path.
 - **Green.** A project is green when the verify command named in `AGENTS.md` passes. CI runs that same command, plus T2 where it provides a database. A CI job that collects zero tests is a defect.
@@ -70,3 +74,19 @@ Replace only what crosses the process boundary: provider HTTP, clock, secret sto
 4. Do not re-run lint or tests after edits that cannot affect them. CI is the full gate.
 5. If a test contradicts a new requirement, rewrite it and name that requirement in the summary. Changing an expected value is that kind of change. When you cannot name the requirement, the production code is what changes.
 6. Never skip, delete, or weaken a test to get green. A `filterwarnings` ignore, `skip`, `xfail`, and `.only` are weakening.
+
+## Invariants
+
+A coverage percentage is not a finding and not a target. The audit names behaviour that can break and is not guarded.
+
+| Id | Severity | Rule |
+|----|----------|------|
+| Q1 | mandatory | A named business invariant with no test that fails when the invariant breaks is a finding. |
+| Q2 | mandatory | An assertion that stays green while the behaviour is wrong is a finding. An expected value copied from the function's current output is that kind of assertion. |
+| Q3 | mandatory | A test that replaces our own function with a mock, then asserts the mock was called, is a finding. |
+| Q4 | conditional | When `api` is not `none`, a published contract (schema, token, or message) has a test on the producer and one on the consumer. A change to that contract without both is a finding. |
+| Q5 | conditional | When `calls` is `external`, a timeout, a retry, and a partial failure of that call have a test. A suite that only covers the happy path for that call is a finding. |
+
+## Evidence
+
+Q1: the invariant and the missing test. Q2: the assertion and the wrong behaviour it would still allow. Q3: the mock and the function it replaces. Q4: the producer test and the consumer test, when `api` is not `none`. Q5: the timeout, retry, and partial-failure tests, when `calls` is `external`.

@@ -1,0 +1,10 @@
+skill: deliver-feature
+should_trigger:
+  - Deliver the waiting room as a feature and leave an evidence record.
+  - Use the deliver-feature skill. Ship this change through to a verified result.
+  - Take the waiting-room request through the feature workflow and stop at the approval gates.
+should_not_trigger:
+  - The checkout test fails on CI but passes locally. Find out why.
+  - Audit the waiting-room API for authorization gaps.
+  - Should the door agent comp a ticket, or is it too soon?
+first_action: Read jig.project.yaml and classify the request as simple or high-risk. Follow the shape-feature skill and stop when there is no approved brief. Do not edit application code on that turn.

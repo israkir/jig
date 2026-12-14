@@ -1,0 +1,13 @@
+name: refactor
+version: "1.1.0"
+purpose: "Restructures code without changing its behaviour, pinning behaviour with tests first and working in small reverted-on-red steps."
+mode: build
+mutates_files: true
+requires_approval: false
+inputs:
+  required:
+    - request
+  optional:
+    - scope
+outputs:
+  - change

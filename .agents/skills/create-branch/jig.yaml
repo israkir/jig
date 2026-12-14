@@ -1,0 +1,13 @@
+name: create-branch
+version: "1.2.1"
+purpose: "Proposes a git branch and creates it after approval."
+mode: build
+mutates_files: true
+requires_approval: true
+inputs:
+  required:
+    - request
+  optional:
+    - base
+outputs:
+  - git-result
