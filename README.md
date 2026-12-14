@@ -28,6 +28,8 @@
   &middot;
   <a href="#stack">Stack</a>
   &middot;
+  <a href="#context">Context</a>
+  &middot;
   <a href="#contributing">Contributing</a>
   &middot;
   <a href="#license">License</a>
@@ -508,6 +510,43 @@ Copied floors, which the new project raises:
 | API dev | httpx2 2.16.0, mypy 2.4.1, pytest 9.2.0, Ruff 0.17.4 |
 | Database | Alembic 1.20.1, psycopg 3.3.8, SQLAlchemy 2.1.8 |
 | Web | Next.js 16.4.5, React 19.1.0, TypeScript 5.8.3, ESLint 9.26.0, Vitest 3.1.2, Prettier 3.5.3 |
+
+---
+
+<a name="context"></a>
+
+### Context
+
+The same files are one graph. A project picks a profile and records decisions. Those select the contracts. Skills carry the procedures, workflows run them, and the run leaves evidence. The long-term goal is to make those links explicit, in the YAML and Markdown already in git. The questions that graph would answer, and the decision to keep it in the files, are in [Engineering context graph](docs/engineering-context-graph.md).
+
+```mermaid
+flowchart TD
+  project["Project<br/>Shop, Payments, AI Gateway"]
+  profiles["Profiles<br/>stack, constraints, maturity"]
+  decisions["Decisions<br/>ADRs and exceptions"]
+  contracts["Applicable contracts<br/>rules, conditions, severity, dependencies"]
+  skills["Skills<br/>execution procedures"]
+  workflows["Workflows<br/>stages and gates"]
+  evidence["Execution evidence<br/>changes, tests, findings, approvals, outcomes"]
+
+  project --> profiles
+  project --> decisions
+  profiles --> contracts
+  decisions --> contracts
+  contracts --> skills
+  skills --> workflows
+  workflows --> evidence
+```
+
+| Layer | Where it lives |
+|-------|----------------|
+| Project | `jig.project.yaml`, described in [`profiles/schema.md`](profiles/schema.md) |
+| Profiles | [`profiles/`](profiles/schema.md): stack and the contracts it selects |
+| Decisions | `docs/decisions.md` and `## Exceptions` in the project's `AGENTS.md`, via [`record-decision`](.agents/skills/record-decision/SKILL.md) |
+| Applicable contracts | `references/` beside each skill. Severity is in [`profiles/schema.md`](profiles/schema.md) |
+| Skills | `.agents/skills/<id>/SKILL.md` and the execution contract in [`jig.yaml`](.agents/skills/new-skill/references/execution-contract.md) |
+| Workflows | Gates for [`deliver-feature`](.agents/skills/deliver-feature/references/gates.md), [`fix-bug`](.agents/skills/fix-bug/references/gates.md), and [`change-architecture`](.agents/skills/change-architecture/references/gates.md) |
+| Execution evidence | [`docs/jig-evidence/*.yaml`](.agents/skills/new-skill/references/evidence.md), checked by `./bin/jig evidence` |
 
 ---
 

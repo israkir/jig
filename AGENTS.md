@@ -88,3 +88,5 @@ Users: the maintainer, and other people who want this same set of engineering sk
 
 Goal: a linked project turns one feature request into a checkable evidence record.
 
+Long-term goal: `docs/engineering-context-graph.md` (later; the graph stays version-controlled YAML and Markdown).
+
