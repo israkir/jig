@@ -45,6 +45,7 @@ Name the skill in your plan and read it before the work. Take the first row that
 | Call a vendor API, SDK, or webhook | `integrate-service` |
 | Add, upgrade, or remove a package | `upgrade-dependencies` |
 | A change is ready to merge | `review-change` |
+| Audit a live feature, page, or component | `audit-screen` |
 | Check the project against a standard | the `audit-*` skill for that subject |
 
 An audit reports a table and waits. Edit only the rows the user approves. Linked skills are in `.agents/skills`.

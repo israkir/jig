@@ -37,6 +37,8 @@ contracts:
   - id: audit-behavior
   - id: audit-web
     when: web
+  - id: audit-screen
+    when: web
   - id: deliver-feature
   - id: fix-bug
   - id: change-architecture

@@ -1,0 +1,16 @@
+name: audit-screen
+version: "1.0.0"
+purpose: "Audits a running feature, page, or component for API integration, contract mapping, correctness, and look and feel, and waits before editing."
+mode: audit
+mutates_files: false
+requires_approval: true
+inputs:
+  required:
+    - target
+  optional:
+    - project
+    - contract
+outputs:
+  - findings
+  - evidence
+  - recommendations

@@ -165,6 +165,7 @@ Every prompt below is the same project: Half Light, a club, on the night it sell
 | Whether it does what it claims | `Use the audit-behavior skill. The README says checkout admits 200 people at a time. Prove it.` |
 | Auth, input, and data exposure | `Use the audit-security skill. A scanner can refund only a ticket that door sold.` |
 | Accessibility, fetching, performance | `Use the audit-web skill. Sold out has to reach someone who cannot see the color.` |
+| A live page, feature, or component | `Use the audit-screen skill. Open checkout and check the API, the mapping, and the look.` |
 | Logs, error envelope, health, request ids | `Use the audit-observability skill. A failed ready check during the onsale leaves no request id.` |
 | Packages, dev and test tools, images | `Use the audit-dependencies skill. Audit the dependencies before doors.` |
 | A vendor client | `Use the audit-integration skill. Audit the card-network webhook.` |
@@ -385,16 +386,21 @@ Grouped as in [Use](#use). Audits are project, quality, operations, and models.
     </tr>
     <tr>
       <td>17</td>
+      <td><a href="./.agents/skills/audit-screen/SKILL.md"><code>audit-screen</code></a></td>
+      <td>A running feature, page, or component is exercised for API integration, contract mapping, correctness, and look and feel. <a href="./.agents/skills/audit-screen/references/screen-contract.md">Standard</a>.</td>
+    </tr>
+    <tr>
+      <td>18</td>
       <td><a href="./.agents/skills/audit-observability/SKILL.md"><code>audit-observability</code></a></td>
       <td>Structured logs, one error envelope, health and ready checks, and request ids, so debug has evidence. <a href="./.agents/skills/audit-observability/references/observability-contract.md">Standard</a>.</td>
     </tr>
     <tr>
-      <td>18</td>
+      <td>19</td>
       <td><a href="./.agents/skills/audit-dependencies/SKILL.md"><code>audit-dependencies</code></a></td>
       <td>Every library, dev and test tool, container image, and CI action is checked for staleness, conflicts, advisories, and unused packages. <a href="./.agents/skills/audit-dependencies/references/dependency-contract.md">Standard</a>.</td>
     </tr>
     <tr>
-      <td>19</td>
+      <td>20</td>
       <td><a href="./.agents/skills/audit-integration/SKILL.md"><code>audit-integration</code></a></td>
       <td>An existing vendor client is audited against that same standard. <a href="./.agents/skills/audit-integration/references/service-contract.md">Standard</a>.</td>
     </tr>
@@ -402,42 +408,42 @@ Grouped as in [Use](#use). Audits are project, quality, operations, and models.
       <td colspan="3"><strong>Audit: operations</strong></td>
     </tr>
     <tr>
-      <td>20</td>
+      <td>21</td>
       <td><a href="./.agents/skills/audit-architecture/SKILL.md"><code>audit-architecture</code></a></td>
       <td>Accepted decisions are compared with the tree and the tests that keep them true, including capacity. <a href="./.agents/skills/audit-architecture/references/architecture-contract.md">Standard</a>.</td>
     </tr>
     <tr>
-      <td>21</td>
+      <td>22</td>
       <td><a href="./.agents/skills/audit-distributed-systems/SKILL.md"><code>audit-distributed-systems</code></a></td>
       <td>Races, timeouts, duplicate effects, and queue behaviour. Rules apply only when the profile says the project has multiple writers, external calls, or messaging. <a href="./.agents/skills/audit-distributed-systems/references/distributed-systems-contract.md">Standard</a>.</td>
     </tr>
     <tr>
-      <td>22</td>
+      <td>23</td>
       <td><a href="./.agents/skills/audit-production-readiness/SKILL.md"><code>audit-production-readiness</code></a></td>
       <td>A single ready or not-ready verdict. A critical finding in a cited operational standard makes the service not ready. <a href="./.agents/skills/audit-production-readiness/references/production-readiness-contract.md">Standard</a>.</td>
     </tr>
     <tr>
-      <td>23</td>
+      <td>24</td>
       <td><a href="./.agents/skills/audit-slo/SKILL.md"><code>audit-slo</code></a></td>
       <td>Availability, latency, and error budgets. A missing objective is high when the service already takes production traffic. <a href="./.agents/skills/audit-slo/references/slo-contract.md">Standard</a>.</td>
     </tr>
     <tr>
-      <td>24</td>
+      <td>25</td>
       <td><a href="./.agents/skills/audit-deployment/SKILL.md"><code>audit-deployment</code></a></td>
       <td>The release artifact and how to roll it back. An untested rollback is a high finding. <a href="./.agents/skills/audit-deployment/references/deployment-contract.md">Standard</a>.</td>
     </tr>
     <tr>
-      <td>25</td>
+      <td>26</td>
       <td><a href="./.agents/skills/audit-incident-readiness/SKILL.md"><code>audit-incident-readiness</code></a></td>
       <td>Who is told, where the logs are, and how to stop traffic during an outage. <a href="./.agents/skills/audit-incident-readiness/references/incident-readiness-contract.md">Standard</a>.</td>
     </tr>
     <tr>
-      <td>26</td>
+      <td>27</td>
       <td><a href="./.agents/skills/audit-backup-recovery/SKILL.md"><code>audit-backup-recovery</code></a></td>
       <td>Backup coverage and a restore that has been run. A missing database restore is critical when the profile has a database. <a href="./.agents/skills/audit-backup-recovery/references/backup-recovery-contract.md">Standard</a>.</td>
     </tr>
     <tr>
-      <td>27</td>
+      <td>28</td>
       <td><a href="./.agents/skills/audit-cost-efficiency/SKILL.md"><code>audit-cost-efficiency</code></a></td>
       <td>The main infrastructure and operational cost driver. The audit does not require a saving. <a href="./.agents/skills/audit-cost-efficiency/references/cost-efficiency-contract.md">Standard</a>.</td>
     </tr>
@@ -445,22 +451,22 @@ Grouped as in [Use](#use). Audits are project, quality, operations, and models.
       <td colspan="3"><strong>Audit: models</strong></td>
     </tr>
     <tr>
-      <td>28</td>
+      <td>29</td>
       <td><a href="./.agents/skills/audit-ai-agents/SKILL.md"><code>audit-ai-agents</code></a></td>
       <td>Tool scope, time and iteration bounds, interrupt, idempotent side effects, output checks, and traces. Applies when the profile calls a model. <a href="./.agents/skills/audit-ai-agents/references/ai-agents-contract.md">Standard</a>.</td>
     </tr>
     <tr>
-      <td>29</td>
+      <td>30</td>
       <td><a href="./.agents/skills/audit-ai-integration/SKILL.md"><code>audit-ai-integration</code></a></td>
       <td>The pinned model, the fallback, and retrieval freshness. Retrieval rules apply only when the profile uses retrieval. <a href="./.agents/skills/audit-ai-integration/references/ai-integration-contract.md">Standard</a>.</td>
     </tr>
     <tr>
-      <td>30</td>
+      <td>31</td>
       <td><a href="./.agents/skills/audit-ai-evaluation/SKILL.md"><code>audit-ai-evaluation</code></a></td>
       <td>A golden set and a regression check for model changes. The project chooses the baseline. The audit does not invent the number. <a href="./.agents/skills/audit-ai-evaluation/references/ai-evaluation-contract.md">Standard</a>.</td>
     </tr>
     <tr>
-      <td>31</td>
+      <td>32</td>
       <td><a href="./.agents/skills/audit-ai-observability/SKILL.md"><code>audit-ai-observability</code></a></td>
       <td>Traces and token cost for model calls, tied to the request id from the observability standard. The project chooses any budget. <a href="./.agents/skills/audit-ai-observability/references/ai-observability-contract.md">Standard</a>.</td>
     </tr>
@@ -468,22 +474,22 @@ Grouped as in [Use](#use). Audits are project, quality, operations, and models.
       <td colspan="3"><strong>Product</strong></td>
     </tr>
     <tr>
-      <td>32</td>
+      <td>33</td>
       <td><a href="./.agents/skills/shape-feature/SKILL.md"><code>shape-feature</code></a></td>
       <td>An agent questions a feature request as a product manager: user, outcome, evidence, alternatives, and a first slice, then a recommendation before any code. <a href="./.agents/skills/shape-feature/references/product-contract.md">Standard</a>.</td>
     </tr>
     <tr>
-      <td>33</td>
+      <td>34</td>
       <td><a href="./.agents/skills/plan-roadmap/SKILL.md"><code>plan-roadmap</code></a></td>
       <td>A roadmap of scored bets ordered now, next, and later, each with an outcome measure and evidence. <a href="./.agents/skills/shape-feature/references/product-contract.md">Standard</a>.</td>
     </tr>
     <tr>
-      <td>34</td>
+      <td>35</td>
       <td><a href="./.agents/skills/audit-product/SKILL.md"><code>audit-product</code></a></td>
       <td>An existing roadmap, backlog, and decision log are audited against that same standard. <a href="./.agents/skills/shape-feature/references/product-contract.md">Standard</a>.</td>
     </tr>
     <tr>
-      <td>35</td>
+      <td>36</td>
       <td><a href="./.agents/skills/audit-completeness/SKILL.md"><code>audit-completeness</code></a></td>
       <td>Features that already ship are judged for completeness, data integrity, UX friction, and insight. A new capability is out of scope. The audit waits before editing. <a href="./.agents/skills/audit-completeness/references/completeness-contract.md">Standard</a>.</td>
     </tr>
@@ -491,12 +497,12 @@ Grouped as in [Use](#use). Audits are project, quality, operations, and models.
       <td colspan="3"><strong>Design</strong></td>
     </tr>
     <tr>
-      <td>36</td>
+      <td>37</td>
       <td><a href="./.agents/skills/record-decision/SKILL.md"><code>record-decision</code></a></td>
       <td>A technical ADR before a large change: options, decision, and trade-offs in <code>docs/decisions.md</code>, then a wait for approval. <a href="./.agents/skills/record-decision/references/design-contract.md">Standard</a>.</td>
     </tr>
     <tr>
-      <td>37</td>
+      <td>38</td>
       <td><a href="./.agents/skills/design-ai-system/SKILL.md"><code>design-ai-system</code></a></td>
       <td>Architecture for a model call, its tools, and the evaluation set. Security rule S11 is cited, not copied. Select the <code>ai-engineering</code> profile. <a href="./.agents/skills/design-ai-system/references/ai-system-contract.md">Standard</a>.</td>
     </tr>
@@ -504,17 +510,17 @@ Grouped as in [Use](#use). Audits are project, quality, operations, and models.
       <td colspan="3"><strong>Orchestrate</strong></td>
     </tr>
     <tr>
-      <td>38</td>
+      <td>39</td>
       <td><a href="./.agents/skills/deliver-feature/SKILL.md"><code>deliver-feature</code></a></td>
       <td>A feature request is classified, gated, and carried to an evidence record. The workflow cites the product, design, test, and review skills. <a href="./.agents/skills/deliver-feature/references/gates.md">Gates</a>.</td>
     </tr>
     <tr>
-      <td>39</td>
+      <td>40</td>
       <td><a href="./.agents/skills/fix-bug/SKILL.md"><code>fix-bug</code></a></td>
       <td>A failure is reproduced through the debug skill, guarded by a regression test, and recorded as evidence. The workflow stops at the debug skill's stop conditions. <a href="./.agents/skills/fix-bug/references/gates.md">Gates</a>.</td>
     </tr>
     <tr>
-      <td>40</td>
+      <td>41</td>
       <td><a href="./.agents/skills/change-architecture/SKILL.md"><code>change-architecture</code></a></td>
       <td>An architecture change records implementation paths and the verification that keeps the decision true, then waits. <a href="./.agents/skills/change-architecture/references/gates.md">Gates</a>.</td>
     </tr>

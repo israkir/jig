@@ -63,6 +63,7 @@ Name the skill and read it before the work. Take the first row that fits.
 | Call a vendor API, SDK, or webhook | `integrate-service` |
 | Add, upgrade, or remove a package | `upgrade-dependencies` |
 | A change is ready to merge | `review-change` |
+| Audit a live feature, page, or component | `audit-screen` |
 | Check this repository or a project against a standard | the `audit-*` skill for that subject |
 | Add a skill to this repository | `new-skill` |
 
