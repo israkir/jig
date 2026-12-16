@@ -1,61 +1,31 @@
 ---
 name: audit-observability
-description: Audits a service for structured logs, a single error envelope, health and ready checks, and request ids so failures leave evidence debug can use, and waits before editing. Use when the user asks to check, add, or tidy logging, error shape, health checks, or request correlation.
+description: "Audits logs, error responses, health and readiness checks, request ids, and alerts. Use when the user asks to check or improve logging, error shape, health endpoints, monitoring, or noisy or missing alerts."
 license: GPL-2.0
-compatibility: Cursor, Claude Code, ChatGPT Codex, and Antigravity via .agents/skills.
 metadata:
-  version: "1.0.2"
-  category: dev
-  tags: audit,observability,logging,health,errors
+  version: "2.0.0"
+  category: audit
 ---
 
 # Audit observability
 
-The standard is `references/observability-contract.md`. Read it before judging logs or health routes. Audit the project against it. Do not redesign the project. Cite the contract from `AGENTS.md`. Do not paste the rules into a second style guide or tool-specific rule file.
+The standard is `references/observability-contract.md`. Read it first. The test is whether a person could explain last week's failure from what was recorded.
 
-Debug needs this evidence. Secrets in logs follow `../audit-secrets/references/secrets-contract.md`.
+## Look
 
-## Inventory
+Find the entry point, the log setup, the error handler, the health routes, and the alert rules. When the app runs locally, send one good request and one that fails, and read the response, its headers, and the log lines for both. Sample existing logs by level and message count, and look for failures logged as routine.
 
-Find the HTTP entrypoint, the log helper, the error handler, and the health routes.
+Report a leaked secret or personal value by its location only, and tell the user to rotate an exposed secret.
 
-```text
-health|ready|request_id|X-Request-Id|correlation
-logger|structlog|logging\.|console\.(log|info|error)
-error.*code|exception_handler|HTTPException|Problem
-```
-
-Send one local request when the app runs (or read a test that does). Note the response headers, one success log line, and one error body.
-
-Build this table and stop. Wait for approval before editing.
+## Report
 
 | Rule | Status | Evidence | Proposed change |
 |------|--------|----------|-----------------|
 
-Use the rule ids from the reference. A rule that passes still gets a row, with its file and line. A failing row names the missing field, path, or envelope key. A proposed change names the rule it fixes. Print no secret in the evidence.
+Try to disprove each fail before you report it, and drop what does not hold. Put the worst first. Status is pass, fail, unproven, or not applicable. Each fail gets its own row, with the file and line or the output that shows it. Passes share one closing line of rule ids. Say what you could not check.
 
-A project with no network process (a library) records that under `## Exceptions` and applies O1, O3, and O9 only to its CLI or worker entrypoint when it has one.
+Then stop and wait, unless the request already asked for fixes.
 
-## Fix the approved rows
+## After approval
 
-Edit only the rows the user approved, in the order the reference lists the rules. Prefer one shared log helper and one error mapper. Do not add a second envelope or a parallel health path.
-
-## Record the contract
-
-Follow `../new-skill/references/close.md`. Add or update this section in `AGENTS.md`:
-
-```markdown
-## Observability
-Observability standard: `.agents/skills/audit-observability/references/observability-contract.md`
-Request id header: <X-Request-Id, or name>
-Log fields: <timestamp, level, msg, request_id, service, …>
-Envelope: <error.code, error.message, error.request_id>
-Live: </api/health>
-Ready: </api/ready, or "None.">
-Exceptions:
-- <one line each, with a review date, or "None.">
-```
-
-## Verify
-
-Follow `../new-skill/references/close.md`. After approved edits, hit live and ready once locally when those rows changed, and report status codes and the request id header.
+Fix the approved rows at their cause, in the project's own conventions, and nothing else. Extend the log helper and the error mapper the project has. A client that reads the current error shape keeps working. Run the project's verify command and report what it printed. A rule the project decides not to follow becomes one line where it keeps exceptions, with the reason and a review date.

@@ -1,42 +1,31 @@
 ---
 name: audit-agent-setup
-description: Audits how a repository is set up for coding agents against the jig standard, covering AGENTS.md, its skill map, skill links, the verify command, and duplicate provider files. Use when the user asks to check, tidy, or improve the agent setup of a project.
+description: "Audits how a repository is set up for coding agents: AGENTS.md, provider files, skills, hooks, and the verify command. Use when the user asks to check, shorten, or improve agent instructions or agent setup."
 license: GPL-2.0
-compatibility: Cursor, Claude Code, ChatGPT Codex, and Antigravity via .agents/skills.
 metadata:
-  version: "1.6.3"
-  category: agents
-  tags: audit,agents,agents-md,skills,workflow
+  version: "2.0.0"
+  category: audit
 ---
 
 # Audit the agent setup
 
-The standard is `references/agent-setup-rules.md`. Read it before judging anything. Audit the project against it. Do not redesign the project.
+The standard is `references/agent-setup-rules.md`. Read it first. The aim is less text that is all true, not more rules.
 
-## Inventory
+## Look
 
-Look at the repository root and list what exists:
+Read the root and nested `AGENTS.md`, `CLAUDE.md`, provider folders (`.claude`, `.cursor`, `.codex`, `.gemini`), `.agents/skills`, the hooks, and the CI workflow. Then test what they claim: run each documented command that is safe to run, follow each link, and run the verify command once. Compare project skill names with the user's own skills (`~/.claude/skills`, `~/.agents/skills`).
 
-```text
-AGENTS.md CLAUDE.md GEMINI.md .cursor/ .claude/ .codex/ .gemini/ .agents/
-Makefile package.json scripts pyproject.toml scripts .github/workflows/
-docs/decisions.md docs/roadmap.md
-```
+For each line of `AGENTS.md`, ask whether an agent would go wrong without it. If not, propose removing it.
 
-Run `<jig>/bin/jig doctor <project>` when jig is installed. It reports missing or broken skill links.
-
-Build this table and stop. Wait for approval before editing.
+## Report
 
 | Rule | Status | Evidence | Proposed change |
 |------|--------|----------|-----------------|
 
-Use the rule ids from the reference. A rule that passes still gets a row, with its evidence. A proposed change names the rule it fixes.
+Try to disprove each fail before you report it, and drop what does not hold. Put the worst first. Status is pass, fail, unproven, or not applicable. Each fail gets its own row, with the file and line or the output that shows it. Passes share one closing line of rule ids. Say what you could not check.
 
-## Fix the approved rows
+Then stop and wait, unless the request already asked for fixes.
 
-Edit only the rows the user approved, in the order the reference lists the rules. Prefer deleting a duplicate over adding a file. Do not write a rule into a second place. Keep `AGENTS.md` short: move detail into a skill's `references/` and point to it. The Skills section stays in `AGENTS.md`. When A9 fails, add that section from `../new-project/assets/AGENTS.md`, and keep a row only when that skill is present in `.agents/skills`.
+## After approval
 
-## Verify
-
-Follow `../new-skill/references/close.md`. Run the project's verify command (`make check` or the equivalent you found) and `jig doctor`. Report the commands and their results.
-
+Fix the approved rows at their cause, in the project's own conventions, and nothing else. Prefer deleting a duplicate over adding a file. Run the project's verify command and report what it printed. A rule the project decides not to follow becomes one line where it keeps exceptions, with the reason and a review date.

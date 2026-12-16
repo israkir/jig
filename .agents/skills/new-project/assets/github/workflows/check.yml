@@ -12,17 +12,17 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         if: hashFiles('apps/api/pyproject.toml') != ''
         with:
           python-version: "3.12"
-      - uses: astral-sh/setup-uv@v10
+      - uses: astral-sh/setup-uv@v10.4.2
         if: hashFiles('apps/api/pyproject.toml') != ''
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         if: hashFiles('apps/web/package.json') != ''
         with:
-          node-version: "20"
+          node-version: "24"
       - name: Install
         if: hashFiles('apps/api/pyproject.toml', 'apps/web/package.json') != ''
         run: make install

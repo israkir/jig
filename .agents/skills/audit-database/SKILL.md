@@ -1,70 +1,33 @@
 ---
 name: audit-database
-description: Audits a Postgres schema against the database standard, covering contexts, names, keys, indexes, comments, and migrations. Use when the user asks to check or design a database, including tables, columns, indexes, schemas, or isolation.
+description: "Audits a Postgres schema: tables, names, types, keys, constraints, indexes, and migrations. Use when the user asks to check, design, or clean up a database schema, unused tables or columns, or a migration. To check the values inside, use audit-data."
 license: GPL-2.0
-compatibility: Cursor, Claude Code, ChatGPT Codex, and Antigravity via .agents/skills.
 metadata:
-  version: "1.2.3"
-  category: database
-  tags: audit,database,postgres,schema,indexes
+  version: "2.0.0"
+  category: audit
 ---
 
 # Audit the database
 
-The standard is `references/database-contract.md`. Read it before adding or judging a table. Audit the project against it. Do not redesign the project. Cite the contract from `AGENTS.md`. Do not paste the rules into a second style guide or tool-specific rule file.
+The standard is `references/database-contract.md`. For a new table, answer its "Before a table" questions and read the sections that apply. For an audit, read it all.
 
-## New database
+## Look
 
-`new-project` creates one role, one database, one schema, and `alembic_version_<db>` in `public`. That is the whole scaffold. The change that adds the first table answers the questions under Before a table in the contract. Reader and requester roles, a second schema, partitions, retention, and `audit_events` wait until a second context or a measured table needs them.
+The migrations are the authority on the schema, and the live database is the authority on use. From the migrations, list tables, types, keys, constraints, and comments. From the database, read-only, take row counts, null rates, table and index sizes, `pg_stat_user_indexes`, and the slowest statements, and note how long statistics have been collected.
 
-Write the `## Database` section in `AGENTS.md` before the first table.
+Find each column's writer and reader in code, including other repositories that use this schema. A column with neither is a removal. One with a writer and no reader, or a reader and no writer, is a question.
 
-## Existing database
+State what the numbers rest on: an index with no scans on a laptop database proves nothing about production.
 
-Inventory the live schema and stop. Wait for approval before editing.
-
-### Inventory
-
-Locate migrations, schema SQL, grants, and the Alembic env. Note the engine, the version table, and `search_path`.
-
-```text
-CREATE SCHEMA|CREATE TABLE|CREATE INDEX|CREATE UNIQUE INDEX
-alembic_version|search_path|version_table
-ON DELETE|ON UPDATE|EXCLUDE|NULLS NOT DISTINCT
-timestamp without|double precision|real |ENUM|varchar|character varying|char(|jsonb|numeric
-uuidv7|gen_random_uuid|created_at|updated_at|fetched_at|computed_at
-PRIMARY KEY|REFERENCES|COMMENT ON
-GRANT |CREATE ROLE|write_audit_log|audit_events
-SELECT *|ON CONFLICT
-```
-
-Open the migration that creates each table. A dump or a generated model is evidence of names. The migration is the authority when they disagree. A `numeric` with no scale, a `jsonb` column a query reads, a missing table comment, a `SELECT *`, and a `PRIMARY KEY` or `REFERENCES` on a column line are D7, D8, D13, and D14.
-
-Build this table and stop.
+## Report
 
 | Rule | Status | Evidence | Proposed change |
 |------|--------|----------|-----------------|
 
-Use the rule ids from the reference. A rule that passes still gets a row, with its evidence. A proposed change names the rule it fixes. A rename of a table that already holds rows stays in the table until the user approves it. A project with no database records that under `## Exceptions`.
+Try to disprove each fail before you report it, and drop what does not hold. Put the worst first. Status is pass, fail, unproven, or not applicable. Each fail gets its own row, with the file and line or the output that shows it. Passes share one closing line of rule ids. Say what you could not check.
 
-## Fix the approved rows
+Then stop and wait, unless the request already asked for fixes.
 
-Edit only the rows the user approved, in the order the reference lists the rules. A change to a table that already holds rows is a new revision. An applied revision stays as it is. A new index on a serving table is created concurrently, and the plan comparison from the contract is in the revision comment.
+## After approval
 
-Extend the project's migration chain. Do not add a second schema tool.
-
-## Record the contract
-
-Follow `../new-skill/references/close.md`. Add or update this section in `AGENTS.md`. 
-```markdown
-## Database
-Database standard: `.agents/skills/audit-database/references/database-contract.md`
-Migrations: <path to the Alembic versions, or the schema SQL>
-Exceptions:
-- <one line each, or "None.">
-```
-
-## Verify
-
-Follow `../new-skill/references/close.md`. Run the project's migration check on a clone when the database is reachable (`alembic upgrade head`, `alembic check`, or the `make` target that wraps them). Report the command and what it printed. When no database is reachable, report the static inventory and say the upgrade was not run.
-
+Fix the approved rows at their cause, in the project's own conventions, and nothing else. A change to a table that holds rows is a new revision, with counts before and after. An applied revision is never edited. Test upgrade, downgrade, and upgrade again on a copy. Run the project's verify command and report what it printed. A rule the project decides not to follow becomes one line where it keeps exceptions, with the reason and a review date.

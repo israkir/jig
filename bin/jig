@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Discover skills in this pack and point other repos at them.
+"""Work on the skills in this repository: list, check, try, and evaluate them.
 
-The files under .agents/skills are the only copies. link creates symlinks.
+People who only use the skills install them with `npx skills add israkir/jig`.
+`jig link` points this machine's agents at this checkout, so an edit is live.
 """
 
 from __future__ import annotations
@@ -20,12 +21,15 @@ SKILLS_DIR = ROOT / ".agents" / "skills"
 NAME_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 CITE_RE = re.compile(r"`((?:references|assets)/[^`]+)`")
 SIBLING_CITE_RE = re.compile(r"`(\.\./[^`\s]+\.md)`")
-CATEGORY_ORDER = {"product": 0, "dev": 1, "api": 2, "database": 3, "agents": 4, "repo": 5}
+CATEGORIES = ("plan", "build", "check", "audit", "repo")
+ROUTING = ROOT / "evals" / "routing.yaml"
+# Names plus descriptions of the distributed skills. 8,000 characters is Codex's
+# fallback listing budget and about 1% of a 200k context, Claude Code's default.
+LISTING_BUDGET = 8000
 ALLOWED_KEYS = {
     "name",
     "description",
     "license",
-    "compatibility",
     "metadata",
     "allowed-tools",
     "disable-model-invocation",
@@ -56,7 +60,16 @@ class Skill:
 
     @property
     def distributed(self) -> bool:
-        return str(self.metadata.get("distribute", "true")).lower() != "false"
+        return str(self.metadata.get("internal", "false")).lower() != "true"
+
+
+def plain_yaml_error(value: str) -> str:
+    """Say why a strict YAML parser would reject or cut an unquoted value."""
+    if not value or value[0] in "\"'":
+        return ""
+    if ": " in value or value.endswith(":") or " #" in value or value[0] in "[]{}&*!|>%@`#,":
+        return "quote this value; other agents' YAML parsers reject it"
+    return ""
 
 
 def unquote(value: str) -> str:
@@ -64,170 +77,6 @@ def unquote(value: str) -> str:
     if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
         return value[1:-1]
     return value
-
-
-MODES = {"build", "audit", "review", "design", "plan", "verify", "orchestrate"}
-
-
-def parse_scalar(value: str):
-    if value == "[]":
-        return []
-    if value == "{}":
-        return {}
-    if value in ("true", "false"):
-        return value == "true"
-    return unquote(value)
-
-
-def parse_simple_yaml(text: str) -> dict:
-    """Parse the subset of YAML used for jig contracts.
-
-    Scalars, maps, lists of scalars, and lists of flat maps. Indentation is
-    spaces. A bare key starts a map or a list, decided by the next indented
-    line. A list item that contains a colon starts a map. `[]` and `{}` are
-    empty containers. `true` and `false` are booleans.
-    """
-    root: dict = {}
-    stack: list[tuple[int, object]] = [(-1, root)]
-    pending: tuple[int, dict, str] | None = None
-
-    def close_pending(as_map: bool) -> object:
-        nonlocal pending
-        if pending is None:
-            raise ValueError("internal: no pending key")
-        indent, parent, key = pending
-        child: object = {} if as_map else []
-        parent[key] = child
-        stack.append((indent, child))
-        pending = None
-        return child
-
-    for index, raw in enumerate(text.splitlines(), start=1):
-        if not raw.strip() or raw.lstrip().startswith("#"):
-            continue
-        if raw.startswith("\t") or "\t" in raw[: len(raw) - len(raw.lstrip(" \t"))]:
-            raise ValueError(f"line {index}: indent with spaces")
-        indent = len(raw) - len(raw.lstrip(" "))
-        line = raw.strip()
-        while stack and indent <= stack[-1][0]:
-            stack.pop()
-        if pending is not None and indent <= pending[0]:
-            close_pending(as_map=True)
-            while stack and indent <= stack[-1][0]:
-                stack.pop()
-        parent = stack[-1][1]
-        if line.startswith("- "):
-            if pending is not None:
-                parent = close_pending(as_map=False)
-            if not isinstance(parent, list):
-                raise ValueError(f"line {index}: list item outside a list")
-            item = line[2:].strip()
-            if ":" in item:
-                key, value = item.split(":", 1)
-                key = key.strip()
-                value = value.strip()
-                if not key:
-                    raise ValueError(f"line {index}: empty key")
-                child: dict = {}
-                parent.append(child)
-                stack.append((indent, child))
-                if value == "":
-                    pending = (indent + 2, child, key)
-                else:
-                    child[key] = parse_scalar(value)
-                continue
-            parent.append(parse_scalar(item))
-            continue
-        if ":" not in line:
-            raise ValueError(f"line {index}: expected key: value")
-        if pending is not None:
-            parent = close_pending(as_map=True)
-        if not isinstance(parent, dict):
-            raise ValueError(f"line {index}: key inside a list")
-        key, value = line.split(":", 1)
-        key = key.strip()
-        value = value.strip()
-        if not key:
-            raise ValueError(f"line {index}: empty key")
-        if value == "":
-            pending = (indent, parent, key)
-        else:
-            parent[key] = parse_scalar(value)
-    if pending is not None:
-        close_pending(as_map=True)
-    return root
-
-
-def execution_errors(rel: str, data: dict, name: str, version: str) -> list[str]:
-    errors: list[str] = []
-    required = (
-        "name",
-        "version",
-        "purpose",
-        "mode",
-        "mutates_files",
-        "requires_approval",
-        "inputs",
-        "outputs",
-    )
-    for key in required:
-        if key not in data:
-            errors.append(f"{rel}: missing {key}")
-    unknown = sorted(set(data) - set(required))
-    if unknown:
-        errors.append(f"{rel}: unknown keys {', '.join(unknown)}")
-    if data.get("name") != name:
-        errors.append(f"{rel}: name must be {name}")
-    if data.get("version") != version:
-        errors.append(f"{rel}: version must be {version}")
-    purpose = data.get("purpose")
-    if not isinstance(purpose, str) or not purpose.strip():
-        errors.append(f"{rel}: purpose must be a non-empty string")
-    elif "TODO" in purpose:
-        errors.append(f"{rel}: replace every TODO")
-    if data.get("mode") not in MODES:
-        errors.append(f"{rel}: mode must be one of {', '.join(sorted(MODES))}")
-    for flag in ("mutates_files", "requires_approval"):
-        if flag in data and not isinstance(data[flag], bool):
-            errors.append(f"{rel}: {flag} must be true or false")
-    inputs = data.get("inputs")
-    if inputs is not None and not isinstance(inputs, dict):
-        errors.append(f"{rel}: inputs must be a map")
-    elif isinstance(inputs, dict):
-        extra = sorted(set(inputs) - {"required", "optional"})
-        if extra:
-            errors.append(f"{rel}: inputs has unknown keys {', '.join(extra)}")
-        for side in ("required", "optional"):
-            values = inputs.get(side)
-            if not isinstance(values, list) or not all(isinstance(item, str) and item for item in values):
-                errors.append(f"{rel}: inputs.{side} must be a list of strings")
-            elif any("TODO" in item for item in values):
-                errors.append(f"{rel}: replace every TODO")
-    outputs = data.get("outputs")
-    if outputs is not None and (
-        not isinstance(outputs, list)
-        or not outputs
-        or not all(isinstance(item, str) and item for item in outputs)
-    ):
-        errors.append(f"{rel}: outputs must be a non-empty list of strings")
-    elif isinstance(outputs, list) and any("TODO" in item for item in outputs):
-        errors.append(f"{rel}: replace every TODO")
-    return errors
-
-
-def validate_execution(skill: Skill) -> list[str]:
-    path = skill.directory / "jig.yaml"
-    rel = str(path.relative_to(ROOT))
-    if not path.is_file():
-        return [f"{rel}: missing execution contract"]
-    try:
-        data = parse_simple_yaml(path.read_text(encoding="utf-8"))
-    except ValueError as exc:
-        return [f"{rel}: {exc}"]
-    if not isinstance(data, dict):
-        return [f"{rel}: document must be a map"]
-    version = str(skill.metadata.get("version", ""))
-    return execution_errors(rel, data, skill.name, version)
 
 
 def parse_frontmatter(text: str) -> tuple[dict, str]:
@@ -250,6 +99,9 @@ def parse_frontmatter(text: str) -> tuple[dict, str]:
         key, value = line.split(":", 1)
         key = key.strip()
         value = value.strip()
+        problem = plain_yaml_error(value)
+        if problem:
+            raise ValueError(f"line {index}: {key}: {problem}")
         if indent >= 2:
             if nested is None or nested_key is None:
                 raise ValueError(f"line {index}: nested key {key} has no parent")
@@ -293,7 +145,8 @@ def load_skills() -> tuple[list[Skill], list[str]]:
                 body=body,
             )
         )
-    skills.sort(key=lambda skill: (CATEGORY_ORDER.get(skill.category, 99), skill.name))
+    order = {name: index for index, name in enumerate(CATEGORIES)}
+    skills.sort(key=lambda skill: (order.get(skill.category, 99), skill.name))
     return skills, errors
 
 
@@ -415,8 +268,8 @@ def link_symlink(source: Path, dest: Path) -> str:
     elif dest.exists():
         die(
             [
-                f"{dest} exists and is not a symlink. "
-                "Remove that copy so the pack can stay the only source."
+                f"{dest} exists and is not a link to jig. If the installer put it there, "
+                "run `npx skills remove -g` first."
             ]
         )
     if DRY_RUN:
@@ -518,82 +371,89 @@ def link_same_tree(source: Path, dest: Path, skills: list[Skill]) -> None:
     die([f"{dest} exists and is not a directory."])
 
 
-def print_try(where: str) -> None:
-    print(f"Open {where} and enter /audit-observability in Claude Code, Cursor, or Antigravity.")
-    print("Enter $audit-observability in Codex, or @audit-observability in ChatGPT.")
-    print("The skill reports a table and waits.")
-
-
-def print_ready(skills: list[Skill], where: str) -> None:
-    print()
-    print("Ready. The same skill names work in Cursor, Claude Code, Codex, and Antigravity.")
-    print_try(where)
-    for skill in skills:
-        action = "Check" if skill.name.startswith("audit-") else "Start"
-        print(f"{action}: Use the {skill.name} skill.")
-
-
-def cmd_link(target: str | None, user: bool) -> None:
-    skills = require_skills()
-    if user and target:
-        die(["pass either --user or a target directory, not both"])
-    selected = [skill for skill in skills if skill.distributed]
-    if user:
-        home = Path.home()
-        agents_skills = home / ".agents" / "skills"
-        link_into(agents_skills, selected)
-        # Claude Code reads ~/.claude/skills. Antigravity reads
-        # ~/.gemini/config/skills. Cursor and Codex read ~/.agents/skills.
-        link_same_tree(agents_skills, home / ".claude" / "skills", selected)
-        link_same_tree(agents_skills, home / ".gemini" / "config" / "skills", selected)
-        print_ready(selected, "any project on this machine")
+def remove_legacy(home: Path) -> None:
+    """Drop the second Antigravity copy that earlier versions linked."""
+    old = home / ".gemini" / "config" / "skills"
+    if old.is_symlink():
+        if points_to(old, home / ".agents" / "skills"):
+            remove_link(old)
         return
-    if not target:
-        die(["link requires a target directory, or --user"])
-    destination = Path(target).expanduser().resolve()
-    if not destination.is_dir():
-        die([f"not a directory: {destination}"])
-    if destination == ROOT:
-        print("jig is the source. Skills stay in .agents/skills.")
-        return
-    agents_skills = destination / ".agents" / "skills"
+    remove_stale(old, set())
+
+
+def cmd_link() -> None:
+    selected = [skill for skill in require_skills() if skill.distributed]
+    home = Path.home()
+    agents_skills = home / ".agents" / "skills"
     link_into(agents_skills, selected)
-    # Claude Code loads .claude/skills and does not scan .agents/skills.
-    link_directory_alias(agents_skills, destination / ".claude" / "skills")
-    print_ready(selected, "that repository")
+    # Claude Code reads ~/.claude/skills. Codex, Cursor, and Antigravity read
+    # ~/.agents/skills. Links an older jig left for Antigravity repeat them.
+    link_same_tree(agents_skills, home / ".claude" / "skills", selected)
+    remove_legacy(home)
+    print()
+    print(f"Ready. {len(selected)} skills on this machine now follow this checkout.")
 
 
 def user_locations() -> list[Path]:
     home = Path.home()
-    return [
-        home / ".agents" / "skills",
-        home / ".claude" / "skills",
-        home / ".gemini" / "config" / "skills",
-    ]
+    return [home / ".agents" / "skills", home / ".claude" / "skills"]
 
 
-def project_locations(destination: Path) -> list[Path]:
-    return [destination / ".agents" / "skills", destination / ".claude" / "skills"]
+def project_locations(project: Path) -> list[Path]:
+    return [project / ".agents" / "skills", project / ".claude" / "skills"]
 
 
-def resolve_locations(target: str | None, user: bool) -> tuple[list[Path], str]:
-    if user and target:
-        die(["pass either --user or a target directory, not both"])
-    if user:
-        return user_locations(), "jig link --user"
-    if not target:
-        die(["a target directory or --user is required"])
-    destination = Path(target).expanduser().resolve()
-    if not destination.is_dir():
-        die([f"not a directory: {destination}"])
-    return project_locations(destination), f"jig link {destination}"
+def require_project(target: str) -> Path:
+    project = Path(target).expanduser().resolve()
+    if not project.is_dir():
+        die([f"not a directory: {project}"])
+    return project
 
 
-def cmd_unlink(target: str | None, user: bool) -> None:
-    locations, _ = resolve_locations(target, user)
-    for directory in locations:
-        remove_stale(directory, set())
+def remove_project_links(project: Path) -> None:
+    """Undo what `jig link <project>` made before it was retired."""
+    agents, claude = project_locations(project)
+    if claude.is_symlink() and points_to(claude, agents):
+        own = [child for child in agents.iterdir() if not owned_by_jig(child)] if agents.is_dir() else []
+        if not own:
+            remove_link(claude)
+    elif claude.is_dir():
+        remove_stale(claude, set())
+    remove_stale(agents, set())
+
+
+def cmd_unlink(target: str | None) -> None:
+    if target:
+        project = require_project(target)
+        if project == ROOT:
+            die(["jig is the source. Nothing to unlink."])
+        remove_project_links(project)
+    else:
+        for directory in user_locations():
+            remove_stale(directory, set())
+        remove_legacy(Path.home())
     print("Done. Only links and copies that point into jig were removed.")
+
+
+def project_problems(project: Path) -> list[str]:
+    """Find skills a personal one hides, and links only this machine can follow."""
+    personal = {
+        entry.name: entry
+        for entry in sorted((Path.home() / ".claude" / "skills").glob("*"))
+        if (entry / "SKILL.md").is_file()
+    }
+    problems: list[str] = []
+    seen: set[str] = set()
+    for directory in project_locations(project):
+        for entry in sorted(directory.glob("*")):
+            if entry.name in seen:
+                continue
+            seen.add(entry.name)
+            if owned_by_jig(entry):
+                problems.append(f"{entry}: links to this machine's jig, so it breaks for other people")
+            elif entry.name in personal and (entry / "SKILL.md").is_file():
+                problems.append(f"{entry}: Claude Code loads {personal[entry.name]} instead")
+    return problems
 
 
 def diagnose(directory: Path, skills: list[Skill]) -> list[str]:
@@ -624,208 +484,49 @@ def diagnose(directory: Path, skills: list[Skill]) -> list[str]:
     return problems
 
 
-def cmd_doctor(target: str | None, user: bool) -> None:
-    skills = require_skills()
-    selected = [skill for skill in skills if skill.distributed]
-    locations, fix = resolve_locations(target, user)
-    problems: list[str] = []
-    for directory in locations:
+def cmd_doctor(target: str | None) -> None:
+    if target:
+        project = require_project(target)
+        problems = project_problems(project)
+        for line in problems:
+            print(f"  {line}")
+        if not problems:
+            print(f"Healthy. No skill in {project} is hidden or tied to this machine.")
+            return
+        print("Fix: rename or remove one of two skills with the same name.")
+        print(f"     Remove links to jig with: {Path(__file__).resolve()} unlink {project}")
+        raise SystemExit(1)
+    selected = [skill for skill in require_skills() if skill.distributed]
+    problems = []
+    for directory in user_locations():
         found = diagnose(directory, selected)
         status = "ok" if not found else f"{len(found)} problem(s)"
         print(f"{status:14}{directory}")
         problems.extend(found)
     if not problems:
         print(f"Healthy. {len(selected)} skills linked.")
-        where = "any project on this machine" if user else "that repository"
-        print_try(where)
         return
     for line in problems:
         print(f"  {line}")
-    print(f"Fix: {Path(__file__).resolve()} {fix.removeprefix('jig ')}")
+    print(f"Fix: {Path(__file__).resolve()} link")
     raise SystemExit(1)
 
 
 def cmd_new(skill_id: str, category: str) -> None:
     if not NAME_RE.match(skill_id) or len(skill_id) > 64:
         die(["id must be kebab-case, 1-64 characters"])
-    template = SKILLS_DIR / "new-skill" / "assets"
+    if category not in CATEGORIES:
+        die([f"category must be one of {', '.join(CATEGORIES)}"])
     directory = SKILLS_DIR / skill_id
-    eval_file = ROOT / "evals" / f"{skill_id}.yaml"
-    if directory.exists() or eval_file.exists():
+    if directory.exists():
         die([f"{skill_id} already exists"])
-    values = {"{{id}}": skill_id, "{{category}}": category}
-
-    def fill(name: str) -> str:
-        text = (template / name).read_text(encoding="utf-8")
-        for key, value in values.items():
-            text = text.replace(key, value)
-        return text
-
+    text = (SKILLS_DIR / "new-skill" / "assets" / "SKILL.md").read_text(encoding="utf-8")
+    text = text.replace("{{id}}", skill_id).replace("{{category}}", category)
     directory.mkdir(parents=True)
-    (directory / "SKILL.md").write_text(fill("SKILL.md"), encoding="utf-8")
-    (directory / "references").mkdir()
-    (directory / "jig.yaml").write_text(
-        "\n".join(
-            [
-                f"name: {skill_id}",
-                'version: "1.0.0"',
-                'purpose: "TODO"',
-                "mode: build",
-                "mutates_files: true",
-                "requires_approval: false",
-                "inputs:",
-                "  required:",
-                "    - TODO",
-                "  optional: []",
-                "outputs:",
-                "  - TODO",
-                "",
-            ]
-        ),
-        encoding="utf-8",
-    )
-    eval_file.parent.mkdir(exist_ok=True)
-    eval_file.write_text(fill("eval.yaml"), encoding="utf-8")
+    (directory / "SKILL.md").write_text(text, encoding="utf-8")
     print(f"created {directory.relative_to(ROOT)}/SKILL.md")
-    print(f"created {directory.relative_to(ROOT)}/jig.yaml")
-    print(f"created {eval_file.relative_to(ROOT)}")
-    print("Replace every TODO, add a README row, then run ./bin/jig check.")
-
-
-STOPWORDS = {
-    "a", "an", "the", "and", "or", "to", "of", "in", "on", "for", "with", "when",
-    "use", "this", "that", "it", "is", "are", "be", "as", "by", "from", "at",
-    "into", "our", "your", "their", "its", "how", "what", "which", "who", "we",
-    "you", "i", "me", "my", "do", "does", "did", "can", "could", "should", "would",
-    "against", "before", "after", "only", "not", "no", "yes", "all", "any", "each",
-}
-
-
-def parse_eval_file(text: str) -> tuple[dict[str, list[str]], dict[str, str]]:
-    lists: dict[str, list[str]] = {}
-    scalars: dict[str, str] = {}
-    current = ""
-    for line in text.splitlines():
-        item = re.match(r"\s+-\s+(.*\S)\s*$", line)
-        key = re.match(r"([a-z_]+):\s*(.*)$", line)
-        if key:
-            current = key.group(1)
-            if key.group(2):
-                scalars[current] = key.group(2).strip()
-            else:
-                lists[current] = []
-        elif item and current in lists:
-            lists[current].append(item.group(1))
-    return lists, scalars
-
-
-def tokens(text: str) -> set[str]:
-    words = re.findall(r"[a-z0-9]+", text.lower())
-    return {word for word in words if len(word) > 2 and word not in STOPWORDS}
-
-
-def jaccard(left: set[str], right: set[str]) -> float:
-    if not left or not right:
-        return 0.0
-    return len(left & right) / len(left | right)
-
-
-def cmd_eval(skill_id: str, run: bool = False) -> None:
-    skills = require_skills()
-    find_skill(skills, skill_id)
-    path = ROOT / "evals" / f"{skill_id}.yaml"
-    if not path.is_file():
-        die([f"missing evals/{skill_id}.yaml"])
-    text = path.read_text(encoding="utf-8")
-    if not run:
-        print_body(text)
-        return
-    lists, _ = parse_eval_file(text)
-    errors = run_eval_prompts(skill_id, lists, skills)
-    if errors:
-        die(errors)
-    trigger = len(lists.get("should_trigger", []))
-    avoid = len(lists.get("should_not_trigger", []))
-    print(f"ok  eval {skill_id}: {trigger} trigger, {avoid} avoid (lexical)")
-
-
-def run_eval_prompts(
-    skill_id: str, lists: dict[str, list[str]], skills: list[Skill]
-) -> list[str]:
-    """Score each prompt against skill descriptions. Optional model via JIG_EVAL_CMD.
-
-    Lexical mismatches with a low margin are printed as weak and do not fail, so
-    --run stays useful without a model. A model reply or an explicit skill name
-    always fails on mismatch.
-    """
-    custom = os.environ.get("JIG_EVAL_CMD", "").strip()
-    strict = bool(custom) or os.environ.get("JIG_EVAL_STRICT", "").strip() in {
-        "1",
-        "true",
-        "yes",
-    }
-    errors: list[str] = []
-    for prompt in lists.get("should_trigger", []):
-        chosen, margin = choose_skill(prompt, skills, custom)
-        if chosen != skill_id:
-            message = (
-                f"evals/{skill_id}.yaml: should_trigger {prompt!r} loaded {chosen!r}"
-            )
-            if strict or margin >= 0.15:
-                errors.append(message)
-            else:
-                print(f"weak: {message} (margin {margin:.2f})")
-    for prompt in lists.get("should_not_trigger", []):
-        chosen, margin = choose_skill(prompt, skills, custom)
-        if chosen == skill_id:
-            message = (
-                f"evals/{skill_id}.yaml: should_not_trigger {prompt!r} loaded {skill_id!r}"
-            )
-            if strict or margin >= 0.15:
-                errors.append(message)
-            else:
-                print(f"weak: {message} (margin {margin:.2f})")
-    return errors
-
-
-def choose_skill(prompt: str, skills: list[Skill], custom_cmd: str) -> tuple[str, float]:
-    """Return (skill name, confidence). Confidence is 1.0 for an explicit name or model hit."""
-    lowered = prompt.lower().replace("_", "-")
-    explicit = re.search(r"\b(?:use|with) the ([a-z0-9-]+) skill\b", lowered)
-    if explicit:
-        name = explicit.group(1)
-        if any(skill.name == name for skill in skills):
-            return name, 1.0
-    if custom_cmd:
-        import subprocess
-
-        catalog = "\n".join(f"{skill.name}: {skill.description}" for skill in skills)
-        payload = f"Catalog:\n{catalog}\n\nPrompt:\n{prompt}\n\nReply with only the skill name.\n"
-        result = subprocess.run(
-            custom_cmd,
-            input=payload,
-            check=False,
-            capture_output=True,
-            text=True,
-            shell=True,
-        )
-        if result.returncode == 0:
-            reply = result.stdout.strip().splitlines()
-            if reply:
-                name = reply[-1].strip().strip("`")
-                if any(skill.name == name for skill in skills):
-                    return name, 1.0
-    prompt_tokens = tokens(prompt)
-    scored: list[tuple[float, str]] = []
-    for skill in skills:
-        score = jaccard(prompt_tokens, tokens(f"{skill.name.replace('-', ' ')} {skill.description}"))
-        if skill.name in lowered:
-            score += 0.5
-        scored.append((score, skill.name))
-    scored.sort(reverse=True)
-    best_score, best_name = scored[0]
-    second = scored[1][0] if len(scored) > 1 else 0.0
-    return best_name, best_score - second
+    print("Next: replace every TODO, add 3 prompts to evals/routing.yaml and a README row,")
+    print("then run ./bin/jig check and ./bin/jig eval.")
 
 
 def validate_readme(skills: list[Skill]) -> list[str]:
@@ -834,105 +535,153 @@ def validate_readme(skills: list[Skill]) -> list[str]:
         return ["missing README.md"]
     text = readme.read_text(encoding="utf-8")
     listed = set(re.findall(r"\.agents/skills/([a-z0-9-]+)/SKILL\.md", text))
-    wanted = {skill.name for skill in skills if skill.distributed and skill.category != "repo"}
+    wanted = {skill.name for skill in skills if skill.distributed}
     errors = [f"README.md: no row for skill {name}" for name in sorted(wanted - listed)]
     known = {skill.name for skill in skills}
     errors += [f"README.md: lists unknown skill {name}" for name in sorted(listed - known)]
-    errors.extend(validate_readme_windows_link(text))
     return errors
 
 
-def validate_readme_windows_link(text: str) -> list[str]:
-    """The PowerShell clone path must keep USERPROFILE and bin\\jig link --user."""
-    block = re.search(r"```powershell\n(.*?)```", text, re.S)
-    if not block:
-        return ["README.md: missing PowerShell link block"]
-    body = block.group(1)
+def validate_prefixes() -> list[str]:
+    """A rule id means one thing in the whole pack."""
+    owner: dict[str, str] = {}
     errors: list[str] = []
-    if "$env:USERPROFILE" not in body:
-        errors.append("README.md: PowerShell block must use $env:USERPROFILE")
-    if "bin\\jig" not in body and "bin/jig" not in body:
-        errors.append("README.md: PowerShell block must call bin/jig")
-    if "link --user" not in body:
-        errors.append("README.md: PowerShell block must run link --user")
+    for path in sorted(SKILLS_DIR.glob("*/references/*.md")):
+        rel = str(path.relative_to(ROOT))
+        for prefix in sorted({split_id(i)[0] for i in rule_ids(path.read_text(encoding="utf-8"))}):
+            if prefix in owner:
+                errors.append(f"{rel}: rule prefix {prefix} is already used by {owner[prefix]}")
+            owner.setdefault(prefix, rel)
     return errors
 
 
-def validate_eval(skill: Skill, skills: list[Skill] | None = None) -> list[str]:
-    path = ROOT / "evals" / f"{skill.name}.yaml"
-    if not path.is_file():
+def listing_size(skills: list[Skill]) -> int:
+    return sum(len(skill.name) + len(skill.description) for skill in skills if skill.distributed)
+
+
+def validate_listing(skills: list[Skill]) -> list[str]:
+    size = listing_size(skills)
+    if size <= LISTING_BUDGET:
         return []
-    rel = path.relative_to(ROOT)
-    text = path.read_text(encoding="utf-8")
-    errors: list[str] = []
-    lists, scalars = parse_eval_file(text)
-    if scalars.get("skill") != skill.name:
-        errors.append(f"{rel}: skill must be {skill.name}")
-    for name in ("should_trigger", "should_not_trigger"):
-        if len(lists.get(name, [])) < 3:
-            errors.append(f"{rel}: {name} needs at least 3 prompts")
-    if not scalars.get("first_action"):
-        errors.append(f"{rel}: first_action is required")
-    if "TODO" in text:
-        errors.append(f"{rel}: replace every TODO")
-    overlap = set(lists.get("should_trigger", [])) & set(lists.get("should_not_trigger", []))
-    for prompt in sorted(overlap):
-        errors.append(f"{rel}: prompt is in both lists: {prompt}")
-    if skills:
-        errors.extend(validate_eval_vocabulary(rel, skill, lists, skills))
+    return [f"names and descriptions use {size} characters; keep them under {LISTING_BUDGET}"]
+
+
+def parse_routes(text: str) -> dict[str, list[str]]:
+    """Read `skill:` keys, each followed by `  - prompt` lines."""
+    routes: dict[str, list[str]] = {}
+    current = ""
+    for number, line in enumerate(text.splitlines(), start=1):
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        key = re.match(r"([a-z0-9-]+):\s*$", line)
+        item = re.match(r"\s+-\s+(.*\S)\s*$", line)
+        if key:
+            current = key.group(1)
+            if current in routes:
+                raise ValueError(f"line {number}: {current} appears twice")
+            routes[current] = []
+        elif item and current:
+            routes[current].append(item.group(1))
+        else:
+            raise ValueError(f"line {number}: expected 'skill:' or '  - prompt'")
+    return routes
+
+
+def routing_errors(routes: dict[str, list[str]], names: set[str]) -> list[str]:
+    errors = [f"evals/routing.yaml: unknown skill {name}" for name in sorted(set(routes) - names - {"none"})]
+    seen: dict[str, str] = {}
+    for name in sorted(names | {"none"}):
+        prompts = routes.get(name, [])
+        if len(prompts) < 3:
+            errors.append(f"evals/routing.yaml: {name} needs at least 3 prompts")
+        for prompt in prompts:
+            if name in prompt.lower():
+                errors.append(f"evals/routing.yaml: {prompt!r} names its skill, so it tests nothing")
+            if prompt in seen:
+                errors.append(f"evals/routing.yaml: {prompt!r} is under {seen[prompt]} and {name}")
+            seen[prompt] = name
     return errors
 
 
-def validate_eval_vocabulary(
-    rel: Path, skill: Skill, lists: dict[str, list[str]], skills: list[Skill]
-) -> list[str]:
-    """Flag prompts that look more like a neighbour than like this skill."""
-    errors: list[str] = []
-    own = tokens(f"{skill.name} {skill.description}")
-    others = [
-        (other.name, tokens(f"{other.name} {other.description}"))
-        for other in skills
-        if other.name != skill.name and other.distributed
+def validate_routing(skills: list[Skill]) -> list[str]:
+    if not ROUTING.is_file():
+        return ["missing evals/routing.yaml"]
+    try:
+        routes = parse_routes(ROUTING.read_text(encoding="utf-8"))
+    except ValueError as exc:
+        return [f"evals/routing.yaml: {exc}"]
+    return routing_errors(routes, {skill.name for skill in skills if skill.distributed})
+
+
+EVAL_CMD = (
+    "claude -p --model haiku --tools '' --disable-slash-commands "
+    "--setting-sources '' --no-session-persistence"
+)
+
+
+def routing_request(skills: list[Skill], prompts: list[str], names_only: bool) -> str:
+    catalog = "\n".join(
+        f"- {skill.name}" if names_only else f"- {skill.name}: {skill.description}"
+        for skill in skills
+        if skill.distributed
+    )
+    numbered = "\n".join(f"{index}. {prompt}" for index, prompt in enumerate(prompts, start=1))
+    return (
+        "A coding agent can load one of these skills before it starts work.\n\n"
+        f"{catalog}\n\n"
+        "Each numbered line is a separate user request. Choose the skill to load first, "
+        "or none when no skill fits.\n\n"
+        f"{numbered}\n\n"
+        "Reply with one line per request, as `number: skill`, and nothing else."
+    )
+
+
+def parse_choices(reply: str) -> dict[int, str]:
+    found = re.findall(r"(?m)^\s*(\d+)\s*[:.]\s*`?([a-z0-9-]+)`?\s*$", reply)
+    return {int(number): name for number, name in found}
+
+
+def cmd_eval(skill_id: str | None, names_only: bool) -> None:
+    """Ask a model which skill it would load for each prompt. Costs one call."""
+    import random
+    import subprocess
+
+    skills = require_skills()
+    errors = validate_routing(skills)
+    if errors:
+        die(errors)
+    if skill_id:
+        find_skill(skills, skill_id)
+    routes = parse_routes(ROUTING.read_text(encoding="utf-8"))
+    cases = [(prompt, name) for name, prompts in routes.items() for prompt in prompts]
+    random.Random(0).shuffle(cases)
+    command = os.environ.get("JIG_EVAL_CMD", "").strip() or EVAL_CMD
+    result = subprocess.run(
+        command,
+        input=routing_request(skills, [prompt for prompt, _ in cases], names_only),
+        capture_output=True,
+        text=True,
+        shell=True,
+        check=False,
+    )
+    if result.returncode != 0:
+        die([f"eval command failed: {(result.stderr or result.stdout).strip()[:400]}"])
+    choices = parse_choices(result.stdout)
+    missing = [index for index in range(1, len(cases) + 1) if index not in choices]
+    if missing:
+        die([f"the model answered {len(choices)} of {len(cases)} prompts"])
+    wrong = [
+        (prompt, want, choices[index])
+        for index, (prompt, want) in enumerate(cases, start=1)
+        if choices[index] != want and (not skill_id or skill_id in (want, choices[index]))
     ]
-    for prompt in lists.get("should_trigger", []):
-        prompt_tokens = tokens(prompt)
-        own_score = jaccard(prompt_tokens, own)
-        for name, other_tokens in others:
-            other_score = jaccard(prompt_tokens, other_tokens)
-            if other_score >= 0.34 and other_score > own_score + 0.08:
-                errors.append(
-                    f"{rel}: should_trigger {prompt!r} overlaps {name} "
-                    f"({other_score:.2f}) more than {skill.name} ({own_score:.2f})"
-                )
-                break
-    for prompt in lists.get("should_not_trigger", []):
-        prompt_tokens = tokens(prompt)
-        own_score = jaccard(prompt_tokens, own)
-        best_other = 0.0
-        best_name = ""
-        for name, other_tokens in others:
-            score = jaccard(prompt_tokens, other_tokens)
-            if score > best_other:
-                best_other = score
-                best_name = name
-        # A negative example that looks like this skill more than any neighbour
-        # is likely to load this skill in practice.
-        if own_score >= 0.34 and own_score > best_other + 0.08:
-            errors.append(
-                f"{rel}: should_not_trigger {prompt!r} overlaps {skill.name} "
-                f"({own_score:.2f}) more than neighbours"
-                + (f" (best {best_name} {best_other:.2f})" if best_name else "")
-            )
-        # A negative that is a near-copy of another skill's description should
-        # still be distinct from this skill's description; if both are high,
-        # the two skills are too alike for the eval to separate them.
-        elif best_other >= 0.4 and own_score >= 0.3:
-            errors.append(
-                f"{rel}: should_not_trigger {prompt!r} overlaps both {skill.name} "
-                f"({own_score:.2f}) and {best_name} ({best_other:.2f}); "
-                f"sharpen the descriptions"
-            )
-    return errors
+    for prompt, want, got in sorted(wrong, key=lambda row: row[1]):
+        print(f"{want} -> {got}: {prompt}")
+    listing = "names only" if names_only else "names and descriptions"
+    scope = f" involving {skill_id}" if skill_id else ""
+    print(f"{len(wrong)} wrong{scope} of {len(cases)} prompts ({listing})")
+    if wrong:
+        raise SystemExit(1)
 
 
 def git_output(*args: str) -> str | None:
@@ -1009,10 +758,15 @@ def validate_version_bumps(skills: list[Skill]) -> list[str]:
     return errors
 
 
-RULE_DEF_RE = re.compile(r"^(?:\| ([A-Z]\d{1,2}) \||## ([A-Z]\d{1,2})\b)", re.M)
+RULE_DEF_RE = re.compile(r"^(?:\| ([A-Z]{2,3}\d{1,2}) \||## ([A-Z]{2,3}\d{1,2})\b)", re.M)
 SEVERITIES = ("mandatory", "recommended", "conditional", "advisory")
-RULE_ID_RE = re.compile(r"\b([A-Z]\d{1,2})\b")
-RULE_RANGE_RE = re.compile(r"\b([A-Z]\d{1,2})\s*(?:to|through|–|—|-)\s*([A-Z]\d{1,2})\b")
+RULE_ID_RE = re.compile(r"\b([A-Z]{2,3}\d{1,2})\b")
+RULE_RANGE_RE = re.compile(r"\b([A-Z]{2,3}\d{1,2})\s*(?:to|through|–|—|-)\s*([A-Z]{2,3}\d{1,2})\b")
+
+
+def split_id(rule_id: str) -> tuple[str, int]:
+    prefix = rule_id.rstrip("0123456789")
+    return prefix, int(rule_id[len(prefix) :])
 
 
 def rule_ids(text: str) -> list[str]:
@@ -1027,13 +781,13 @@ def cited_ids(text: str) -> set[str]:
 
     def repl(match: re.Match[str]) -> str:
         left, right = match.group(1), match.group(2)
-        if left[0] != right[0]:
+        (prefix, start), (other, end) = split_id(left), split_id(right)
+        if prefix != other:
             return match.group(0)
-        start, end = int(left[1:]), int(right[1:])
         if start < 1 or end < start or end - start > 40:
             return match.group(0)
         for number in range(start, end + 1):
-            found.add(f"{left[0]}{number}")
+            found.add(f"{prefix}{number}")
         return " "
 
     rest = RULE_RANGE_RE.sub(repl, text)
@@ -1058,8 +812,8 @@ def format_ids(ids: list[str]) -> str:
     parts: list[str] = []
     run = [ids[0]]
     for rule_id in ids[1:]:
-        prev = run[-1]
-        if rule_id[0] == prev[0] and int(rule_id[1:]) == int(prev[1:]) + 1:
+        prefix, number = split_id(run[-1])
+        if split_id(rule_id) == (prefix, number + 1):
             run.append(rule_id)
         else:
             parts.append(run[0] if len(run) == 1 else f"{run[0]}–{run[-1]}")
@@ -1098,7 +852,7 @@ def validate_contract(rel: str, text: str) -> list[str]:
     ids = rule_ids(text)
     if not ids:
         name = Path(rel).name
-        if name in {"testing-contract.md", "rest-rules.md"}:
+        if name == "testing-contract.md":
             head = "\n".join(text.splitlines()[:20])
             if not re.search(r"(?m)^Severity: .*\b(?:mandatory|recommended|conditional|advisory)\b", head):
                 return [f"{rel}: document needs a Severity line"]
@@ -1111,7 +865,7 @@ def validate_contract(rel: str, text: str) -> list[str]:
         seen.add(rule_id)
     grouped: dict[str, list[str]] = {}
     for rule_id in ids:
-        grouped.setdefault(rule_id[0], []).append(rule_id)
+        grouped.setdefault(split_id(rule_id)[0], []).append(rule_id)
     for letter, group in grouped.items():
         expected = [f"{letter}{number}" for number in range(1, len(group) + 1)]
         if group != expected:
@@ -1130,16 +884,16 @@ def validate_contract(rel: str, text: str) -> list[str]:
 
 
 def unknown_rule_cites(rel: str, text: str, defined: set[str]) -> list[str]:
-    prefixes = {rule_id[0] for rule_id in defined}
+    prefixes = {split_id(rule_id)[0] for rule_id in defined}
     if not prefixes:
         return []
     unknown = sorted(
         (
             rule_id
             for rule_id in cited_ids(text)
-            if rule_id[0] in prefixes and rule_id not in defined
+            if split_id(rule_id)[0] in prefixes and rule_id not in defined
         ),
-        key=lambda rule_id: (rule_id[0], int(rule_id[1:])),
+        key=split_id,
     )
     if not unknown:
         return []
@@ -1211,8 +965,8 @@ def validate_skill(skill: Skill) -> list[str]:
         errors.append(f"{rel}: name must be kebab-case, 1–64 characters")
     if not skill.description or len(skill.description) > 1024:
         errors.append(f"{rel}: description must be 1–1024 characters")
-    if not skill.category:
-        errors.append(f"{rel}: metadata.category is required")
+    if skill.category not in CATEGORIES:
+        errors.append(f"{rel}: metadata.category must be one of {', '.join(CATEGORIES)}")
     if "version" not in skill.metadata:
         errors.append(f"{rel}: metadata.version is required")
     for cited in CITE_RE.findall(skill.body):
@@ -1232,242 +986,22 @@ def validate_skill(skill: Skill) -> list[str]:
     if str(skill.meta.get("disable-model-invocation", "")).lower() == "true":
         if not (skill.directory / "agents" / "openai.yaml").is_file():
             errors.append(f"{rel}: explicit-invoke skill needs agents/openai.yaml")
-    if skill.distributed and not (ROOT / "evals" / f"{skill.name}.yaml").is_file():
-        errors.append(f"{rel}: missing evals/{skill.name}.yaml")
+    if "TODO" in skill.description:
+        errors.append(f"{rel}: replace every TODO")
     errors.extend(validate_sibling_cites(skill))
     errors.extend(validate_skill_contracts(skill))
-    errors.extend(validate_execution(skill))
     return errors
-
-
-def load_yaml_map(path: Path) -> dict:
-    data = parse_simple_yaml(path.read_text(encoding="utf-8"))
-    if not isinstance(data, dict):
-        raise ValueError("document must be a map")
-    return data
-
-
-def validate_profile_data(rel: str, data: dict, skill_names: set[str]) -> list[str]:
-    errors: list[str] = []
-    for key in ("id", "summary", "stack", "contracts"):
-        if key not in data:
-            errors.append(f"{rel}: missing {key}")
-    unknown = sorted(set(data) - {"id", "summary", "stack", "contracts"})
-    if unknown:
-        errors.append(f"{rel}: unknown keys {', '.join(unknown)}")
-    profile_id = data.get("id")
-    if not isinstance(profile_id, str) or not profile_id:
-        errors.append(f"{rel}: id must be a string")
-    summary = data.get("summary")
-    if not isinstance(summary, str) or not summary.strip():
-        errors.append(f"{rel}: summary must be a non-empty string")
-    stack = data.get("stack")
-    if not isinstance(stack, dict) or not stack or not all(isinstance(v, str) and v for v in stack.values()):
-        errors.append(f"{rel}: stack must be a map of strings")
-        stack = {}
-    contracts = data.get("contracts")
-    if not isinstance(contracts, list) or not contracts:
-        errors.append(f"{rel}: contracts must be a non-empty list")
-        return errors
-    seen: set[str] = set()
-    for index, item in enumerate(contracts, start=1):
-        if not isinstance(item, dict):
-            errors.append(f"{rel}: contract {index} must be a map")
-            continue
-        extra = sorted(set(item) - {"id", "when"})
-        if extra:
-            errors.append(f"{rel}: contract {item.get('id', index)} has unknown keys {', '.join(extra)}")
-        contract_id = item.get("id")
-        if not isinstance(contract_id, str) or contract_id not in skill_names:
-            errors.append(f"{rel}: unknown contract {contract_id!r}")
-            continue
-        if contract_id in seen:
-            errors.append(f"{rel}: duplicate contract {contract_id}")
-        seen.add(contract_id)
-        when = item.get("when")
-        if when is not None and (not isinstance(when, str) or when not in stack):
-            errors.append(f"{rel}: {contract_id} when {when!r} is not a stack key")
-    return errors
-
-
-def validate_profiles(skills: list[Skill]) -> list[str]:
-    directory = ROOT / "profiles"
-    if not directory.is_dir():
-        return ["missing profiles/"]
-    names = {skill.name for skill in skills}
-    errors: list[str] = []
-    paths = sorted(directory.glob("*.yaml"))
-    if not paths:
-        return ["profiles/ has no profile"]
-    for path in paths:
-        rel = str(path.relative_to(ROOT))
-        try:
-            data = load_yaml_map(path)
-        except ValueError as exc:
-            errors.append(f"{rel}: {exc}")
-            continue
-        if data.get("id") != path.stem:
-            errors.append(f"{rel}: id must be {path.stem}")
-        errors.extend(validate_profile_data(rel, data, names))
-    return errors
-
-
-def project_errors(rel: str, data: dict, profile_ids: set[str]) -> list[str]:
-    errors: list[str] = []
-    for key in ("name", "profile"):
-        if not isinstance(data.get(key), str) or not data[key].strip():
-            errors.append(f"{rel}: {key} must be a non-empty string")
-    unknown = sorted(set(data) - {"name", "profile", "stack", "skip", "constraints"})
-    if unknown:
-        errors.append(f"{rel}: unknown keys {', '.join(unknown)}")
-    if isinstance(data.get("profile"), str) and data["profile"] not in profile_ids:
-        errors.append(f"{rel}: unknown profile {data['profile']!r}")
-    stack = data.get("stack", {})
-    if stack is None:
-        stack = {}
-    if not isinstance(stack, dict) or not all(isinstance(v, str) for v in stack.values()):
-        errors.append(f"{rel}: stack must be a map of strings")
-    skip = data.get("skip", [])
-    if skip is None:
-        skip = []
-    if not isinstance(skip, list) or not all(isinstance(item, str) for item in skip):
-        errors.append(f"{rel}: skip must be a list of strings")
-    constraints = data.get("constraints", {})
-    if constraints is None:
-        constraints = {}
-    if not isinstance(constraints, dict) or not all(isinstance(value, str) and value for value in constraints.values()):
-        errors.append(f"{rel}: constraints must be a map of strings")
-    return errors
-
-
-def resolve_context(directory: Path) -> tuple[dict, list[str], list[tuple[str, str]]]:
-    project_path = directory / "jig.project.yaml"
-    rel = str(project_path)
-    if not project_path.is_file():
-        die([f"{rel}: missing jig.project.yaml"])
-    try:
-        project = load_yaml_map(project_path)
-    except ValueError as exc:
-        die([f"{rel}: {exc}"])
-    profiles = {path.stem for path in (ROOT / "profiles").glob("*.yaml")}
-    errors = project_errors(rel, project, profiles)
-    if errors:
-        die(errors)
-    profile_path = ROOT / "profiles" / f"{project['profile']}.yaml"
-    try:
-        profile = load_yaml_map(profile_path)
-    except ValueError as exc:
-        die([f"{profile_path.relative_to(ROOT)}: {exc}"])
-    stack = dict(profile.get("stack") or {})
-    overlay = project.get("stack") or {}
-    for key, value in overlay.items():
-        if key not in stack:
-            die([f"{rel}: stack.{key} is not in profile {project['profile']}"])
-        stack[key] = value
-    skipped = set(project.get("skip") or [])
-    known = {item.get("id") for item in profile.get("contracts") or [] if isinstance(item, dict)}
-    unknown_skips = sorted(skipped - known)
-    if unknown_skips:
-        die([f"{rel}: skip names unknown contracts {', '.join(unknown_skips)}"])
-    applies: list[str] = []
-    skips: list[tuple[str, str]] = []
-    for item in profile.get("contracts") or []:
-        contract_id = str(item.get("id"))
-        if contract_id in skipped:
-            skips.append((contract_id, "listed in skip"))
-            continue
-        when = item.get("when")
-        if when:
-            value = stack.get(when, "")
-            if value in ("", "none"):
-                label = "unset" if value == "" else "none"
-                skips.append((contract_id, f"{when} is {label}"))
-                continue
-        applies.append(contract_id)
-    applies.sort()
-    skips.sort()
-    return project, applies, skips
-
-
-APPROVALS = {"pending", "approved", "rejected"}
-RULE_TOKEN_RE = re.compile(r"^[A-Z]\d{1,2}$")
-
-
-def evidence_errors(rel: str, data: dict, skills: list[Skill]) -> list[str]:
-    errors: list[str] = []
-    allowed = {"skill", "mode", "rules", "files", "commands", "approval"}
-    unknown = sorted(set(data) - allowed)
-    if unknown:
-        errors.append(f"{rel}: unknown keys {', '.join(unknown)}")
-    for key in ("skill", "mode", "rules", "files", "commands", "approval"):
-        if key not in data:
-            errors.append(f"{rel}: missing {key}")
-    by_name = {skill.name: skill for skill in skills}
-    skill = by_name.get(str(data.get("skill", "")))
-    if not isinstance(data.get("skill"), str) or skill is None:
-        errors.append(f"{rel}: skill must name a skill in this pack")
-    elif data.get("mode") != load_execution_mode(skill):
-        errors.append(f"{rel}: mode must be {load_execution_mode(skill)} for {skill.name}")
-    elif data.get("mode") not in MODES:
-        errors.append(f"{rel}: mode must be one of {', '.join(sorted(MODES))}")
-    for key in ("rules", "files", "commands"):
-        values = data.get(key)
-        if not isinstance(values, list) or not all(isinstance(item, str) and item for item in values):
-            errors.append(f"{rel}: {key} must be a list of strings")
-        elif key == "rules" and any(RULE_TOKEN_RE.match(item) is None for item in values):
-            errors.append(f"{rel}: rules must be rule ids such as D1")
-    if data.get("approval") not in APPROVALS:
-        errors.append(f"{rel}: approval must be one of {', '.join(sorted(APPROVALS))}")
-    return errors
-
-
-def load_execution_mode(skill: Skill) -> str:
-    path = skill.directory / "jig.yaml"
-    if not path.is_file():
-        return ""
-    try:
-        data = load_yaml_map(path)
-    except ValueError:
-        return ""
-    mode = data.get("mode")
-    return mode if isinstance(mode, str) else ""
-
-
-def cmd_evidence(path: str) -> None:
-    file_path = Path(path)
-    rel = str(file_path)
-    if not file_path.is_file():
-        die([f"{rel}: missing evidence file"])
-    try:
-        data = load_yaml_map(file_path)
-    except ValueError as exc:
-        die([f"{rel}: {exc}"])
-    errors = evidence_errors(rel, data, require_skills())
-    if errors:
-        die(errors)
-    print(f"ok  evidence {data['skill']} ({data['approval']})")
-
-
-def cmd_context(directory: str) -> None:
-    project, applies, skips = resolve_context(Path(directory))
-    print(f"project: {project['name']}")
-    print(f"profile: {project['profile']}")
-    print("applies:")
-    for contract_id in applies:
-        print(f"  {contract_id}")
-    print("skips:")
-    for contract_id, reason in skips:
-        print(f"  {contract_id}: {reason}")
 
 
 def cmd_check() -> None:
     skills, errors = load_skills()
     for skill in skills:
         errors.extend(validate_skill(skill))
-        errors.extend(validate_eval(skill, skills))
     errors.extend(validate_readme(skills))
     errors.extend(validate_version_bumps(skills))
-    errors.extend(validate_profiles(skills))
+    errors.extend(validate_prefixes())
+    errors.extend(validate_listing(skills))
+    errors.extend(validate_routing(skills))
     claude_md = (ROOT / "CLAUDE.md").read_text(encoding="utf-8").strip() if (ROOT / "CLAUDE.md").is_file() else ""
     if claude_md != "@AGENTS.md":
         errors.append("CLAUDE.md must contain only @AGENTS.md")
@@ -1489,13 +1023,13 @@ def cmd_check() -> None:
             )
     if errors:
         die(errors)
-    print(f"ok  {len(skills)} skills, catalog and contracts agree")
+    print(f"ok  {len(skills)} skills agree; listing {listing_size(skills)} of {LISTING_BUDGET} characters")
 
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="jig",
-        description="List this pack and symlink it into Cursor, Claude Code, Codex, and Antigravity.",
+        description="Work on the jig skills. To only use them, run: npx skills add israkir/jig -g",
     )
     sub = parser.add_subparsers(dest="command", required=True)
 
@@ -1511,44 +1045,32 @@ def build_parser() -> argparse.ArgumentParser:
         help="Also print references and assets, for a chat with no checkout",
     )
 
-    link = sub.add_parser("link", help="Symlink skills into a repo's .agents/skills")
-    link.add_argument("target", nargs="?", help="Existing repository")
-    link.add_argument(
-        "--user",
-        action="store_true",
-        help="Link distributed skills for every agent on this machine",
-    )
+    link = sub.add_parser("link", help="Point this machine's agents at this checkout")
     link.add_argument("--dry-run", action="store_true", help="Print the plan, write nothing")
 
     unlink = sub.add_parser("unlink", help="Remove links and copies that point into jig")
-    unlink.add_argument("target", nargs="?", help="Repository to clean")
-    unlink.add_argument("--user", action="store_true", help="Clean this machine's skill folders")
+    unlink.add_argument("target", nargs="?", help="A project an older jig linked (default: this machine)")
     unlink.add_argument("--dry-run", action="store_true", help="Print the plan, write nothing")
 
-    doctor = sub.add_parser("doctor", help="Report missing, broken, or stale skill links")
-    doctor.add_argument("target", nargs="?", help="Repository to inspect")
-    doctor.add_argument("--user", action="store_true", help="Inspect this machine's skill folders")
+    doctor = sub.add_parser("doctor", help="Report broken links, or skills hidden in a project")
+    doctor.add_argument("target", nargs="?", help="A project to inspect (default: this machine's links)")
 
-    new = sub.add_parser("new", help="Scaffold a skill and its eval file")
+    new = sub.add_parser("new", help="Scaffold a skill")
     new.add_argument("id")
-    new.add_argument("--category", required=True)
+    new.add_argument("--category", required=True, choices=CATEGORIES)
 
     ev = sub.add_parser(
         "eval",
-        help="Print a skill's trigger prompts, or score them with --run",
+        help="Ask a model which skill it would load for each prompt in evals/routing.yaml",
+        description="Runs one `claude -p` call by default. Set JIG_EVAL_CMD to another command "
+        "that reads a prompt on stdin.",
     )
-    ev.add_argument("id")
+    ev.add_argument("id", nargs="?", help="Only report mistakes that involve this skill")
     ev.add_argument(
-        "--run",
+        "--names-only",
         action="store_true",
-        help="Score each prompt against skill descriptions (set JIG_EVAL_CMD for a model)",
+        help="Hide descriptions, as Codex does by default",
     )
-
-    context = sub.add_parser("context", help="Show which profile contracts apply to a project")
-    context.add_argument("dir", help="Project directory that contains jig.project.yaml")
-
-    evidence = sub.add_parser("evidence", help="Validate an engineering evidence record")
-    evidence.add_argument("file", help="Evidence YAML file")
     return parser
 
 
@@ -1567,19 +1089,15 @@ def main(argv: list[str] | None = None) -> None:
     elif args.command == "show":
         cmd_show(args.id, args.full)
     elif args.command == "link":
-        cmd_link(args.target, args.user)
+        cmd_link()
     elif args.command == "unlink":
-        cmd_unlink(args.target, args.user)
+        cmd_unlink(args.target)
     elif args.command == "doctor":
-        cmd_doctor(args.target, args.user)
+        cmd_doctor(args.target)
     elif args.command == "new":
         cmd_new(args.id, args.category)
     elif args.command == "eval":
-        cmd_eval(args.id, bool(getattr(args, "run", False)))
-    elif args.command == "context":
-        cmd_context(args.dir)
-    elif args.command == "evidence":
-        cmd_evidence(args.file)
+        cmd_eval(args.id, args.names_only)
     else:
         parser.error(f"unknown command {args.command}")
 

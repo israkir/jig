@@ -1,30 +1,18 @@
 ---
 name: {{id}}
-description: TODO Does X against Y. Use when the user asks to TODO.
+description: "TODO Does X. Use when the user asks to TODO. For Y, use TODO."
 license: GPL-2.0
-compatibility: Cursor, Claude Code, ChatGPT Codex, and Antigravity via .agents/skills.
 metadata:
   version: "1.0.0"
   category: {{category}}
-  tags: TODO
 ---
 
-# TODO title
+# TODO
 
-The standard is `references/rules.md`. Read it first.
+TODO: the result this produces.
 
-## New project
+1. TODO: steps, where the order matters.
 
-TODO
+Stop and ask when TODO.
 
-## Existing project
-
-TODO inventory, then a table, then wait for approval.
-
-## Record the contract
-
-Follow `../new-skill/references/close.md`. Add or update the section this skill names in `AGENTS.md`.
-
-## Verify
-
-Follow `../new-skill/references/close.md`.
+Report TODO: the proof, with the commands that were run.

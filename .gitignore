@@ -32,7 +32,7 @@ Desktop.ini
 .env.*
 !.env.example
 
-# Pull request message from /draft-pr
+# Pull request draft
 PULL_REQUEST.md
 
 # Python (CLI uses inline python3; ignore caches if scripts grow)

@@ -55,96 +55,23 @@ class Frontmatter(unittest.TestCase):
         with self.assertRaises(ValueError):
             jig.parse_frontmatter("# no frontmatter")
 
+    def test_rejects_values_a_strict_parser_rejects(self):
+        # Guards: an unquoted colon passes here and the installer skips the skill.
+        for value in ("Audits an API: routes", "Adds a skill #1", "[x]"):
+            with self.assertRaises(ValueError):
+                jig.parse_frontmatter(f"---\ndescription: {value}\n---\n")
+        meta, _ = jig.parse_frontmatter('---\ndescription: "Audits an API: routes"\n---\n')
+        self.assertEqual(meta["description"], "Audits an API: routes")
+
     def test_rejects_unterminated(self):
         with self.assertRaises(ValueError):
             jig.parse_frontmatter("---\nname: x\n")
-
-
-class ExecutionContract(unittest.TestCase):
-    def test_parses_modes_lists_and_bools(self):
-        data = jig.parse_simple_yaml(
-            "\n".join(
-                [
-                    "name: debug",
-                    'version: "1.2.1"',
-                    'purpose: "Finds a cause."',
-                    "mode: build",
-                    "mutates_files: true",
-                    "requires_approval: false",
-                    "inputs:",
-                    "  required:",
-                    "    - failure",
-                    "  optional: []",
-                    "outputs:",
-                    "  - cause",
-                ]
-            )
-        )
-        self.assertEqual(data["mode"], "build")
-        self.assertTrue(data["mutates_files"])
-        self.assertFalse(data["requires_approval"])
-        self.assertEqual(data["inputs"]["required"], ["failure"])
-        self.assertEqual(data["inputs"]["optional"], [])
-        self.assertEqual(data["outputs"], ["cause"])
-
-    def test_rejects_unknown_mode(self):
-        errors = jig.execution_errors(
-            "jig.yaml",
-            {
-                "name": "debug",
-                "version": "1.2.1",
-                "purpose": "Finds a cause.",
-                "mode": "magic",
-                "mutates_files": False,
-                "requires_approval": False,
-                "inputs": {"required": ["failure"], "optional": []},
-                "outputs": ["cause"],
-            },
-            "debug",
-            "1.2.1",
-        )
-        self.assertTrue(any("mode" in message for message in errors))
-
-
-class EvidenceRecord(unittest.TestCase):
-    def test_debug_fixture_is_valid(self):
-        code, out = run("evidence", str(ROOT / "evals" / "fixtures" / "debug" / "evidence.yaml"))
-        self.assertEqual(code, 0, out)
-        self.assertIn("debug", out)
-
-    def test_evidence_rejects_a_mode_that_disagrees(self):
-        # Guards: an evidence file whose mode is not the skill's mode passes.
-        data = {
-            "skill": "debug",
-            "mode": "audit",
-            "rules": ["D1"],
-            "files": ["tests/test_checkout.py"],
-            "commands": ["python3 -m unittest tests/test_checkout.py"],
-            "approval": "approved",
-        }
-        errors = jig.evidence_errors("evidence.yaml", data, jig.require_skills())
-        self.assertTrue(any("mode" in error for error in errors), errors)
-
-
-class ProjectProfile(unittest.TestCase):
-    def test_no_database_fixture_skips_postgres_contract(self):
-        code, out = run("context", str(ROOT / "evals" / "fixtures" / "no-database"))
-        self.assertEqual(code, 0, out)
-        applies, skips = out.split("skips:", 1)
-        self.assertNotIn("audit-database", applies)
-        self.assertIn("audit-database: database is none", skips)
-        self.assertIn("audit-security", applies)
 
 
 class Catalog(unittest.TestCase):
     def test_repo_is_valid(self):
         code, out = run("check")
         self.assertEqual(code, 0, out)
-
-    def test_every_distributed_skill_has_eval(self):
-        for skill in jig.require_skills():
-            if skill.distributed:
-                self.assertTrue((ROOT / "evals" / f"{skill.name}.yaml").is_file(), skill.name)
 
     def test_validate_flags_bad_description(self):
         skill = next(s for s in jig.require_skills() if s.name == "new-project")
@@ -173,18 +100,6 @@ class Catalog(unittest.TestCase):
         errors = jig.validate_sibling_cites(bad)
         self.assertTrue(any("no-such-skill" in e for e in errors))
 
-    def test_validate_eval_flags_todo_and_short_lists(self):
-        skill = next(s for s in jig.require_skills() if s.name == "new-project")
-        path = ROOT / "evals" / "new-project.yaml"
-        original = path.read_text(encoding="utf-8")
-        try:
-            path.write_text("skill: new-project\nshould_trigger:\n  - TODO\nfirst_action: x\n", encoding="utf-8")
-            errors = jig.validate_eval(skill)
-        finally:
-            path.write_text(original, encoding="utf-8")
-        self.assertTrue(any("TODO" in e for e in errors))
-        self.assertTrue(any("should_not_trigger needs" in e for e in errors))
-
     def test_list_json(self):
         code, out = run("list", "--json")
         self.assertEqual(code, 0)
@@ -196,175 +111,255 @@ class Linking(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
+        self.home = Path(self.tmp.name) / "home"
         self.project = Path(self.tmp.name) / "app"
+        self.home.mkdir()
         self.project.mkdir()
+        original = jig.Path.home
+        jig.Path.home = staticmethod(lambda: self.home)
+        self.addCleanup(setattr, jig.Path, "home", original)
+        self.skills = [s for s in jig.require_skills() if s.distributed]
 
-    def distributed(self) -> list[str]:
-        return [s.name for s in jig.require_skills() if s.distributed]
+    def skill_at(self, directory: Path) -> Path:
+        directory.mkdir(parents=True)
+        (directory / "SKILL.md").write_text("x", encoding="utf-8")
+        return directory
 
     def test_link_is_idempotent_and_healthy(self):
-        self.assertEqual(run("link", str(self.project))[0], 0)
-        _, second = run("link", str(self.project))
-        self.assertFalse([l for l in second.splitlines() if l.startswith("linked")])
-        code, out = run("doctor", str(self.project))
-        self.assertEqual(code, 0)
-        self.assertIn("/audit-observability", out)
-        self.assertIn("$audit-observability", out)
-        self.assertIn("@audit-observability", out)
-        for name in self.distributed():
-            self.assertTrue((self.project / ".claude" / "skills" / name / "SKILL.md").is_file())
-
-    def test_link_accepts_nested_windows_style_destination(self):
-        # Guards: a nested path like %USERPROFILE%\git\app fails to link.
-        nested = self.project / "git" / "app"
-        nested.mkdir(parents=True)
-        target = str(nested)
-        if os.name == "nt":
-            target = str(nested).replace("/", "\\")
-        self.assertEqual(run("link", target)[0], 0)
-        self.assertTrue((nested / ".agents" / "skills").is_dir())
+        self.assertEqual(run("link")[0], 0)
+        _, second = run("link")
+        self.assertFalse([line for line in second.splitlines() if line.startswith("linked")])
+        self.assertEqual(run("doctor")[0], 0)
+        for skill in self.skills:
+            for folder in (".agents", ".claude"):
+                self.assertTrue((self.home / folder / "skills" / skill.name / "SKILL.md").is_file())
+        self.assertFalse((self.home / ".agents" / "skills" / "commit").exists())
 
     def test_dry_run_writes_nothing(self):
-        run("link", str(self.project), "--dry-run")
-        self.assertFalse((self.project / ".agents").exists())
+        run("link", "--dry-run")
+        self.assertFalse((self.home / ".agents").exists())
 
     def test_doctor_flags_removed_link_and_link_heals(self):
-        run("link", str(self.project))
-        name = self.distributed()[0]
-        (self.project / ".agents" / "skills" / name).unlink()
-        code, out = run("doctor", str(self.project))
+        run("link")
+        name = self.skills[0].name
+        (self.home / ".agents" / "skills" / name).unlink()
+        code, out = run("doctor")
         self.assertEqual(code, 1)
         self.assertIn(name, out)
-        run("link", str(self.project))
-        self.assertEqual(run("doctor", str(self.project))[0], 0)
+        run("link")
+        self.assertEqual(run("doctor")[0], 0)
+
+    def test_link_clears_a_skill_deleted_from_the_checkout(self):
+        # Guards: a retired skill stays behind as a dead link after a pull.
+        run("link")
+        agents = self.home / ".agents" / "skills"
+        mine = self.skill_at(agents / "mine")
+        dead = agents / "retired-skill"
+        dead.symlink_to(jig.SKILLS_DIR / "retired-skill", target_is_directory=True)
+        code, out = run("doctor")
+        self.assertEqual(code, 1)
+        self.assertIn("retired-skill", out)
+        self.assertEqual(run("link")[0], 0)
+        self.assertFalse(dead.is_symlink())
+        self.assertTrue(mine.is_dir())
+        self.assertEqual(run("doctor")[0], 0)
 
     def test_unlink_removes_only_jig_links(self):
-        run("link", str(self.project))
-        mine = self.project / ".agents" / "skills" / "mine"
-        mine.mkdir()
-        (mine / "SKILL.md").write_text("x", encoding="utf-8")
-        run("unlink", str(self.project))
+        run("link")
+        mine = self.skill_at(self.home / ".agents" / "skills" / "mine")
+        run("unlink")
         self.assertTrue(mine.is_dir())
-        for name in self.distributed():
-            self.assertFalse((self.project / ".agents" / "skills" / name).exists())
+        for skill in self.skills:
+            self.assertFalse((self.home / ".agents" / "skills" / skill.name).exists())
+
+    def test_link_replaces_the_old_antigravity_copy(self):
+        # Guards: Antigravity lists every skill twice after an update.
+        legacy = self.home / ".gemini" / "config" / "skills"
+        mine = self.skill_at(legacy / "mine")
+        old = legacy / self.skills[0].name
+        old.symlink_to(self.skills[0].directory, target_is_directory=True)
+        self.assertEqual(run("link")[0], 0)
+        self.assertFalse(old.is_symlink())
+        self.assertTrue(mine.is_dir())
+
+    def test_doctor_names_a_project_skill_hidden_by_a_personal_one(self):
+        # Guards: a project's own fix-bug is silently replaced in Claude Code.
+        run("link")
+        self.skill_at(self.project / ".agents" / "skills" / "fix-bug")
+        self.skill_at(self.project / ".agents" / "skills" / "only-here")
+        code, out = run("doctor", str(self.project))
+        self.assertEqual(code, 1)
+        self.assertIn("fix-bug", out)
+        self.assertNotIn("only-here", out)
+
+    def test_unlink_project_removes_old_links_and_keeps_its_skills(self):
+        # Guards: links from the retired `jig link <project>` cannot be removed.
+        agents = self.project / ".agents" / "skills"
+        mine = self.skill_at(agents / "mine")
+        old = agents / self.skills[0].name
+        old.symlink_to(self.skills[0].directory, target_is_directory=True)
+        claude = self.project / ".claude" / "skills"
+        claude.parent.mkdir()
+        claude.symlink_to(os.path.join("..", ".agents", "skills"), target_is_directory=True)
+        self.assertEqual(run("doctor", str(self.project))[0], 1)
+        self.assertEqual(run("unlink", str(self.project))[0], 0)
+        self.assertFalse(old.is_symlink())
+        self.assertTrue((claude / "mine" / "SKILL.md").is_file())
+        self.assertTrue(mine.is_dir())
+        self.assertEqual(run("doctor", str(self.project))[0], 0)
 
 
 class Contracts(unittest.TestCase):
     def test_swapped_heading_order_fails(self):
-        # Guards: a contract with D13 before D12 passes jig check.
+        # Guards: a contract with BUG13 before BUG12 passes jig check.
         text = "\n".join(
             [
-                "## D1. One",
-                "## D13. Late",
-                "## D12. Early",
+                "## BUG1. One",
+                "## BUG13. Late",
+                "## BUG12. Early",
                 "",
                 "## Evidence",
                 "",
-                "D1: a. D12: b. D13: c.",
+                "BUG1: a. BUG12: b. BUG13: c.",
             ]
         )
         errors = jig.validate_contract("contract.md", text)
-        self.assertTrue(any("D13" in error and "D12" in error for error in errors), errors)
+        self.assertTrue(any("BUG13" in error and "BUG12" in error for error in errors), errors)
 
     def test_evidence_must_name_every_rule(self):
         # Guards: a rule id missing from Evidence passes jig check.
         text = "\n".join(
             [
                 "| Id | Rule |",
-                "| D1 | one |",
-                "| D2 | two |",
+                "| BUG1 | one |",
+                "| BUG2 | two |",
                 "",
                 "## Evidence",
                 "",
-                "D1: a.",
+                "BUG1: a.",
             ]
         )
         errors = jig.validate_contract("contract.md", text)
-        self.assertTrue(any("D2" in error and "Evidence" in error for error in errors), errors)
+        self.assertTrue(any("BUG2" in error and "Evidence" in error for error in errors), errors)
 
     def test_evidence_range_covers_the_span(self):
-        # Guards: D1–D2 in Evidence is treated as D2 missing.
+        # Guards: BUG1–BUG2 in Evidence is treated as BUG2 missing.
         text = "\n".join(
             [
-                "## D1. One",
+                "## BUG1. One",
                 "Severity: mandatory",
-                "## D2. Two",
+                "## BUG2. Two",
                 "Severity: mandatory",
                 "",
                 "## Evidence",
                 "",
-                "D1–D2: the files.",
+                "BUG1–BUG2: the files.",
             ]
         )
         self.assertEqual(jig.validate_contract("contract.md", text), [])
 
     def test_rule_without_severity_fails(self):
         # Guards: a numbered rule with no severity passes jig check.
-        text = "\n".join(["## D1. One", "A rule with no severity.", "", "## Evidence", "", "D1: a."])
+        text = "\n".join(["## BUG1. One", "A rule with no severity.", "", "## Evidence", "", "BUG1: a."])
         errors = jig.validate_contract("contract.md", text)
-        self.assertTrue(any("D1" in error and "Severity" in error for error in errors), errors)
+        self.assertTrue(any("BUG1" in error and "Severity" in error for error in errors), errors)
 
     def test_skill_cite_must_name_a_real_rule(self):
-        # Guards: a skill citing D99 passes jig check.
-        errors = jig.unknown_rule_cites("SKILL.md", "Stop after D99.", {"D1", "D12", "D13"})
-        self.assertTrue(any("D99" in error for error in errors), errors)
-        self.assertEqual(jig.unknown_rule_cites("SKILL.md", "Report using D12.", {"D12"}), [])
+        # Guards: a skill citing BUG99 passes jig check.
+        errors = jig.unknown_rule_cites("SKILL.md", "Stop after BUG99.", {"BUG1", "BUG12", "BUG13"})
+        self.assertTrue(any("BUG99" in error for error in errors), errors)
+        self.assertEqual(jig.unknown_rule_cites("SKILL.md", "Report using BUG12.", {"BUG12"}), [])
 
 
-class EvalAndReadme(unittest.TestCase):
-    def test_readme_powershell_block_uses_userprofile(self):
-        # Guards: README PowerShell clone drops $env:USERPROFILE or link --user.
+class Readme(unittest.TestCase):
+    def test_start_shows_the_install_command_and_a_first_skill(self):
+        # Guards: the README's first step stops matching the skills that ship.
         text = (ROOT / "README.md").read_text(encoding="utf-8")
-        self.assertEqual(jig.validate_readme_windows_link(text), [])
+        self.assertIn("npx skills add israkir/jig -g", text)
+        names = {s.name for s in jig.require_skills() if s.distributed}
+        self.assertIn("`/audit-agent-setup`", text)
+        self.assertIn("audit-agent-setup", names)
 
-    def test_eval_vocabulary_flags_trigger_closer_to_neighbour(self):
-        # Guards: a should_trigger prompt that matches another skill's description passes.
+
+class Routing(unittest.TestCase):
+    def test_parses_prompts_per_skill(self):
+        routes = jig.parse_routes("# note\nfix-bug:\n  - it broke\n  - why: 500\nnone:\n  - hi\n")
+        self.assertEqual(routes, {"fix-bug": ["it broke", "why: 500"], "none": ["hi"]})
+
+    def test_rejects_a_prompt_outside_a_skill(self):
+        with self.assertRaises(ValueError):
+            jig.parse_routes("  - orphan\n")
+
+    def test_flags_unknown_short_and_self_naming_routes(self):
+        # Guards: a prompt that names its skill, or a removed skill, passes jig check.
+        routes = {"fix-bug": ["use fix-bug", "b", "c"], "gone": ["x"], "none": ["p", "q"]}
+        errors = " ".join(jig.routing_errors(routes, {"fix-bug"}))
+        self.assertIn("unknown skill gone", errors)
+        self.assertIn("names its skill", errors)
+        self.assertIn("none needs at least 3", errors)
+
+    def test_request_hides_descriptions_and_repo_skills(self):
+        # Guards: --names-only leaks descriptions, so the Codex test proves nothing.
         skills = jig.require_skills()
-        skill = next(s for s in skills if s.name == "debug")
-        neighbour = next(s for s in skills if s.name == "audit-secrets")
-        lists = {
-            "should_trigger": [neighbour.description],
-            "should_not_trigger": [],
-        }
-        errors = jig.validate_eval_vocabulary(
-            "evals/debug.yaml", skill, lists, skills
-        )
-        self.assertTrue(any("overlaps" in e for e in errors), errors)
+        text = jig.routing_request(skills, ["hello"], True)
+        self.assertIn("- fix-bug\n", text)
+        self.assertNotIn("Use when", text)
+        self.assertNotIn("- commit", text)
 
-    def test_choose_skill_honours_explicit_name(self):
-        skills = jig.require_skills()
-        name, margin = jig.choose_skill(
-            "Use the debug skill. The waiting room returns 500.", skills, ""
-        )
-        self.assertEqual(name, "debug")
-        self.assertEqual(margin, 1.0)
+    def eval_with(self, answer: str) -> tuple[int, str]:
+        """Run `jig eval` against a fake model that answers every prompt alike."""
+        with tempfile.TemporaryDirectory() as tmp:
+            fake = Path(tmp) / "model.py"
+            fake.write_text(
+                "import re, sys\n"
+                "for n in re.findall(r'(?m)^(\\d+)\\. ', sys.stdin.read()):\n"
+                f"    print(n + ': {answer}')\n",
+                encoding="utf-8",
+            )
+            before = os.environ.get("JIG_EVAL_CMD")
+            os.environ["JIG_EVAL_CMD"] = f'"{sys.executable}" "{fake}"'
+            try:
+                return run("eval", "fix-bug")
+            finally:
+                if before is None:
+                    del os.environ["JIG_EVAL_CMD"]
+                else:
+                    os.environ["JIG_EVAL_CMD"] = before
 
-    def test_expanduser_matches_readme_userprofile_contract(self):
-        # Guards: README's $env:USERPROFILE\git\jig shape is not home/git/jig.
-        text = (ROOT / "README.md").read_text(encoding="utf-8")
-        self.assertIn(r"$env:USERPROFILE\git\jig", text)
-        self.assertIn(r'python "$env:USERPROFILE\git\jig\bin\jig" link --user', text)
-        # Guards: the Use section drops the per-agent try command.
-        for prompt in ("/audit-observability", "$audit-observability", "@audit-observability"):
-            self.assertIn(prompt, text)
-        # Path.home() is what jig link --user uses; expanduser must agree.
-        self.assertEqual(Path("~").expanduser(), Path.home())
+    def test_eval_fails_on_wrong_choices(self):
+        # Guards: a model that always answers none is reported as passing.
+        code, out = self.eval_with("none")
+        self.assertEqual(code, 1)
+        self.assertIn("fix-bug -> none", out)
+
+
+class Limits(unittest.TestCase):
+    def test_listing_over_budget_fails(self):
+        skill = next(s for s in jig.require_skills() if s.distributed)
+        big = jig.Skill(
+            name=skill.name,
+            description="x" * (jig.LISTING_BUDGET + 1),
+            directory=skill.directory,
+            skill_md=skill.skill_md,
+            meta=skill.meta,
+            body=skill.body,
+        )
+        self.assertTrue(jig.validate_listing([big]))
+
+    def test_rule_prefixes_are_unique(self):
+        # Guards: two standards share a prefix, so a cited id is ambiguous.
+        self.assertEqual(jig.validate_prefixes(), [])
 
 
 class Scaffold(unittest.TestCase):
-    def test_new_creates_skill_and_eval_and_refuses_duplicates(self):
+    def test_new_creates_a_skill_and_refuses_duplicates(self):
         skill_dir = ROOT / ".agents" / "skills" / "zz-demo"
-        eval_file = ROOT / "evals" / "zz-demo.yaml"
-        self.addCleanup(lambda: eval_file.unlink(missing_ok=True))
-        self.addCleanup(
-            lambda: __import__("shutil").rmtree(skill_dir, ignore_errors=True)
-        )
-        code, _ = run("new", "zz-demo", "--category", "dev")
-        self.assertEqual(code, 0)
-        self.assertTrue((skill_dir / "SKILL.md").is_file())
-        self.assertIn("name: zz-demo", (skill_dir / "jig.yaml").read_text(encoding="utf-8"))
-        self.assertIn("zz-demo", eval_file.read_text(encoding="utf-8"))
-        self.assertEqual(run("new", "zz-demo", "--category", "dev")[0], 1)
+        self.addCleanup(lambda: __import__("shutil").rmtree(skill_dir, ignore_errors=True))
+        self.assertEqual(run("new", "zz-demo", "--category", "build")[0], 0)
+        text = (skill_dir / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("name: zz-demo", text)
+        self.assertNotIn("{{", text)
+        self.assertEqual(run("new", "zz-demo", "--category", "build")[0], 1)
 
 
 if __name__ == "__main__":

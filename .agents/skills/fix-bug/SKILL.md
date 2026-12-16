@@ -1,34 +1,31 @@
 ---
 name: fix-bug
-description: Orchestrates a bug fix from a reproduction to an evidence record, and stops when the debug skill's stop conditions are met. Use when the user reports a bug, a failing test, an error, a crash, or behaviour that is wrong or intermittent and wants it fixed through the workflow.
+description: "Finds the root cause of a failure from evidence and fixes it with a regression test. Use when the user reports a bug, error, crash, failing test, or wrong or intermittent behaviour, or asks to fix audit findings. If only the live server shows it, use investigate-production."
 license: GPL-2.0
-compatibility: Cursor, Claude Code, ChatGPT Codex, and Antigravity via .agents/skills.
 metadata:
-  version: "1.0.0"
-  category: dev
-  tags: workflow,bug,debug,evidence
+  version: "2.0.0"
+  category: build
 ---
 
 # Fix a bug
 
-The gates are `references/gates.md`. Read them before editing. This skill orders `debug` and `write-tests`. It does not copy the debugging contract.
+The standard is `references/debugging-contract.md`. Read it before the first edit. Start from the failure and not from a story about the code.
 
-## Procedure
+1. **Reproduce it (BUG1, BUG2).** Find the smallest command, input, or click that shows it. Keep the output. State expected and actual, with expected taken from the spec. With no reproduction, say what evidence you need and stop.
+2. **Find the cause (BUG3 to BUG6).** Read the whole error. When the cause is not evident, test one hypothesis at a time with the cheapest observation that separates them. The cause is a line, a setting, or a datum. Follow a wrong value back to the first place it is wrong, even into another repository.
+3. **Write the failing test (BUG7).** Use the write-tests skill. See it fail for the reason you reproduced.
+4. **Fix the cause (BUG8).** Make the smallest change that fits the project. Search for the same mistake elsewhere and report it.
+5. **Prove it.** Rerun the reproduction, the test, and the verify command. For an intermittent failure, report the rate before and after (BUG11). When bad data was already stored, say how to repair it.
 
-1. Follow the debug skill from the start (B1). Reproduce before any edit. State expected and actual. Keep the hypothesis log.
-2. Stop when the debug skill says to stop: three hypotheses ruled out, the same result twice, a need for production or a secret, or only a workaround (B2). Label a workaround and wait.
-3. When the cause is found, the regression test is the one the debug skill requires, written with `write-tests` (B3).
-4. Write `docs/jig-evidence/<slug>.yaml` using `../new-skill/references/evidence.md` (B4). `skill` is `fix-bug` and `mode` is `orchestrate`. `approval` is `pending` while a workaround is the only path, and `approved` when the regression test passed.
-5. Run `./bin/jig evidence` on that file and report what it printed.
+With several bugs to fix, take them one at a time in order of harm, each with its own test. Continue past one that is blocked.
 
-## Record the gates
+## Stop and ask
 
-Follow `../new-skill/references/close.md`. Add or update this line under Conventions in `AGENTS.md`.
+- Three hypotheses are ruled out with no new evidence (BUG9).
+- The next step would change production, or needs a secret (BUG10).
+- The code does what the spec says, and the spec is the problem. That is the shape-feature skill.
+- Only a workaround is possible (BUG13). Say `WORKAROUND, not a fix`, the cause left in place, why, what can still fail, and the real fix. Apply it after approval.
 
-```markdown
-Bug fix: `.agents/skills/fix-bug/references/gates.md`
-```
+## Report
 
-## Verify
-
-Follow `../new-skill/references/close.md`.
+Give the symptom, the cause with its evidence, the fix, the test, what was ruled out, and the commands with their results (BUG12). Say "root-cause fix" or "workaround". Name anything needed before users see it, such as a restart, release order, or backfill. An unconfirmed cause is a hypothesis.

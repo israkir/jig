@@ -1,48 +1,30 @@
 ---
 name: plan-roadmap
-description: Builds or revises a project roadmap from evidence, ordering work as now, next, and later by scored value and cost. Use when the user asks for a roadmap, a prioritised backlog, what to build next, or a quarterly plan.
+description: "Builds or checks a roadmap or backlog, ordering work by evidence, value, and cost. Use when the user asks what to do next, wants priorities, or asks to review an existing roadmap. For one feature, use shape-feature."
 license: GPL-2.0
-compatibility: Cursor, Claude Code, ChatGPT Codex, and Antigravity via .agents/skills.
 metadata:
-  version: "1.1.0"
-  category: product
-  tags: product,roadmap,prioritisation,planning
+  version: "2.0.0"
+  category: plan
 ---
 
 # Plan the roadmap
 
-The standard is `../shape-feature/references/product-contract.md`. Read it before ordering work. That file is the only copy. To judge one feature, use the shape-feature skill.
+The standard is `../shape-feature/references/product-contract.md`. Read it first. A roadmap is a short list of bets with outcomes, not a list of features.
 
-A roadmap is a set of bets with outcomes, not a list of features. Each item states the problem it addresses and the measure that says it worked (P1, P2).
+1. Read the product goal, the existing roadmap, decisions, open issues, TODOs, recent commits, and known failures. Check what the roadmap calls done against the code. Use the product when it runs.
+2. Ask in one message only what is the user's to decide: the goal, the target user, the time horizon, and the capacity. Suggest an answer to each.
+3. Draft the table and wait.
 
-## Gather
+| When | Bet | Problem and who has it | Success looks like | Evidence | Cost | Depends on |
+|------|-----|------------------------|--------------------|----------|------|------------|
 
-Read `AGENTS.md`, the existing roadmap, `docs/decisions.md`, open issues, the TODOs in the code, and the failing or missing flows you can find. Ask the user, in one message, only what P10 reserves to them: the target user, the goal, the time horizon, and the capacity. Do not invent a customer or a metric.
+- **Now:** has evidence, fits the capacity, and is one slice (PRD5). Keep it to three or fewer for one person.
+- **Next:** shaped, and waiting on capacity or a dependency.
+- **Later:** a guess, with the signal that would promote it.
+- **Not doing:** rejected, with the reason.
 
-## Draft and wait
+Put broken trust, such as wrong data, lost data, or security, ahead of new features. Name the riskiest assumption and the cheapest way to test it.
 
-Build the table. One row per bet. Score with P6 and show the inputs. Put an item with no evidence (P3) in `later`, marked "needs evidence", never in `now`.
+**Checking an existing roadmap:** report each item that has no outcome, no evidence, overlaps another, is already done, or is past its review date, with the change you propose. Wait before editing.
 
-| Bucket | Bet | Problem and user | Outcome and measure | Score and guessed inputs | Depends on | Evidence |
-|--------|-----|------------------|---------------------|--------------------------|------------|----------|
-
-Rules for the buckets:
-
-- `now`: evidence exists, scope is one slice (P5), and it fits the stated capacity. Keep it to what the capacity allows.
-- `next`: scored and shaped, waiting on capacity or a dependency.
-- `later`: a hypothesis, with the signal that would promote it.
-- `not doing`: ideas rejected, each with the reason (P12).
-
-Also list the gaps you found with P11 and the debt that blocks `now` items. Name the single riskiest assumption in the plan and the cheapest way to test it.
-
-Stop. Wait for approval before writing the roadmap file.
-
-## Write
-
-Write the approved plan to the path `AGENTS.md` names under `## Product`, or `docs/roadmap.md` when none is named. Keep the table, the date, and the review date. Record the decisions under P12. Add or update the `## Product` section from the shape-feature skill.
-
-## Verify
-
-Report the file written, the count of bets per bucket, the riskiest assumption, and the questions still open. Run the project's verify command when files other than docs changed.
-
-The roadmap is unfinished while a `now` item has no outcome measure or no evidence.
+After approval, write it where the project keeps its roadmap, or `docs/roadmap.md`, with the date. Record what was dropped and why.

@@ -1,69 +1,31 @@
 ---
 name: audit-security
-description: Audits an application's own code against the security standard, covering authentication, authorization, input handling, injection, data exposure, and abuse limits, and waits before editing. Use when the user asks to check, harden, or security-review an API, web app, or service.
+description: "Audits an application's own code for authentication, object-level authorization, input handling, injection, data exposure, and abuse limits. Use when the user asks for a security check or hardening of an app, API, or service."
 license: GPL-2.0
-compatibility: Cursor, Claude Code, ChatGPT Codex, and Antigravity via .agents/skills.
 metadata:
-  version: "1.1.0"
-  category: dev
-  tags: audit,security,authz,injection
+  version: "2.0.0"
+  category: audit
 ---
 
 # Audit application security
 
-The standard is `references/security-contract.md`. Read it before judging the code. Audit the project against it. Do not redesign the project. Cite the contract from `AGENTS.md`. Do not paste the rules into a second style guide or tool-specific rule file.
+The standard is `references/security-contract.md`. Read it first. Work on source and the local app only. Never probe production or a third party, and never print a secret or personal data.
 
-Secrets follow `../audit-secrets/references/secrets-contract.md`. Do not decrypt the store, and do not print a secret or personal data in the audit.
+## Look
 
-## Safe by default
+List the boundaries where data or callers enter: routes, webhooks, jobs, uploads, CLI arguments, model output. For each, follow one request to the data and note where identity, ownership, and input are checked. Try by hand, locally, whether caller A can read or change caller B's record.
 
-This is a code and local-run audit. Read the source and run the project's own tests and local dev server. Never probe production, a staging host you do not own, or a third-party service, and never run an exploit against anything but the local copy. A rule that needs a live check records what you would run and waits for the user.
+Each fail states an input and the wrong result it gives, and ranks high (data exposure, bypass, injection), medium, or low. A pattern with no reachable input is a note, not a finding.
 
-## Inventory
-
-List every trust boundary (S1): routes, webhooks, jobs, uploads, CLI arguments, model output. Note the auth mechanism, the roles, and where authorization is checked.
-
-```text
-route|router|@app|handler|webhook|upload
-auth|session|token|jwt|cookie|password
-execute|query|f"|format\(|subprocess|exec|eval|innerHTML|dangerouslySet
-cors|csrf|helmet|csp|rate|limit
-log\.|logger|print\(|traceback
-```
-
-For each route, follow one request from the boundary to the data and write down where S2 to S5 are enforced. Check an object-level case by hand: can caller A read caller B's record (S3).
-
-Build this table and stop. Wait for approval before editing.
+## Report
 
 | Rule | Status | Evidence | Proposed change |
 |------|--------|----------|-----------------|
 
-Use the rule ids from the reference. A rule that passes still gets a row, with its file and line. A failing row states a concrete exploit input and the wrong result, and ranks `high` (data exposure, authorization bypass, injection), `medium`, or `low`. A proposed change names the rule it fixes and is the root-cause fix. If only a workaround is possible, the row says `WORKAROUND` and what it leaves in place.
+Try to disprove each fail before you report it, and drop what does not hold. Put the worst first. Status is pass, fail, unproven, or not applicable. Each fail gets its own row, with the file and line or the output that shows it. Passes share one closing line of rule ids. Say what you could not check.
 
-## Fix the approved rows
+Then stop and wait, unless the request already asked for fixes.
 
-Edit only the approved rows, highest rank first, then in the order the reference lists the rules. For each:
+## After approval
 
-1. Write the regression test that sends the exploit input and fails today (S13).
-2. Fix the cause in the project's own structure and conventions, then confirm the test passes.
-3. Do not weaken a check, widen a CORS or CSP rule, or add an allow-list entry to make a failure disappear.
-
-A secret that was exposed is reported to the user as exposed, to be rotated by them. Do not rotate it yourself.
-
-## Record the contract
-
-Follow `../new-skill/references/close.md`. Add or update this section in `AGENTS.md`. 
-```markdown
-## Security
-Security standard: `.agents/skills/audit-security/references/security-contract.md`
-Boundaries: <routes, webhooks, jobs, uploads>
-Roles: <role: may read, may change>
-Public routes: <route: reason, or "None.">
-Exceptions:
-- <one line each, with a review date, or "None.">
-```
-
-## Verify
-
-Follow `../new-skill/references/close.md`. Run the project's verify command once after the approved edits (`make check`, or the command `AGENTS.md` names). Report the command, what it printed, and the new tests with the failing output they showed before the fix.
-
+Fix the approved rows at their cause, in the project's own conventions, and nothing else. For each, first write the test that sends the bad input and fails today, then fix. Do not widen a CORS, CSP, or allow-list rule to get green. Tell the user about any exposed secret so they can rotate it. Run the project's verify command and report what it printed. A rule the project decides not to follow becomes one line where it keeps exceptions, with the reason and a review date.

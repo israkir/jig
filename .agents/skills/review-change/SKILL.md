@@ -1,60 +1,35 @@
 ---
 name: review-change
-description: Reviews a diff, branch, or pull request against the project's own contracts, with ranked findings that each carry evidence, and does not edit the change. Use when the user asks to review, check, or approve a change, branch, diff, or pull request.
+description: "Reviews a diff, branch, commit, or pull request for bugs, scope, tests, and broken project rules, and edits nothing. Use when the user asks to review or approve code changes. To check that a plan was fully delivered and works, use verify-delivery."
 license: GPL-2.0
-compatibility: Cursor, Claude Code, ChatGPT Codex, and Antigravity via .agents/skills.
 metadata:
-  version: "1.0.3"
-  category: dev
-  tags: review,diff,pull-request,quality
+  version: "2.0.0"
+  category: check
 ---
 
 # Review a change
 
-The standard is `references/review-contract.md`. Read it before judging a change. That file is the only copy. Cite it from `AGENTS.md`. Do not paste the rules into a second style guide or tool-specific rule file. The project's own contracts are the yardstick, not your taste.
+The standard is `references/review-contract.md`. Read it first. The project's own rules are the yardstick, not your taste.
 
-Review, do not rewrite. Report findings and wait.
-
-## Scope
-
-Take the target from the user: the working tree, a branch against the default branch, a commit range, or a PR. Name the request behind it in one line (V1). When the intent is unclear, ask one question before reviewing.
-
-## Procedure
-
-1. **Read the intent and the diff (V1).** Run `git diff` against the base, or `gh pr diff` for a PR. Read the touched files in full where the diff alone hides the context.
-2. **Load the project's standards (V2).** Read `AGENTS.md` and each contract it cites. Note which rule ids apply to what changed.
-3. **Check correctness (V3).** For each changed behaviour, name an input and the result. Test the edges the change touches.
-4. **Check the tests (V4).** Does a test fail without the change? Was any test skipped, removed, or weakened?
-5. **Check the fix (V5).** Is it the root cause or a workaround? A workaround must be labelled.
-6. **Check security, compatibility, dependencies, leftovers (V6 to V9).** A security or dependency concern that needs a full pass is handed to the audit-security or audit-dependencies skill, and named in the report.
-7. **Run the verify command (V10).** `make check`, or the command `AGENTS.md` names. Report what it printed.
-8. **Rank and report (V11, V12).**
-
-## Report
+1. Name what the change is meant to do in one line (REV1). Take the target from the user: the working tree, a branch against its base, a range, or a pull request. Include untracked files.
+2. Read the diff, then the whole of each file where the diff hides the context, and the callers of what changed.
+3. Look for an input that gives a wrong result (REV3): empty, missing, duplicate, concurrent, and failing. Then a test that would not fail without the change (REV4), an unlabelled workaround (REV5), exposed data (REV6), and a broken contract, including for other repositories (REV7).
+4. Run the project's verify command (REV10).
+5. Try to disprove each finding before you report it. Drop what you cannot support.
 
 ```markdown
-## Review: <target>
-Intent: <one line>
-Verdict: approve | approve with nits | changes requested
-Verify: <command>, <result>
+Verdict: approve | changes requested
+Verify: <command and result>
 
-### Blockers
-- <file:line> <rule id> — <evidence: input and wrong result> — <smallest fix>
+**Must fix**
+- <file:line>: <input, and the wrong result>. Fix: <smallest change>
 
-### Should fix
+**Should fix**
 - ...
 
-### Nits (at most 3)
-- ...
-
-### Checked
-<what you checked, and what you could not>
+Checked: <what you covered, and what you could not>
 ```
 
-Leave an empty section out. Do not pad. Do not list more than three nits. A finding with no evidence goes under questions for the author, not under a severity.
+Leave out empty sections, and add at most three nits. An unproven worry is a question, not a finding. No findings is a valid result.
 
-## After the report
-
-Make no edit (V13). When the user asks you to fix findings, fix them one at a time in the author's style, run the verify command again, and say which findings are resolved.
-
-The review is unfinished while the verify command has not been run or its omission is stated.
+Edit nothing (REV13). When asked to fix the findings, do each one with the fix-bug skill.

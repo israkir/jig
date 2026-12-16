@@ -1,6 +1,6 @@
 # Database standard
 
-This file is the database standard. A new project follows it from the first table. An existing database is audited against it. The rules are the Postgres practice shared by the Copinance family: one database per owner, schema-qualified names, and an index only for a measured access path. A project cites this path from `AGENTS.md` and lists exceptions. Do not paste these rules into a second style guide.
+This file is the database standard. A new project follows it from the first table. An existing database is audited against it. It is Postgres practice: one database per owner, schema-qualified names, and an index only for a measured access path. An existing project with its own written schema standard is judged against that one first, and against this one where it is silent.
 
 Postgres 18. Names are unquoted snake_case, so they fold to lower case. An identifier stays within 63 characters. A name that would be longer keeps a shorter spelling that still starts with its prefix and the table.
 
@@ -12,12 +12,12 @@ Answer these in the change that adds a table or a column. A missing answer means
 2. **Writer and reader.** Which code writes the column, and which reads it, in this change. The column appears in a writer's `INSERT` or `UPDATE` list and in a reader's `SELECT` or model. A column kept for a reason code does not read says so in the migration comment.
 3. **Evidence.** For a fact, the source payload that fills the column. A field the source never sends is not a column.
 4. **Null.** What NULL means. When NULL cannot happen, the column is `NOT NULL`. A placeholder (`0`, `''`, `'unknown'`) is not stored for an absent value.
-5. **Versioning.** Overwrite, source period, revisions, or snapshots, as D9 defines them. The table comment names the policy.
+5. **Versioning.** Overwrite, source period, revisions, or snapshots, as DB9 defines them. The table comment names the policy.
 6. **Key and access path.** What identifies a row, and which query reads it. That decides the primary key and whether an index is needed.
 7. **Retention.** Kept, pruned by age, or dropped by partition.
 
-## D1. Contexts
-Severity: conditional on stack.database
+## DB1. Contexts
+Severity: mandatory
 
 A database has one owner. The database name is that owner. Three kinds of data stay apart when more than one exists.
 
@@ -40,22 +40,22 @@ Each dataset has one class, and the class decides the database.
 
 A conversation or another document with its own expiry may live in a document store. The relational database remains the system of record for the three contexts. Keys in Redis or a document store start with the service name. A queue key has no TTL. A cache, a rate limit, and a session document have a TTL. Sessions, grants, and prices that are the system of record stay in Postgres.
 
-## D2. Schemas
-Severity: conditional on stack.database
+## DB2. Schemas
+Severity: mandatory
 
 The application schema has the database's name and is owned by the owner role. `public` holds extensions and the Alembic version table `alembic_version_<db>`.
 
 A second schema in the same database is a different class of payload, owned by the same role, and named for that class. Document bytes are that case. The row stores the source id, the content hash, the size, and the provenance. Bytes that are kept are stored by content hash, so the same file is stored once.
 
-## D3. References across databases
-Severity: conditional on stack.database
+## DB3. References across databases
+Severity: mandatory
 
 A foreign key stays inside one database. A reference to a row in this database is `<entity>_id`. A reference to one fixed other system is an opaque id named for that system (`identity_user_id`, `paddle_customer_id`), with no foreign key. The column comment names the owning database. A source's own identity string is `*_key` (`text`). When the source varies, the columns are `source` and `external_id`.
 
 A code that can be renamed or reused is a dated attribute. It is a primary key when it is permanent and is the lookup itself (`product_code`). A ticker, a symbol, or any other alias that changes over time is a row of its own, with a validity interval, and the entity it names has `id`.
 
-## D4. Roles
-Severity: conditional on stack.database
+## DB4. Roles
+Severity: mandatory
 
 The owner role migrates. The writer role writes. A service role reads, and writes only what a request may write. A context that only reads receives `SELECT` on the tables it may see and `USAGE` on the schema. A context that may ask the owner to do work receives `EXECUTE` on those functions and no table privileges. The function checks its arguments. The caller's identity is the database role, read from `session_user` when the row must record who asked.
 
@@ -65,8 +65,8 @@ The owner role migrates. The writer role writes. A service role reads, and write
 
 Grants name the role. They are in the migration that introduces the second context. A new project with one writer adds the reader and the requester when that second context exists.
 
-## D5. Tables and columns
-Severity: conditional on stack.database
+## DB5. Tables and columns
+Severity: mandatory
 
 Tables are plural snake_case. The name says what one row is. A per-day grain starts with `daily_`. A header row for one derived series names the series and ends in `_builds` when the days are a child table. Operational status rows end in `_states`. A country or source prefix (`tr_`, `us_`) is for a table whose columns exist only for that source. The same shape from several sources is one table, and a column carries what only one source states.
 
@@ -90,8 +90,8 @@ Tables are plural snake_case. The name says what one row is. A per-day grain sta
 
 `NOT NULL` is on every column the row cannot do without. A server default covers a value the database knows (`now()`, `uuidv7()`, a real initial status, `0` for a counter). The application supplies a value the database cannot know. A default does not invent a fact. An empty string is stored only where a key must be non-null and the source has none, and the column comment says so.
 
-## D6. Keys
-Severity: conditional on stack.database
+## DB6. Keys
+Severity: mandatory
 
 An entity table has `id uuid DEFAULT uuidv7() NOT NULL`. The default lives in the database, so inserts stay clustered by time. The application mints the id only when the row must exist before the insert returns.
 
@@ -99,8 +99,8 @@ A table whose natural key is complete, non-null, and stable uses that key and ha
 
 A dimension referenced by the largest tables, or an append-only sequence such as a change feed, may use `bigint GENERATED BY DEFAULT AS IDENTITY`. `BY DEFAULT` lets a copy keep the id. An ordinary insert omits it. The table comment says why a uuid was not used, and the migration records the measurement when the reason is row width.
 
-## D7. Constraint and index names
-Severity: conditional on stack.database
+## DB7. Constraint and index names
+Severity: mandatory
 
 Every constraint and index has an explicit name. The revision that creates the table declares every constraint inside `CREATE TABLE`. A column line carries neither `PRIMARY KEY` nor `REFERENCES`. A later revision adds a constraint with `ALTER TABLE ... ADD CONSTRAINT` and the same names.
 
@@ -118,8 +118,8 @@ A constraint is a named table constraint. A name is shortened only when the full
 
 A writer that uses `ON CONFLICT ON CONSTRAINT` names a constraint that exists in the migration. A renamed constraint is a failed write the first time it runs.
 
-## D8. Types and invariants
-Severity: conditional on stack.database
+## DB8. Types and invariants
+Severity: mandatory
 
 An unknown value is `NULL`. A writer stores the source's amount, unit, and identity. A row that cannot be mapped is an error, counted and listed. It is not inserted with a filled-in identity.
 
@@ -135,8 +135,8 @@ Every foreign key is `ON UPDATE RESTRICT ON DELETE RESTRICT`. A parent that stil
 
 A rule that must hold no matter who writes is a constraint in the database. Application code detects a problem and records the evidence. A person confirms a fact the stored data cannot prove. Confirmation is a column the person sets, with its source and its time, and a `CHECK` requires all three together.
 
-## D9. Time columns and versions
-Severity: conditional on stack.database
+## DB9. Time columns and versions
+Severity: mandatory
 
 A fact read from a source has `fetched_at timestamptz NOT NULL` and no `created_at` or `updated_at`. Every update of that row is a re-read, so a second clock would repeat `fetched_at`. A line table has none of the three. Its parent carries the time.
 
@@ -165,10 +165,10 @@ A row a person entered cannot be recomputed.
 
 `audit_events` is itself append-only. Queries filter on `table_name`, `row_id`, and `acted_at`. `old_row` is the payload.
 
-A value the product computes is disposable. The row has `computed_at` and the fingerprint in D11. The table comment says the value is computed. It is not stored as a fact a source published.
+A value the product computes is disposable. The row has `computed_at` and the fingerprint in DB11. The table comment says the value is computed. It is not stored as a fact a source published.
 
-## D10. Indexes
-Severity: conditional on stack.database
+## DB10. Indexes
+Severity: mandatory
 
 An index exists for one named access path. The primary key, a unique constraint, or an exclusion constraint that already starts with those columns is that path's index. A second index on the same leading columns is not created.
 
@@ -186,8 +186,8 @@ Before an index is added, take the query from `pg_stat_statements` or from the c
 
 An index on a table that already serves traffic is created `CONCURRENTLY`, outside the migration's transaction. On an empty database the migration creates it inside the transaction.
 
-## D11. Growth
-Severity: conditional on stack.database
+## DB11. Growth
+Severity: mandatory
 
 A table that grows fastest and is read by time is range-partitioned by month on that time column. The primary key and every unique constraint include the partition key. There is no default partition. A row whose month has no partition fails the insert, so a missing month is an error. Readers query the parent table and bound the partition key in the predicate. A daily job creates the partitions for the coming months and drops month partitions that have aged out of the retention window. The same job runs `ANALYZE` on the parent, because autovacuum does not analyze a partitioned table.
 
@@ -197,8 +197,8 @@ A table that is updated constantly sets `fillfactor = 70` and `autovacuum_vacuum
 
 A derived table stores a fingerprint of the inputs it was built from. The reader uses the stored rows while the fingerprint matches and otherwise computes the same answer. The fact database does not gain a column for the derivation.
 
-## D12. Migrations
-Severity: conditional on stack.database
+## DB12. Migrations
+Severity: mandatory
 
 Alembic is the schema authority. A running application does not call `create_all`. The version table is `alembic_version_<db>` in `public`, so two chains on one server do not share `alembic_version`.
 
@@ -218,8 +218,8 @@ An ORM mapping, when the application has one, names the same tables, columns, co
 
 Autogenerate misses `NUMERIC` precision, server defaults, and check constraints. The generated file is read against this contract before it is applied. A proof on a clone is: upgrade, downgrade one step, upgrade, then `alembic check` reports no drift. A destructive proof uses a backup of that clone.
 
-## D13. Connections
-Severity: conditional on stack.database
+## DB13. Connections
+Severity: mandatory
 
 Each process uses a small pool. `(pool size + overflow) × processes` stays under `max_connections`, with headroom for the migration and an admin session. The project records the pool sizes.
 
@@ -227,17 +227,17 @@ A request path sets `statement_timeout`. A worker that runs a long read sets its
 
 Application SQL uses bound parameters and names its columns. There is no `SELECT *`, and no `INSERT` that omits its column list. A conflict target is the constraint name or the full column list. Many keys are read with `= ANY` or a join. Many rows are written with `executemany`, `unnest`, or `COPY`. A page uses a keyset, `WHERE (a, b) > (%s, %s) ORDER BY a, b LIMIT n`. A screen that needs many parents loads them in one query and groups them in the application. A page load reads stored rows. It does not call a provider, and it does not run the retention job.
 
-## D14. Comments
-Severity: conditional on stack.database
+## DB14. Comments
+Severity: mandatory
 
 Every table has `COMMENT ON TABLE`: what a row is, who writes it, and its versioning policy. A column whose meaning is not obvious from its name and type has a comment in the migration that adds it: the unit, what NULL means, and which source fills it.
 
 ## A new project's first database
 
-The scaffold is one role, one database, one schema, and `alembic_version_<db>` in `public`. Reader and requester roles, a second schema, partitions, retention, and `audit_events` arrive with the context or the table that needs them. The questions under Before a table, and D5 through D10 and D14, apply to the first table.
+The scaffold is one role, one database, one schema, and `alembic_version_<db>` in `public`. Reader and requester roles, a second schema, partitions, retention, and `audit_events` arrive with the context or the table that needs them. The questions under Before a table, and DB5 through DB10 and DB14, apply to the first table.
 
 A project with no database records that under `## Exceptions`. It does not gain an empty schema to satisfy this contract.
 
 ## Evidence
 
-Before a table: the change that added the column. D1–D4: the database list, the schemas, and the grants. D5–D10 and D14: the migration SQL. D11: the partition and retention job, and each partitioned query's predicate. D12: `alembic/env.py`, the version table, an unknown-revision refusal, and the ORM mapping when one exists. D13: pool settings, timeouts, and the SQL at the call site. A rule that passes still cites the file that shows it.
+Before a table: the change that added the column. DB1–DB4: the database list, the schemas, and the grants. DB5–DB10 and DB14: the migration SQL. DB11: the partition and retention job, and each partitioned query's predicate. DB12: `alembic/env.py`, the version table, an unknown-revision refusal, and the ORM mapping when one exists. DB13: pool settings, timeouts, and the SQL at the call site. A rule that passes still cites the file that shows it.

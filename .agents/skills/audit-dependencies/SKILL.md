@@ -1,64 +1,31 @@
 ---
 name: audit-dependencies
-description: Audits a project's libraries, dev and test tools, container images, and CI actions against the dependency standard, including staleness, conflicts, advisories, and unused packages. Use when the user asks to check, update, or tidy dependencies or packages.
+description: "Audits packages, dev tools, container images, and CI actions for outdated, vulnerable, conflicting, and unused ones. Use when the user asks what is outdated, unused, or vulnerable. To apply updates, use upgrade-dependencies."
 license: GPL-2.0
-compatibility: Cursor, Claude Code, ChatGPT Codex, and Antigravity via .agents/skills.
 metadata:
-  version: "1.0.3"
-  category: dev
-  tags: audit,dependencies,packages,supply-chain
+  version: "2.0.0"
+  category: audit
 ---
 
 # Audit dependencies
 
-The standard is `references/dependency-contract.md`. Read it before judging a manifest. Audit the project against it. Do not redesign the project. Cite the contract from `AGENTS.md`. Do not paste the rules into a second style guide or tool-specific rule file.
+The standard is `references/dependency-contract.md`. Read it first.
 
-Registry commands and floor forms are in `../new-project/references/libraries.md`. The goal is every direct dependency, runtime, dev, and test, at the newest stable release that installs together and passes the verify command.
+## Look
 
-## Inventory
+Find every manifest, lockfile, base image, and CI action. Run the verify command first: a red baseline is the first finding. Read the newest stable release of each direct dependency from its registry now, in one batch per manifest. `../new-project/references/libraries.md` has the commands. Run the ecosystem's advisory scan. Search for packages nothing imports or configures.
 
-Find every manifest and lockfile, each container base image, and each CI action. Read the declared runtime versions from the README and `compose.yaml`.
+Add one table per manifest: package, group, current, newest stable, gap (patch, minor, major), and action (upgrade, hold, replace, remove). List only packages that need an action, and give the count that do not.
 
-```text
-pyproject.toml|uv.lock|requirements
-package.json|package-lock.json|pnpm-lock|yarn.lock
-Dockerfile|compose.yaml|uses:
-overrides|resolutions|legacy-peer-deps|--force
-```
-
-1. Run the project's verify command first and record that it is green. A red baseline is reported and the audit stops there (use the debug skill).
-2. Read the newest stable release of each direct dependency from its registry now, as the libraries file describes. Never use a remembered version. When a registry cannot be read, say so and mark L2 unchecked.
-3. Run the ecosystem's advisory scan (L7), and search for unused packages (L8).
-
-Build this table and stop. Wait for approval before editing.
+## Report
 
 | Rule | Status | Evidence | Proposed change |
 |------|--------|----------|-----------------|
 
-Then add one package table per manifest:
+Try to disprove each fail before you report it, and drop what does not hold. Put the worst first. Status is pass, fail, unproven, or not applicable. Each fail gets its own row, with the file and line or the output that shows it. Passes share one closing line of rule ids. Say what you could not check.
 
-| Package | Group | Current | Newest stable | Gap | Action |
-|---------|-------|---------|---------------|-----|--------|
+Then stop and wait, unless the request already asked for fixes.
 
-`Gap` is patch, minor, major, or none. `Action` is upgrade, hold with ceiling, replace, or remove. Use the rule ids from the reference. A rule that passes still gets a row, with its evidence. A proposed change names the rule it fixes.
+## After approval
 
-## Fix the approved rows
-
-Apply approved upgrades with the upgrade-dependencies skill, in the order L4 sets. Remove only packages with the L8 evidence. Do not add `overrides`, `--force`, or a loosened constraint to make a conflict disappear.
-
-## Record the contract
-
-Follow `../new-skill/references/close.md`. Add or update this section in `AGENTS.md`. 
-```markdown
-## Dependencies
-Dependency standard: `.agents/skills/audit-dependencies/references/dependency-contract.md`
-Licence policy: <allowed licences>
-Last audit: <date>
-Exceptions:
-- <package: ceiling or hold, blocker, review date, or "None.">
-```
-
-## Verify
-
-Follow `../new-skill/references/close.md`. Run the project's verify command once after the approved edits (`make check`, or the command `AGENTS.md` names). Report the command, what it printed, the package table before and after, and the scan output.
-
+Fix the approved rows at their cause, in the project's own conventions, and nothing else. Apply upgrades with the upgrade-dependencies skill. Run the project's verify command and report what it printed. A rule the project decides not to follow becomes one line where it keeps exceptions, with the reason and a review date.

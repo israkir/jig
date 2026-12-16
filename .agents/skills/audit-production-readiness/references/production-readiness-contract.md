@@ -1,16 +1,22 @@
 # Production readiness standard
 
-This file is the standard for the ready or not-ready verdict. A project cites it from `AGENTS.md`.
+Can this service be shipped, watched, undone, and recovered? The verdict is `READY` or `NOT READY`. Any open critical finding means `NOT READY`. Scale the rest to the service: one person's tool does not need an on-call rota, and says so.
 
-Availability, latency, and error budgets stay in `../../audit-slo/references/slo-contract.md`. Deployment and rollback stay in `../../audit-deployment/references/deployment-contract.md`. Incident response stays in `../../audit-incident-readiness/references/incident-readiness-contract.md`. Backup and restore stay in `../../audit-backup-recovery/references/backup-recovery-contract.md`. Infrastructure cost stays in `../../audit-cost-efficiency/references/cost-efficiency-contract.md`. Logs, the error envelope, health, and request ids stay in `../../audit-observability/references/observability-contract.md`.
-
-Do not copy those contracts. A critical finding in one of the five operational contracts means `NOT READY`.
+Logs, health checks, and alerts follow `../../audit-observability/references/observability-contract.md`. Secrets follow `../../audit-secrets/references/secrets-contract.md`.
 
 | Id | Severity | Rule |
 |----|----------|------|
-| R1 | mandatory | The report says `READY` or `NOT READY`. `NOT READY` is required when any critical finding is open, including a critical finding from one of the five operational contracts. |
-| R2 | recommended | The report lists each of those five contracts and its open findings. A cited operational contract that was not read is a finding. |
+| OPS1 | mandatory | **Release.** The running version is known: the artifact is immutable, traceable to a commit, and shipped by one written command or button. An unknown running version is a critical finding. |
+| OPS2 | mandatory | **Rollback.** Going back restores the previous artifact with no new code, the steps have been run at least once, and a database change still works with the previous version. An untried rollback is high. A migration that blocks it is critical. |
+| OPS3 | mandatory | **Order.** When services depend on each other, the release order and the versions that work together are written down. |
+| OPS4 | conditional | **Backup.** When the service stores data that cannot be rebuilt, backups run on a schedule, leave the machine, and name their coverage and retention. No off-site copy is critical. |
+| OPS5 | conditional | **Restore.** A restore has been run on a copy, with the date, the duration, and the steps written. Never restored is critical when OPS4 applies. |
+| OPS6 | mandatory | **Detection.** A failure tells a person before a user does: the service being down, a job that stopped running, a failed backup, a disk or memory limit. An alert nobody receives is critical. |
+| OPS7 | mandatory | **Response.** A short runbook names where the logs are, how to stop or shed traffic, who decides, and where the write-up goes. |
+| OPS8 | recommended | **Objectives.** Availability and latency have a target, a percentile, a window, and an action when it is missed. The audit asks for the number and does not choose it. |
+| OPS9 | mandatory | **Limits.** Memory, connections, disk growth, and the restart policy are set from measured use, with headroom on the host. A process that restarts in a loop is critical. |
+| OPS10 | recommended | **Cost.** The main driver and the unit it scales with are named, and a recurring cost nobody can explain is a finding. |
 
 ## Evidence
 
-R1: the ready line. R2: the five operational contracts and their open findings.
+OPS1: the running image or commit and the ship command. OPS2: the last rollback and the latest migration read against the previous version. OPS3: the written order. OPS4: the schedule, the destination, and the newest backup's time and size. OPS5: the restore record. OPS6: the alert rule and the last time it reached someone. OPS7: the runbook. OPS8: the targets, or the question. OPS9: the limits against observed use, and the restart count. OPS10: the bill or the resource list.

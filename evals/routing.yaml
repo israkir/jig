@@ -1,0 +1,165 @@
+# What a person types, and the skill that should load first.
+# Word prompts the way people write: short, imprecise, typos included, no skill name.
+# `jig check` checks this file. `jig eval` asks a model to route every line.
+
+new-project:
+  - start a new app called tidepool, i want a fastapi backend and postgres
+  - this repo has only the api, add a next.js web app to it the same way
+  - set up encrypted secrets in this repo, right now everybody passes a .env around
+
+deliver-feature:
+  - yes the plan looks good, implement all of it
+  - add csv export to the orders page, same columns as the table
+  - build the waitlist we agreed on yesterday, the brief is in docs/decisions.md
+
+fix-bug:
+  - checkout returns 500 when the cart is empty
+  - test_invoice_total passes on my machine but fails one time in ten in ci
+  - Fix the top five
+  - the chart shows yesterdays price after midnight, why? fix it
+
+refactor:
+  - payments.py is 2000 lines, split it up without breaking anything
+  - rename Customer to Account everywhere
+  - there is a lot of dead code after the migration, clean it up
+
+write-tests:
+  - nothing guards the discount rounding, cover it
+  - add a test that a refund cant be bigger than the payment
+
+  - cover the case when two people book the same seat
+integrate-service:
+  - connect stripe so people can pay with card
+  - we need exchange rates, pull them from the ecb feed
+  - receive github webhooks when a pr is merged
+
+upgrade-dependencies:
+  - bump everything to latest
+  - move us to next 16
+  - add a library for parsing xlsx, pick a good one
+
+improve-performance:
+  - dashboard takes 8 seconds to open first time, make it faster
+  - why does the page poll every 2 sec, its eating the laptop
+  - the nightly import uses 6gb of ram, get that down
+
+shape-feature:
+  - should we have a mobile app?
+  - users should be able to share stuff, think like a pm and tell me what makes sense
+  - i dont like the home page, how should it be so people get the point in 10 seconds
+
+plan-roadmap:
+  - what should we work on next?
+  - is docs/roadmap.md still making sense? check each item and reorder
+  - we have 30 open ideas, which three matter this quarter
+
+record-decision:
+  - should background jobs use redis or just postgres, compare and recommend
+  - how would you design an agent that answers customer emails
+  - i want to revamp how services talk to each other, give me options before touching code
+
+review-change:
+  - look over my diff before i merge
+  - review pr 214
+  - anything wrong in the last 3 commits?
+
+verify-delivery:
+  - another agent finished this plan, check that everything is really done
+  - what is left from docs/plan-billing.md
+  - did we really implement all the steps? check the running app too
+
+investigate-production:
+  - "ALERT api container restarted 4 times in 10 min on web-2, find out why"
+  - site is slow for users since this morning, look at the server
+  - is the new release healthy on the server? check the logs
+
+audit-agent-setup:
+  - our AGENTS.md is 600 lines, what can go
+  - are claude and cursor both reading the right instructions in this repo
+  - agents keep ignoring our rules, look at how the repo is set up for them
+
+audit-ai-system:
+  - our support bot spends too many tokens and nobody knows if answers got worse, assess it
+  - can our agent loop run forever? check the tools and limits
+  - check the llm part of the app, what happens when the model is down
+
+audit-architecture:
+  - are the service boundaries any good? where is it too coupled
+  - can two workers process the same job twice
+  - assess the overall design and tell me what is over engineered
+
+audit-data:
+  - revenue on the dashboard doesnt match the bank, trace where it goes wrong
+  - are we missing prices for some days? check all sources
+  - check that the backfill filled every row and the numbers are right
+
+audit-database:
+  - which tables and columns are not used anymore
+  - is our schema ok? indexes, types, constraints
+  - look at this migration before i run it, does it lock the table
+
+audit-dependencies:
+  - which packages are out of date
+  - any known vulnerabilities in what we install
+  - do we still need all these npm packages? dont change anything yet
+
+audit-features:
+  - go through all features as a product manager and make what we have solid, nothing new
+  - does the app really do everything the readme says
+  - we show the same info on three pages, find overlaps in the product
+
+audit-integration:
+  - is our stripe webhook handler safe against duplicates
+  - check that the shipping api client still matches their current docs
+  - what happens if the sms provider times out? look at our client
+
+audit-observability:
+  - when something fails we cant tell why from the logs, check them
+  - alerts fire all day and nobody reads them, which ones are useful
+  - do we have proper health checks and request ids
+
+audit-production-readiness:
+  - can we ship this on monday? check if were ready
+  - if the disk dies tonight can we get the data back
+  - is rollback really possible with our deploy script
+
+audit-restful-api:
+  - are our endpoints consistent? status codes, naming, errors
+  - will renaming this response field break clients
+  - check the openapi spec against the routes
+
+audit-screen:
+  - open the orders page and click through everything, does it look and work right
+  - check the new settings page on mobile
+  - are the values on the profile screen the same as the api returns
+
+audit-secrets:
+  - are our api keys stored safely
+  - who can decrypt the production env file
+  - did anybody ever commit a password here
+
+audit-security:
+  - can one customer read another customers invoices
+  - try to find ways to abuse our api
+  - is the login flow secure
+
+audit-source-structure:
+  - where should the currency conversion code live
+  - is the folder layout of the backend right
+  - theres sql in some route files, are the layers ok
+
+audit-tests:
+  - our tests take 20 minutes, which ones are worthless
+  - do our tests catch real bugs or just mock everything
+  - find duplicate tests we can drop
+
+audit-web:
+  - is the app usable with keyboard and screen reader
+  - how big is our js bundle and what is in it
+  - are we fetching data the right way in the react components
+
+none:
+  - what does this regex do
+  - what time is it in tokyo when its 9 here
+  - commit and push
+  - explain how the auth middleware works

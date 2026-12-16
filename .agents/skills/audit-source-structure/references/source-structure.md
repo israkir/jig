@@ -1,9 +1,9 @@
 # Source structure
 
-This file is the source-structure standard. A new project follows it from the first module. An existing tree is audited against it. The layout is the one the Copinance family uses for a service and a library. Where the repositories disagree, the form here is the one the language or the framework specifies. A project cites this path from `AGENTS.md` and lists exceptions. Do not paste these rules into a second style guide.
+This file is the source-structure standard. A new project follows it from the first module. An existing tree is audited against it. An existing project with its own consistent, documented layout keeps it: judge it against that layout, and use this one where the project is silent.
 
-## S1. Services and libraries
-Severity: conditional on stack.language
+## SRC1. Services and libraries
+Severity: recommended
 
 Application code lives in one place.
 
@@ -20,8 +20,8 @@ A library has its own `pyproject.toml`, `src/<import_name>/`, and `tests/`. The 
 
 `infra/` holds process wiring. `docs/` holds documents. `scripts/` holds scripts. Application modules stay in `apps/` or `packages/`.
 
-## S2. Python package
-Severity: conditional on stack.language
+## SRC2. Python package
+Severity: recommended
 
 Production code lives in `src/<import_name>/`. Tests live in `tests/` next to `src/` and import the installed package.
 
@@ -39,8 +39,8 @@ An application's Alembic tree is `alembic/` beside that app's `pyproject.toml`, 
 
 Modules, functions, and variables are `snake_case`. Classes are `PascalCase`. Constants are `UPPER_SNAKE`. A repository class is `Postgres<Thing>Repository`. A use case is `<Thing>Service`.
 
-## S3. API layers
-Severity: conditional on stack.api
+## SRC3. API layers
+Severity: recommended
 
 An HTTP service has four packages under `src/app/`. Dependencies point inward.
 
@@ -76,8 +76,8 @@ A library does not gain empty layer packages. When a library has adapters, pure 
 | A setting | `config.py`, and `.env.example` when the project has one |
 | A job of this service | `application/` for the job, `infrastructure/` for its IO |
 
-## S4. Web app
-Severity: conditional on stack.web
+## SRC4. Web app
+Severity: recommended
 
 Next.js App Router. React components. Configuration stays at `apps/web/`. Application code stays in `src/`, which keeps it apart from `package.json` and `next.config`. Accessibility, fetching, client state, and performance budgets follow `../../audit-web/references/web-contract.md`.
 
@@ -100,9 +100,9 @@ Every other file is kebab-case. A component's export is `PascalCase`. A hook's e
 
 A domain that one route uses stays under that route, in `_components` and `_lib`. It moves to `src/features/<name>/` when a second route imports it. UI that a second route needs and that is not a domain moves to `src/components/`. A function that a second route needs moves to `src/lib/`.
 
-The directories directly under `src/` are `app`, `components`, `lib`, `features`, and `stores`. `features/` is present when one domain is used by more than one route. `stores/` is present when UI state is read by more than one route, and it keeps no copy of data the server already returned. Any other directory directly under `src/` is an exception in `AGENTS.md`.
+The directories directly under `src/` are `app`, `components`, `lib`, `features`, and `stores`. `features/` is present when one domain is used by more than one route. `stores/` is present when UI state is read by more than one route, and it keeps no copy of data the server already returned. Any other directory directly under `src/` needs a stated reason.
 
-Client code calls a route handler under `src/app/api`, through one module, `src/lib/api.ts`. The route handler calls the API. A component leaves `fetch` to that module.
+Client code reaches the API through one module, `src/lib/api.ts`. The starter sends browser calls to a route handler under `src/app/api`, which calls the API. A project whose browser calls the API directly documents that choice. A component leaves `fetch` to that module.
 
 A function with branches lives in `lib/` or in the route's `_lib/`, with its test beside it (`format-money.ts`, `format-money.test.ts`). The component file declares UI.
 
@@ -116,11 +116,11 @@ A function with branches lives in `lib/` or in the route's `_lib/`, with its tes
 | A domain two routes use | `src/features/<name>/` |
 | The HTTP handler the browser calls | `src/app/api/<name>/route.ts` |
 
-## S5. Tests
-Severity: conditional on stack.language
+## SRC5. Tests
+Severity: recommended
 
 Python tests are `tests/test_*.py` next to `src/`, outside the import package. TypeScript tests are `*.test.ts` beside the module they guard. An end-to-end suite is `e2e/`. Application code imports nothing from it.
 
 ## Evidence
 
-S1: the service and library directories. S2: `src/` beside `tests/`, and the import name. S3: the composition root and one route's imports. S4: the web `src/app` tree and where a change was placed. S5: the test paths.
+SRC1: the service and library directories. SRC2: `src/` beside `tests/`, and the import name. SRC3: the composition root and one route's imports. SRC4: the web `src/app` tree and where a change was placed. SRC5: the test paths.

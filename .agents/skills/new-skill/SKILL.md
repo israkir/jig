@@ -1,27 +1,26 @@
 ---
 name: new-skill
-description: Scaffolds a new skill in the jig repository from the template and its eval file. Use when the user asks to add a skill to jig.
+description: "Adds or changes a skill in the jig repository. Use when the user asks to add, merge, rename, or rewrite a jig skill."
 license: GPL-2.0
-compatibility: Cursor, Claude Code, ChatGPT Codex, and Antigravity. Invoked by name.
 metadata:
-  version: "1.2.2"
+  version: "2.0.0"
   category: repo
-  tags: skills,scaffold
-  distribute: "false"
+  internal: true
 ---
 
-# New skill
+# Add or change a skill
 
-Run `./bin/jig new <id> --category <category>`. It writes `.agents/skills/<id>/SKILL.md` from `assets/SKILL.md`, `jig.yaml` beside it, and `evals/<id>.yaml` from `assets/eval.yaml`. The eval file is the check that a request loads this skill and that a neighbouring request loads another one. Fill three `should_trigger` prompts, three `should_not_trigger` prompts, and `first_action`. `./bin/jig eval <id> --run` scores that wording against the skill descriptions.
+A skill costs tokens in every session and can make results worse. Add one only for a job that comes up again and that an agent does badly without it.
 
-The execution contract is `references/execution-contract.md`. `mode`, `mutates_files`, and `requires_approval` live in `jig.yaml`, not in frontmatter. An evidence record follows `references/evidence.md`.
+1. **Show the need.** Name two or three real requests. Try one without the skill and note what went wrong. If an existing skill covers most of it, extend that one.
+2. **Name it.** Verb and noun. The name alone has to say when to use it, because some agents list names and no descriptions. Check that it is not a built-in command of any agent.
+3. **Create it.** `./bin/jig new <id> --category <audit|build|check|plan>`.
+4. **Write it.**
+   - Description, in quotes: what it does, "Use when" in the user's own words, and the neighbour to use instead. About 250 characters.
+   - Body: the result, the steps where order matters, when to stop, and the proof. Give the reason for a rule that looks odd. Leave out what a good engineer does anyway.
+   - A standard with numbered rules goes in `references/`, one level deep, with its own prefix.
+   - Say what to do. Keep "never" for what does real damage.
+5. **Test it.** Add at least three prompts to `evals/routing.yaml`, worded as a user would type them, without the skill's name. Run `./bin/jig eval`, then use the skill on a real project and fix what it got wrong.
+6. **Finish.** Bump `metadata.version`, add the README row, and run `./bin/jig check` and `python3 -m unittest discover tests`.
 
-Then:
-
-1. Replace every `TODO` in `SKILL.md`, `jig.yaml`, and the eval file. Keep the description to what the skill does and when to use it. `jig.yaml` `version` matches `metadata.version`.
-2. Put convention tables in `references/` and cite them in backticks from `SKILL.md`.
-3. For Record and Verify, cite `references/close.md` instead of pasting a second copy. Keep only the skill's own `AGENTS.md` section body in `SKILL.md`.
-4. Add a row to the README standards table.
-5. Run `./bin/jig check` and `python3 -m unittest discover tests`.
-
-Report the commands you ran and their results.
+Removing or merging a skill follows the same end: routes, README, `AGENTS.md`, and every mention of the old name. Delete the whole folder and leave no stub: `npx skills update` offers to remove a user's copy only when the skill is gone from here. Do not give an old name to a different job, because an update would replace the old skill without a word. Run `./bin/jig link` to clear it from this machine.

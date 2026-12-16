@@ -1,50 +1,31 @@
 ---
 name: audit-secrets
-description: Audits a project's secrets against the SOPS and age standard, including the store schema, production recipients, and agent access. Use when the user asks to check, tidy, or improve secrets management.
+description: "Audits how secrets are stored, encrypted, injected, and kept from agents, against a SOPS and age standard. Use when the user asks to check secrets management, .env files, key recipients, or rotation."
 license: GPL-2.0
-compatibility: Cursor, Claude Code, ChatGPT Codex, and Antigravity via .agents/skills.
 metadata:
-  version: "1.0.3"
-  category: dev
-  tags: audit,secrets,sops,age
+  version: "2.0.0"
+  category: audit
 ---
 
 # Audit secrets
 
-The standard is `references/secrets-contract.md`. Read it before judging anything. Audit the project against it. Do not redesign the project. Do not decrypt a store, read an age key, or print a secret value.
+The standard is `references/secrets-contract.md`. Read it first. Never decrypt a store, read a private key, or print a value.
 
-## Inventory
+## Look
 
-List what exists. Open the schema, `.sops.yaml`, `AGENTS.md`, and the database URL code. Do not run `sops decrypt`, `make secrets-view`, or the export helper in front of a command.
+Read the secrets schema, `.sops.yaml`, ignore rules, the code that builds connection URLs, and how each process gets its values. Recipient lines in an encrypted file are plain text: count them and leave the rest. Search the tree and the git history for key patterns, and report only the path and the kind of secret.
 
-```text
-.sops.yaml secrets/ infra/secrets/ .env .env.example .gitignore
-AGENTS.md Makefile apps/api/src/app/infrastructure/db.py
-```
+A project on another secret manager is judged on the same outcomes: encrypted, least access, separate production, not readable by agents.
 
-Recipient lines inside an `*.enc.yaml` are plaintext metadata. Count those. Do not decrypt the values above them.
-
-Build this table and stop. Wait for approval before editing.
+## Report
 
 | Rule | Status | Evidence | Proposed change |
 |------|--------|----------|-----------------|
 
-Use the rule ids from the reference. A rule that passes still gets a row, with its evidence. A proposed change names the rule it fixes. A project that has no secrets to keep records that under `## Exceptions` instead of gaining an empty store.
+Try to disprove each fail before you report it, and drop what does not hold. Put the worst first. Status is pass, fail, unproven, or not applicable. Each fail gets its own row, with the file and line or the output that shows it. Passes share one closing line of rule ids. Say what you could not check.
 
-## Fix the approved rows
+Then stop and wait, unless the request already asked for fixes.
 
-Edit only the rows the user approved, in the order the reference lists the rules. Keep the schema as the one list of names. Do not write a secret into a file that is committed decrypted.
+## After approval
 
-## Record the contract
-
-Follow `../new-skill/references/close.md`. Add or update this line under `## Verify` in `AGENTS.md`. 
-```markdown
-Secrets: `.agents/skills/audit-secrets/references/secrets-contract.md`
-```
-
-A deploy that cannot follow a rule yet is one line under `## Exceptions`.
-
-## Verify
-
-Follow `../new-skill/references/close.md`. Run `make check` after the approved edits. Report the command and what it printed. The check fails on a plaintext value in a committed store and on an age private key in the tree.
-
+Fix the approved rows at their cause, in the project's own conventions, and nothing else. The user rotates an exposed secret. You do not. Run the project's verify command and report what it printed. A rule the project decides not to follow becomes one line where it keeps exceptions, with the reason and a review date.

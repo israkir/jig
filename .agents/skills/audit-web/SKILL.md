@@ -1,63 +1,31 @@
 ---
 name: audit-web
-description: Audits a web app against the web standard for accessibility, state and data fetching, and performance budgets, and waits before editing. Use when the user asks to check, tidy, or improve a Next.js or browser UI for a11y, fetching, client state, or performance.
+description: "Audits web app source and builds for accessibility, data fetching, client state, bundle size, and Core Web Vitals. Use when the user asks about a11y, React or Next.js data fetching, or front-end performance budgets. For how a live page looks and behaves, use audit-screen."
 license: GPL-2.0
-compatibility: Cursor, Claude Code, ChatGPT Codex, and Antigravity via .agents/skills.
 metadata:
-  version: "1.1.0"
-  category: dev
-  tags: audit,web,accessibility,performance,nextjs,react
+  version: "2.0.0"
+  category: audit
 ---
 
 # Audit the web app
 
-The standard is `references/web-contract.md`. Read it before judging a page. Audit the project against it. Do not redesign the project. Cite the contract from `AGENTS.md`. Do not paste the rules into a second style guide or tool-specific rule file.
+The standard is `references/web-contract.md`. Read it first. A slow page whose cause is unknown is the improve-performance skill.
 
-Where files live follows `../audit-source-structure/references/source-structure.md`. Auth and browser security follow `../audit-security/references/security-contract.md`.
+## Look
 
-## Inventory
+List the routes, client components, the fetch module, caches, and stores. Take one list route and one detail route and follow the data from the server to the screen. With the app running, use both by keyboard only and read the accessibility tree. Build for production locally, then record bundle sizes and measure against the budgets.
 
-Locate the web root (`apps/web` or the path `AGENTS.md` names). List the routes under `src/app`, the `"use client"` files, the fetch module, and any `stores/`.
+A failing accessibility row says what a person cannot do. A failing performance row gives the budget and the measured value.
 
-```text
-apps/web/src/app|page.tsx|layout.tsx|"use client"
-src/lib/api|fetch\(|useEffect\(|useSWR|useQuery
-stores/|createContext|zustand|alt=|aria-|tabIndex
-next/image|font|loading.tsx|error.tsx|Suspense
-```
-
-Open one list route and one detail route. Follow data from the server component or route handler into the UI. Keyboard-tab the same routes in the local app when it is running; if it is not, say so and judge from the markup.
-
-Build this table and stop. Wait for approval before editing.
+## Report
 
 | Rule | Status | Evidence | Proposed change |
 |------|--------|----------|-----------------|
 
-Use the rule ids from the reference. A rule that passes still gets a row, with its file and line. A failing accessibility row names the control and what a keyboard or screen-reader user cannot do. A failing performance row names the budget and the measured value. A proposed change names the rule it fixes.
+Try to disprove each fail before you report it, and drop what does not hold. Put the worst first. Status is pass, fail, unproven, or not applicable. Each fail gets its own row, with the file and line or the output that shows it. Passes share one closing line of rule ids. Say what you could not check.
 
-A project with no web app records that under `## Exceptions`.
+Then stop and wait, unless the request already asked for fixes.
 
-## Fix the approved rows
+## After approval
 
-Edit only the rows the user approved, in the order the reference lists the rules. Prefer a server component and a smaller client leaf over moving more code to the client. Do not disable a lint rule, drop a budget, or add an `eslint-disable` to make a failure disappear.
-
-A structural move of modules is a refactor: use the refactor skill so behaviour stays the same. A product change to what the page does is the shape-feature skill.
-
-## Record the contract
-
-Follow `../new-skill/references/close.md`. Add or update this section in `AGENTS.md`.
-
-```markdown
-## Web
-Web standard: `.agents/skills/audit-web/references/web-contract.md`
-Root: <apps/web, or path>
-Fetch module: <src/lib/api.ts, or name>
-Budgets: LCP <ms>, INP <ms>, CLS <n>, largest-route JS <kB gzipped>
-Exceptions:
-- <one line each, with a review date, or "None.">
-```
-
-## Verify
-
-Follow `../new-skill/references/close.md`. Run the project's verify command once after the approved edits (`make check`, or the command `AGENTS.md` names). When a performance row was approved, rebuild the web app for production locally and report the measured budgets. Report the commands and what they printed.
-
+Fix the approved rows at their cause, in the project's own conventions, and nothing else. Do not disable a lint rule or raise a budget to get green. Run the project's verify command and report what it printed. A rule the project decides not to follow becomes one line where it keeps exceptions, with the reason and a review date.

@@ -1,26 +1,21 @@
 # Agent setup standard
 
-One source of truth per fact. Short files. A command the agent can run to know whether it is done. V1 applies when the profile stack `build` is `make`. V2 applies when `ci` is `github-actions`.
+What an agent loads every session should be short, true, and impossible to find by reading the code. Everything else is loaded when needed, or enforced by a tool.
 
 | Id | Severity | Rule |
 |----|----------|------|
-| A1 | recommended | `AGENTS.md` exists at the root and is the canonical instruction file. Aim for under 150 lines. |
-| A2 | recommended | `AGENTS.md` has Commands, Verify, Conventions, and Exceptions sections. Exceptions says `None.` when empty. |
-| A3 | recommended | `CLAUDE.md` contains only `@AGENTS.md`. |
-| A4 | recommended | No second copy of the rules in `.cursor/rules`, `GEMINI.md`, `.codex`, or another tool-specific file. |
-| A5 | recommended | Skills live in `.agents/skills/<id>/SKILL.md`. `.claude/skills` is one symlink to that directory. |
-| A6 | recommended | Every skill description says what it does and when to use it, in the third person. `SKILL.md` stays under 500 lines. Detail goes in `references/` or `assets/`. |
-| A7 | recommended | A skill with side effects (commit, push, deploy, delete) is explicit-invoke only: `disable-model-invocation: true` and `agents/openai.yaml` with `allow_implicit_invocation: false`. |
-| V1 | conditional | One command verifies the whole project (`make check`). `AGENTS.md` tells the agent to run it after every change and before it reports done. |
-| V2 | conditional | `.github/workflows/check.yml` runs the verify command and adds no other lint or test. The agent and CI cannot disagree. |
-| V3 | recommended | The command exits non-zero on failure and prints what failed. No interactive prompts. |
-| G1 | mandatory | Commit, push, PR, deploy, and delete happen only when the user asks. |
-| G2 | mandatory | No secrets in the tree. `.env` is ignored and `.env.example` is committed. |
-| A8 | recommended | Every exception and deferral has one line in the form `<what>: <reason>, review <date>`, under `## Exceptions` or in the section of the standard it departs from. A workaround line starts with `WORKAROUND` and names the root cause left in place and the real fix. A dated decision or a rejected idea goes in `docs/decisions.md`, not in `AGENTS.md`. |
-| A9 | recommended | `AGENTS.md` has a Skills section that maps each situation the project meets to one skill: a feature, a design choice before a large change, a failure (including a failing test), a restructure, a test change, a vendor call, a package change, a review before merge, and an audit. Each concrete name is a directory in `.agents/skills`. The audit row may name the `audit-*` skill for that subject. The section names skills and does not copy their rules. |
-| P1 | recommended | Multi-file work starts with a short plan the user can approve. Independent tasks may run in parallel. |
-| P2 | recommended | Permission allowlists and format-on-save hooks are a per-tool setting. `AGENTS.md` names them. The shared tree holds no tool-specific copy. |
+| AGT1 | mandatory | `AGENTS.md` at the root is the one shared instruction file: what the project is, commands, the verify command, boundaries, and exceptions. Under 150 lines. Rules for one area live in an `AGENTS.md` in that directory. |
+| AGT2 | mandatory | Every line is true today and earns its place. A wrong command, a dead link, a rule a linter already enforces, and a description of the file tree are removed. |
+| AGT3 | mandatory | `CLAUDE.md` imports `@AGENTS.md`. It may add notes that apply only to Claude Code, such as hooks or launch settings. No rule is copied into `.cursor/rules`, `GEMINI.md`, or another provider file. |
+| AGT4 | mandatory | One command verifies the project, exits non-zero on failure, says what failed, and asks nothing. CI runs the same command. A full run that is slow has a fast subset for use while working. |
+| AGT5 | mandatory | What must never happen is enforced by a hook, a permission rule, or CI, not only asked for: protected files, secrets, applied migrations. A rule agents keep breaking moves here. |
+| AGT6 | mandatory | Commit, push, deploy, and delete happen only when the user asks. No secret is in the tree or in an agent's reach. |
+| AGT7 | recommended | Project skills live in `.agents/skills/<name>/SKILL.md`, and `.claude/skills` points there. Each holds a procedure this project repeats, with a description that says what it does and when to use it. |
+| AGT8 | recommended | Names are distinct. Two skills that answer the same request, and a project skill with the same name as a personal one (Claude Code loads the personal one), are findings. |
+| AGT9 | recommended | A skill with side effects is run only when named: `disable-model-invocation: true`, and `allow_implicit_invocation: false` in `agents/openai.yaml` for Codex. |
+| AGT10 | recommended | The app can be started and checked by an agent: a documented dev command, seed or sample data, and a test account that is not a person's. |
+| AGT11 | recommended | A correction the user has made twice becomes one line here, a skill, or a hook. A decision goes in `docs/decisions.md`. An exception has a reason and a review date. |
 
 ## Evidence
 
-A1 and A2: line count and headings. A3 and A4: file contents and the tree listing. A5 and A7: `jig doctor` and frontmatter. A6: the description and the line count of each `SKILL.md`. A9: the Skills section and a listing of `.agents/skills`. A8: each exception line has a reason and a review date, and each `WORKAROUND` line names its real fix. V1 to V3: run the command and read the exit code. V2: `.github/workflows/check.yml` contains that command and no further lint or test step. G1: the line that commit, push, PR, deploy, and delete happen only when asked. G2: `.gitignore` ignores `.env` and `.env.example` is committed. P1: the plan before a multi-file change. P2: the per-tool settings named in `AGENTS.md`.
+AGT1: the line count. AGT2: each command run, each link followed. AGT3: the provider files. AGT4: the command, its exit code, and the CI step. AGT5: the hook or rule for each "never". AGT6: the ignore rules and permissions. AGT7 to AGT9: the skill list, names compared with the user's own skills. AGT10: the app started from the documented steps. AGT11: the last few corrections found in the history or given by the user.
