@@ -1,21 +1,25 @@
 ---
 name: audit-agent-setup
-description: "Audits how a repository is set up for coding agents: AGENTS.md, provider files, skills, hooks, and the verify command. Use when the user asks to check, shorten, or improve agent instructions or agent setup."
+description: "Audits how a repository is set up for coding agents, so Claude Code, Codex, Cursor, and Antigravity all behave alike: AGENTS.md, working rules, skills, hooks, verify command. Use when the user asks to check, shorten, create, or improve agent instructions."
 license: GPL-2.0
 metadata:
-  version: "2.0.0"
+  version: "2.1.0"
   category: audit
 ---
 
 # Audit the agent setup
 
-The standard is `references/agent-setup-rules.md`. Read it first. The aim is less text that is all true, not more rules.
+The standard is `references/agent-setup-rules.md`. Read it first. The aim is less text that is all true, not more rules, and the same behaviour in every agent.
 
 ## Look
 
 Read the root and nested `AGENTS.md`, `CLAUDE.md`, provider folders (`.claude`, `.cursor`, `.codex`, `.gemini`), `.agents/skills`, the hooks, and the CI workflow. Then test what they claim: run each documented command that is safe to run, follow each link, and run the verify command once. Compare project skill names with the user's own skills (`~/.claude/skills`, `~/.agents/skills`).
 
 For each line of `AGENTS.md`, ask whether an agent would go wrong without it. If not, propose removing it.
+
+Then ask what each agent the team uses would do here. `references/agent-setup-rules.md` lists what each one reads and ignores. A rule that only one of them can see is a finding.
+
+When there is no `AGENTS.md`, propose one: what the project is, the commands you ran and saw work, the verify command, the boundaries, and the section in `assets/working-agreement.md`. When there is one, propose that section only if it says nothing about how to work, and merge it with what is there.
 
 ## Report
 
@@ -28,4 +32,4 @@ Then stop and wait, unless the request already asked for fixes.
 
 ## After approval
 
-Fix the approved rows at their cause, in the project's own conventions, and nothing else. Prefer deleting a duplicate over adding a file. Run the project's verify command and report what it printed. A rule the project decides not to follow becomes one line where it keeps exceptions, with the reason and a review date.
+Fix the approved rows at their cause, in the project's own conventions, and nothing else. Prefer deleting a duplicate over adding a file. Run the project's verify command and report what it printed. When the project decides not to follow a rule and already keeps exceptions, add one line there with the reason and a review date. Do not start a new file for it.

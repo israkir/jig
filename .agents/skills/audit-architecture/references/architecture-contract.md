@@ -1,6 +1,6 @@
 # Architecture standard
 
-Does the code still match the decisions, are the boundaries real, and does it behave under concurrency and failure? Read the decision log first. A rule that does not fit the system (one process, no queue) is not applicable, and the report says why.
+Does the code still match the decisions, are the boundaries real, and does it behave under concurrency and failure? Read the recorded decisions first, in a log, the docs, or the commit history. A missing log is not a finding. A rule that does not fit the system (one process, no queue) is not applicable, and the report says why.
 
 | Id | Severity | Rule |
 |----|----------|------|

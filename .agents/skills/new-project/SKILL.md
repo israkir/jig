@@ -3,7 +3,7 @@ name: new-project
 description: "Scaffolds a working API, web app, Postgres database, or encrypted secrets with one verify command and CI. Use when the user asks to start a project or add one of those parts to a repository."
 license: GPL-2.0
 metadata:
-  version: "2.0.0"
+  version: "2.1.0"
   category: build
 ---
 
@@ -36,7 +36,7 @@ The repository has none of these surfaces yet.
 1. Copy the files for each chosen surface from `assets/`. The map is in `references/layout.md`. When the API or the web surface is included, follow the source-structure standard that `references/layout.md` cites. When the database surface is included, follow the database standard that `references/layout.md` cites.
 2. Replace `{{slug}}`, `{{db}}`, and `{{title}}` in every copied file.
 3. Copy `assets/Makefile` to `Makefile`. Remove every target the project does not have, using the trim list in `references/makefile.md`.
-4. Write `AGENTS.md` from `assets/AGENTS.md` and `CLAUDE.md` from `assets/CLAUDE.md`. Replace `{{surfaces}}` with the chosen surfaces. Keep the Commands, Verify, Conventions, Rules, and Exceptions sections.
+4. Write `AGENTS.md` from `assets/AGENTS.md` and `CLAUDE.md` from `assets/CLAUDE.md`. Replace `{{surfaces}}` with the chosen surfaces. Put the section from `../audit-agent-setup/assets/working-agreement.md` in place of `{{working_agreement}}`, so every agent works the same way. Keep the Commands, Verify, How to work, Conventions, Rules, and Exceptions sections.
 5. Copy `assets/gitignore` to `.gitignore` and `assets/README.md` to `README.md`.
 6. When the API, the web app, or secrets is included, copy `assets/github/workflows/check.yml` to `.github/workflows/check.yml`.
 7. `chmod +x postgres/initdb/00-init-database.sh` when the database surface is included.

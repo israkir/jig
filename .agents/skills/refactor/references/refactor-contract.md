@@ -1,8 +1,6 @@
 # Refactoring standard
 
-This file is the standard an agent follows when it changes the structure of code without changing what the code does.
-
-Where code belongs follows `../../audit-source-structure/references/source-structure.md`. Tests follow `../../audit-tests/references/testing-contract.md`. This file does not repeat either.
+Where code belongs follows `../../audit-architecture/references/source-structure.md`. Tests follow `../../audit-tests/references/testing-contract.md`.
 
 Behaviour is what a caller can observe: return values, errors, side effects, ordering, public names, routes, schemas, messages, and config keys. A refactor changes none of them.
 

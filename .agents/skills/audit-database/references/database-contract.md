@@ -1,6 +1,6 @@
 # Database standard
 
-This file is the database standard. A new project follows it from the first table. An existing database is audited against it. It is Postgres practice: one database per owner, schema-qualified names, and an index only for a measured access path. An existing project with its own written schema standard is judged against that one first, and against this one where it is silent.
+A new project follows it from the first table. An existing database is audited against it. It is Postgres practice: one database per owner, schema-qualified names, and an index only for a measured access path. An existing project with its own written schema standard is judged against that one first, and against this one where it is silent.
 
 Postgres 18. Names are unquoted snake_case, so they fold to lower case. An identifier stays within 63 characters. A name that would be longer keeps a shorter spelling that still starts with its prefix and the table.
 
@@ -236,7 +236,7 @@ Every table has `COMMENT ON TABLE`: what a row is, who writes it, and its versio
 
 The scaffold is one role, one database, one schema, and `alembic_version_<db>` in `public`. Reader and requester roles, a second schema, partitions, retention, and `audit_events` arrive with the context or the table that needs them. The questions under Before a table, and DB5 through DB10 and DB14, apply to the first table.
 
-A project with no database records that under `## Exceptions`. It does not gain an empty schema to satisfy this contract.
+A project with no database is not applicable. It does not gain an empty schema to satisfy this contract.
 
 ## Evidence
 

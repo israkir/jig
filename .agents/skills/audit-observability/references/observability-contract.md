@@ -1,8 +1,6 @@
 # Observability standard
 
-This file is the standard for structured logs, the error envelope, health checks, and request ids.
-
-Debug depends on this evidence. Secrets stay out of logs per `../../audit-secrets/references/secrets-contract.md`. Browser and API security stay in `../../audit-security/references/security-contract.md`. This file does not repeat either.
+Secrets stay out of logs per `../../audit-security/references/secrets-contract.md`. Browser and API security stay in `../../audit-security/references/security-contract.md`.
 
 | Id | Severity | Rule |
 |----|----------|------|

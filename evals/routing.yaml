@@ -10,13 +10,24 @@ new-project:
 deliver-feature:
   - yes the plan looks good, implement all of it
   - add csv export to the orders page, same columns as the table
-  - build the waitlist we agreed on yesterday, the brief is in docs/decisions.md
+  - build the waitlist we agreed on yesterday, the brief is in the issue
 
 fix-bug:
   - checkout returns 500 when the cart is empty
   - test_invoice_total passes on my machine but fails one time in ten in ci
   - Fix the top five
   - the chart shows yesterdays price after midnight, why? fix it
+
+simplify-change:
+  - that works but its way too much code for what it does, tighten what you just wrote
+  - polish my uncommitted changes, reuse helpers we already have
+  - clean up the code on this branch before i open the pr
+
+commit:
+  - save my work in git and push it
+  - open a pr for this branch
+  - squash the last 4 into one
+  - write me the pr description for this branch, dont open it
 
 refactor:
   - payments.py is 2000 lines, split it up without breaking anything
@@ -26,8 +37,8 @@ refactor:
 write-tests:
   - nothing guards the discount rounding, cover it
   - add a test that a refund cant be bigger than the payment
-
   - cover the case when two people book the same seat
+
 integrate-service:
   - connect stripe so people can pay with card
   - we need exchange rates, pull them from the ecb feed
@@ -53,7 +64,7 @@ plan-roadmap:
   - is docs/roadmap.md still making sense? check each item and reorder
   - we have 30 open ideas, which three matter this quarter
 
-record-decision:
+compare-designs:
   - should background jobs use redis or just postgres, compare and recommend
   - how would you design an agent that answers customer emails
   - i want to revamp how services talk to each other, give me options before touching code
@@ -67,6 +78,7 @@ verify-delivery:
   - another agent finished this plan, check that everything is really done
   - what is left from docs/plan-billing.md
   - did we really implement all the steps? check the running app too
+  - start the app and show me the change you made really works
 
 investigate-production:
   - "ALERT api container restarted 4 times in 10 min on web-2, find out why"
@@ -77,6 +89,7 @@ audit-agent-setup:
   - our AGENTS.md is 600 lines, what can go
   - are claude and cursor both reading the right instructions in this repo
   - agents keep ignoring our rules, look at how the repo is set up for them
+  - i use cursor at home and codex at work, make them act the same in this repo
 
 audit-ai-system:
   - our support bot spends too many tokens and nobody knows if answers got worse, assess it
@@ -84,6 +97,9 @@ audit-ai-system:
   - check the llm part of the app, what happens when the model is down
 
 audit-architecture:
+  - where should the currency conversion code live
+  - is the folder layout of the backend right
+  - theres sql in some route files, are the layers ok
   - are the service boundaries any good? where is it too coupled
   - can two workers process the same job twice
   - assess the overall design and tell me what is over engineered
@@ -108,6 +124,14 @@ audit-features:
   - does the app really do everything the readme says
   - we show the same info on three pages, find overlaps in the product
 
+audit-frontend:
+  - open the orders page and click through everything, does it look and work right
+  - check the new settings page on mobile
+  - are the values on the profile screen the same as the api returns
+  - is the app usable with keyboard and screen reader
+  - how big is our js bundle and what is in it
+  - are we fetching data the right way in the react components
+
 audit-integration:
   - is our stripe webhook handler safe against duplicates
   - check that the shipping api client still matches their current docs
@@ -128,38 +152,20 @@ audit-restful-api:
   - will renaming this response field break clients
   - check the openapi spec against the routes
 
-audit-screen:
-  - open the orders page and click through everything, does it look and work right
-  - check the new settings page on mobile
-  - are the values on the profile screen the same as the api returns
-
-audit-secrets:
+audit-security:
   - are our api keys stored safely
   - who can decrypt the production env file
   - did anybody ever commit a password here
-
-audit-security:
   - can one customer read another customers invoices
   - try to find ways to abuse our api
   - is the login flow secure
-
-audit-source-structure:
-  - where should the currency conversion code live
-  - is the folder layout of the backend right
-  - theres sql in some route files, are the layers ok
 
 audit-tests:
   - our tests take 20 minutes, which ones are worthless
   - do our tests catch real bugs or just mock everything
   - find duplicate tests we can drop
 
-audit-web:
-  - is the app usable with keyboard and screen reader
-  - how big is our js bundle and what is in it
-  - are we fetching data the right way in the react components
-
 none:
   - what does this regex do
   - what time is it in tokyo when its 9 here
-  - commit and push
   - explain how the auth middleware works

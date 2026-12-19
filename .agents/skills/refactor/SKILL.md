@@ -1,9 +1,9 @@
 ---
 name: refactor
-description: "Restructures code without changing behaviour, in small steps that each stay green. Use when the user asks to refactor, clean up, rename, extract, move, simplify, or remove dead code."
+description: "Restructures existing code without changing behaviour, in small steps that each stay green. Use when the user asks to refactor, split, rename, extract, move, or remove dead code. To tidy a change just made, use simplify-change."
 license: GPL-2.0
 metadata:
-  version: "2.0.0"
+  version: "2.1.0"
   category: build
 ---
 
@@ -13,7 +13,7 @@ The standard is `references/refactor-contract.md`. Read it before moving code. N
 
 1. **Goal (REF1).** One line: what is wrong with the shape and what it becomes, plus the files in scope. For a vague request, propose this and wait.
 2. **Pin (REF2).** Run the verify command. It must be green, otherwise use the fix-bug skill. Where no test would notice a change, add one that records today's real output.
-3. **Move (REF4, REF6).** One named move at a time, then the fastest check that covers it. Revert a step that goes red. Place code where the project's own structure says, or `../audit-source-structure/references/source-structure.md` where it is silent.
+3. **Move (REF4, REF6).** One named move at a time, then the fastest check that covers it. Revert a step that goes red. Place code where the project's own structure says, or `../audit-architecture/references/source-structure.md` where it is silent.
 4. **Hold the line (REF3, REF5, REF7).** No fix, feature, upgrade, or public rename in the same change. No test edited to pass. Report bugs you find.
 5. **Remove (REF8).** Delete dead code only with evidence that nothing reaches it, including other repositories and lookups by name.
 6. **Finish.** Run the verify command again.

@@ -1,7 +1,5 @@
 # Change review standard
 
-This file is the standard an agent follows when it reviews a change before it lands.
-
 A review is a set of findings, each backed by evidence. An opinion without a failing input, a broken rule, or a missing check is not a finding.
 
 | Id | Severity | Rule |
@@ -16,8 +14,8 @@ A review is a set of findings, each backed by evidence. An opinion without a fai
 | REV8 | mandatory | Dependencies and generated files: a new or bumped dependency is justified and pinned, and its changelog is read. Lockfiles and generated files change only with their source. |
 | REV9 | mandatory | Nothing is left behind: debug prints, commented-out code, scratch files, unrelated reformatting, and TODOs with no owner or place to track them. |
 | REV10 | mandatory | Run the project's verify command. Report what it printed. A review that did not run it says so and does not approve. |
-| REV11 | mandatory | Findings are ranked: `blocker` (wrong, unsafe, or breaks a rule), `should-fix` (real but not breaking), `nit` (optional, at most three). Each finding gives the file and line, the evidence, the rule or scenario, and the smallest change that resolves it. |
-| REV12 | mandatory | The verdict is `approve`, `approve with nits`, or `changes requested`. Any blocker means `changes requested`. Say what you did not review or could not verify. A clean review lists what was checked, not only that nothing was found. |
+| REV11 | mandatory | Findings are ranked: must fix (wrong, unsafe, or breaks a rule), should fix (real but not breaking), nit (optional, at most three). Each finding gives the file and line, the evidence, the rule or scenario, and the smallest change that resolves it. |
+| REV12 | mandatory | The verdict is `approve`, `approve with nits`, or `changes requested`. Anything that must be fixed means `changes requested`. Say what you did not review or could not verify. A clean review lists what was checked, not only that nothing was found. |
 | REV13 | mandatory | The reviewer does not edit the change unasked. It reports. Fixes are applied only when the user asks, one finding at a time, in the author's style. |
 
 ## Evidence

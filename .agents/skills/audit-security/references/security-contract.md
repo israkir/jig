@@ -1,8 +1,6 @@
 # Application security standard
 
-This file is the standard for the security of an application's own code.
-
-Secrets storage follows `../../audit-secrets/references/secrets-contract.md`. A vendor's webhook signature follows `../../audit-integration/references/service-contract.md`. This file does not repeat either.
+Secrets storage follows `secrets-contract.md`. A vendor's webhook signature follows `../../audit-integration/references/service-contract.md`.
 
 SEC8 applies when the application serves a browser. A trust boundary is any place data or a caller crosses into the application: an HTTP route, a webhook, a queue message, a file upload, a CLI argument, a database row another system wrote, and the output of a model. Everything that crosses one is untrusted until checked.
 
@@ -28,4 +26,4 @@ SEC1: the list of boundaries and roles, and where each is declared. SEC2 and SEC
 
 An evidence line names the file and line. It never prints a secret or personal data.
 
-A project with no network boundary (a library or a local CLI) records that under `## Exceptions` and applies SEC4, SEC5, SEC10, and SEC13 only.
+A project with no network boundary (a library or a local CLI) applies SEC4, SEC5, SEC10, and SEC13 only.

@@ -1,8 +1,8 @@
 # Production readiness standard
 
-Can this service be shipped, watched, undone, and recovered? The verdict is `READY` or `NOT READY`. Any open critical finding means `NOT READY`. Scale the rest to the service: one person's tool does not need an on-call rota, and says so.
+Can this service be shipped, watched, undone, and recovered? The verdict is `READY` or `NOT READY`. A finding a rule below calls critical means `NOT READY` while it is open. Scale the rest to the service: one person's tool does not need an on-call rota, and says so.
 
-Logs, health checks, and alerts follow `../../audit-observability/references/observability-contract.md`. Secrets follow `../../audit-secrets/references/secrets-contract.md`.
+Logs, health checks, and alerts follow `../../audit-observability/references/observability-contract.md`. Secrets follow `../../audit-security/references/secrets-contract.md`.
 
 | Id | Severity | Rule |
 |----|----------|------|

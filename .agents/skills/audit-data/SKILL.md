@@ -3,13 +3,13 @@ name: audit-data
 description: "Traces figures from source to storage to API to screen and checks that they are correct, complete, fresh, and honest about gaps. Use when the user says a number looks wrong, data is missing or stale, or asks to check a data pipeline, sync, or backfill."
 license: GPL-2.0
 metadata:
-  version: "2.0.0"
+  version: "2.1.0"
   category: audit
 ---
 
 # Audit data correctness
 
-The standard is `references/data-contract.md`. Read it first. Table design is `audit-database`. A screen's layout and behaviour is `audit-screen`.
+The standard is `references/data-contract.md`. Read it first. Table design is `audit-database`. A screen's layout and behaviour is `audit-frontend`.
 
 ## Look
 
@@ -32,4 +32,4 @@ Then stop and wait, unless the request already asked for fixes.
 
 ## After approval
 
-Fix the approved rows at their cause, in the project's own conventions, and nothing else. Repair stored rows with a repeatable backfill, tried on a copy first, and report counts before and after. Add a check that would have caught it. Run the project's verify command and report what it printed. A rule the project decides not to follow becomes one line where it keeps exceptions, with the reason and a review date.
+Fix the approved rows at their cause, in the project's own conventions, and nothing else. Repair stored rows with a repeatable backfill, tried on a copy first, and report counts before and after. Add a check that would have caught it. Run the project's verify command and report what it printed. When the project decides not to follow a rule and already keeps exceptions, add one line there with the reason and a review date. Do not start a new file for it.

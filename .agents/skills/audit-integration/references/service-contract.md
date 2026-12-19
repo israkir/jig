@@ -1,7 +1,5 @@
 # Third-party service standard
 
-This file is the standard for calling a vendor from application code.
-
 The official reference is the vendor's documentation for the version the code calls: the versioned guide, the changelog, and the API or SDK reference that vendor publishes. The pinned version is the SDK version in the manifest, or the API version the request sends when there is no SDK.
 
 | Id | Severity | Rule |
@@ -20,4 +18,4 @@ The official reference is the vendor's documentation for the version the code ca
 
 INT1: the docs URL and the version in the project's docs, matched to the manifest pin. INT2 and INT3: the redacted exchange, or the recorded reason, and the client that sends that shape. INT4: one dependency and one client module. INT5: the secrets schema section, with no value printed. INT6: the idempotency header and the signature check on the webhook route. INT7: the timeout and the error mapping. INT8: the fixture and the absence of a vendor host in the default test run. INT9: the documented vendor entry.
 
-A vendor with no sandbox records that under `## Exceptions` and uses a fixture the vendor publishes for the pinned version.
+A vendor with no sandbox uses a fixture the vendor publishes for the pinned version.

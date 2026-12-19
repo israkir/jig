@@ -31,10 +31,22 @@ ALLOWED_KEYS = {
     "description",
     "license",
     "metadata",
-    "allowed-tools",
-    "disable-model-invocation",
 }
 MAX_SKILL_LINES = 500
+# Antigravity cuts a preloaded SKILL.md at 24,000 bytes, and one file read at
+# 800 lines or 46,080 bytes. The other agents allow more.
+MAX_SKILL_BYTES = 24000
+MAX_READ_LINES = 800
+MAX_READ_BYTES = 46080
+# Syntax or tool names that only one product understands. The others show them as text.
+PRODUCT_ONLY = {
+    "an argument placeholder": re.compile(r"\$ARGUMENTS\b|\$\{(?:CLAUDE|CODEX|CURSOR|GEMINI)_\w+\}"),
+    "an inline command": re.compile(r"(?m)(?:^|\s)!`[^`]+`"),
+    "one product's tool": re.compile(
+        r"\b(?:TodoWrite|AskUserQuestion|ExitPlanMode|WebFetch|WebSearch|apply_patch|update_plan|"
+        r"codebase_search|run_terminal_cmd|run_command|view_file)\b"
+    ),
+}
 COPY_MARKER = ".jig-copy"
 DESCRIPTION_RE = re.compile(r"\bUse (?:only )?when\b")
 DRY_RUN = False
@@ -371,25 +383,14 @@ def link_same_tree(source: Path, dest: Path, skills: list[Skill]) -> None:
     die([f"{dest} exists and is not a directory."])
 
 
-def remove_legacy(home: Path) -> None:
-    """Drop the second Antigravity copy that earlier versions linked."""
-    old = home / ".gemini" / "config" / "skills"
-    if old.is_symlink():
-        if points_to(old, home / ".agents" / "skills"):
-            remove_link(old)
-        return
-    remove_stale(old, set())
-
-
 def cmd_link() -> None:
     selected = [skill for skill in require_skills() if skill.distributed]
     home = Path.home()
     agents_skills = home / ".agents" / "skills"
     link_into(agents_skills, selected)
     # Claude Code reads ~/.claude/skills. Codex, Cursor, and Antigravity read
-    # ~/.agents/skills. Links an older jig left for Antigravity repeat them.
+    # ~/.agents/skills.
     link_same_tree(agents_skills, home / ".claude" / "skills", selected)
-    remove_legacy(home)
     print()
     print(f"Ready. {len(selected)} skills on this machine now follow this checkout.")
 
@@ -410,33 +411,14 @@ def require_project(target: str) -> Path:
     return project
 
 
-def remove_project_links(project: Path) -> None:
-    """Undo what `jig link <project>` made before it was retired."""
-    agents, claude = project_locations(project)
-    if claude.is_symlink() and points_to(claude, agents):
-        own = [child for child in agents.iterdir() if not owned_by_jig(child)] if agents.is_dir() else []
-        if not own:
-            remove_link(claude)
-    elif claude.is_dir():
-        remove_stale(claude, set())
-    remove_stale(agents, set())
-
-
-def cmd_unlink(target: str | None) -> None:
-    if target:
-        project = require_project(target)
-        if project == ROOT:
-            die(["jig is the source. Nothing to unlink."])
-        remove_project_links(project)
-    else:
-        for directory in user_locations():
-            remove_stale(directory, set())
-        remove_legacy(Path.home())
+def cmd_unlink() -> None:
+    for directory in user_locations():
+        remove_stale(directory, set())
     print("Done. Only links and copies that point into jig were removed.")
 
 
 def project_problems(project: Path) -> list[str]:
-    """Find skills a personal one hides, and links only this machine can follow."""
+    """Find project skills that a personal one hides in Claude Code."""
     personal = {
         entry.name: entry
         for entry in sorted((Path.home() / ".claude" / "skills").glob("*"))
@@ -449,9 +431,7 @@ def project_problems(project: Path) -> list[str]:
             if entry.name in seen:
                 continue
             seen.add(entry.name)
-            if owned_by_jig(entry):
-                problems.append(f"{entry}: links to this machine's jig, so it breaks for other people")
-            elif entry.name in personal and (entry / "SKILL.md").is_file():
+            if entry.name in personal and (entry / "SKILL.md").is_file():
                 problems.append(f"{entry}: Claude Code loads {personal[entry.name]} instead")
     return problems
 
@@ -491,10 +471,9 @@ def cmd_doctor(target: str | None) -> None:
         for line in problems:
             print(f"  {line}")
         if not problems:
-            print(f"Healthy. No skill in {project} is hidden or tied to this machine.")
+            print(f"Healthy. No skill in {project} is hidden.")
             return
         print("Fix: rename or remove one of two skills with the same name.")
-        print(f"     Remove links to jig with: {Path(__file__).resolve()} unlink {project}")
         raise SystemExit(1)
     selected = [skill for skill in require_skills() if skill.distributed]
     problems = []
@@ -851,11 +830,6 @@ def severity_errors(rel: str, text: str) -> list[str]:
 def validate_contract(rel: str, text: str) -> list[str]:
     ids = rule_ids(text)
     if not ids:
-        name = Path(rel).name
-        if name == "testing-contract.md":
-            head = "\n".join(text.splitlines()[:20])
-            if not re.search(r"(?m)^Severity: .*\b(?:mandatory|recommended|conditional|advisory)\b", head):
-                return [f"{rel}: document needs a Severity line"]
         return []
     errors = severity_errors(rel, text)
     seen: set[str] = set()
@@ -956,6 +930,33 @@ def validate_sibling_cites(skill: Skill) -> list[str]:
     return errors
 
 
+def portability_errors(skill: Skill) -> list[str]:
+    """Reject what works in one agent and not in the others."""
+    errors: list[str] = []
+    files = [skill.skill_md]
+    refs = skill.directory / "references"
+    if refs.is_dir():
+        files.extend(sorted(refs.glob("*.md")))
+    for path in files:
+        rel = path.relative_to(ROOT)
+        text = path.read_text(encoding="utf-8")
+        size, lines = len(text.encode("utf-8")), text.count("\n") + 1
+        if path == skill.skill_md and size > MAX_SKILL_BYTES:
+            errors.append(f"{rel}: {size} bytes; Antigravity cuts it at {MAX_SKILL_BYTES}")
+        if size > MAX_READ_BYTES or lines > MAX_READ_LINES:
+            errors.append(f"{rel}: too long for one read in Antigravity; split it")
+        for label, pattern in PRODUCT_ONLY.items():
+            found = pattern.search(text)
+            if found:
+                errors.append(f"{rel}: {found.group(0).strip()!r} is {label}; say what to do in plain words")
+    for word in ("claude", "anthropic"):
+        if word in skill.name:
+            errors.append(f"{skill.name}: a skill name may not contain {word!r}")
+    if (skill.directory / "agents").exists():
+        errors.append(f"{skill.name}: agents/ holds settings for one product; put the rule in SKILL.md")
+    return errors
+
+
 def validate_skill(skill: Skill) -> list[str]:
     errors: list[str] = []
     rel = skill.skill_md.relative_to(ROOT)
@@ -983,13 +984,11 @@ def validate_skill(skill: Skill) -> list[str]:
     lines = skill.skill_md.read_text(encoding="utf-8").count("\n") + 1
     if lines > MAX_SKILL_LINES:
         errors.append(f"{rel}: {lines} lines; keep SKILL.md under {MAX_SKILL_LINES}")
-    if str(skill.meta.get("disable-model-invocation", "")).lower() == "true":
-        if not (skill.directory / "agents" / "openai.yaml").is_file():
-            errors.append(f"{rel}: explicit-invoke skill needs agents/openai.yaml")
     if "TODO" in skill.description:
         errors.append(f"{rel}: replace every TODO")
     errors.extend(validate_sibling_cites(skill))
     errors.extend(validate_skill_contracts(skill))
+    errors.extend(portability_errors(skill))
     return errors
 
 
@@ -1049,10 +1048,9 @@ def build_parser() -> argparse.ArgumentParser:
     link.add_argument("--dry-run", action="store_true", help="Print the plan, write nothing")
 
     unlink = sub.add_parser("unlink", help="Remove links and copies that point into jig")
-    unlink.add_argument("target", nargs="?", help="A project an older jig linked (default: this machine)")
     unlink.add_argument("--dry-run", action="store_true", help="Print the plan, write nothing")
 
-    doctor = sub.add_parser("doctor", help="Report broken links, or skills hidden in a project")
+    doctor = sub.add_parser("doctor", help="Report broken links, or project skills that a personal one hides")
     doctor.add_argument("target", nargs="?", help="A project to inspect (default: this machine's links)")
 
     new = sub.add_parser("new", help="Scaffold a skill")
@@ -1091,7 +1089,7 @@ def main(argv: list[str] | None = None) -> None:
     elif args.command == "link":
         cmd_link()
     elif args.command == "unlink":
-        cmd_unlink(args.target)
+        cmd_unlink()
     elif args.command == "doctor":
         cmd_doctor(args.target)
     elif args.command == "new":

@@ -2,7 +2,7 @@
 
 Severity: mandatory
 
-This file is the testing standard. Where a project file disagrees, fix the one that is wrong.
+A project's own written testing rules come first. This standard applies where they are silent.
 
 A test is a tripwire for one specific way an agent could break behaviour that works today. It earns its place only by catching a break in product behaviour. It is not a coverage target. A test that fails while that behaviour is still correct is friction, and it is not added. Thoroughness, a higher count, or a new function is not a reason to write one.
 

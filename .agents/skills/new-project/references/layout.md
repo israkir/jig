@@ -57,7 +57,7 @@ When the API is copied without the database, delete `apps/api/alembic.ini`, `app
 
 Python 3.12 or newer. uv installs the project. The distribution name is `{{slug}}`. The import package is `app`, and it lives in `src/` so tests import the installed package rather than a folder sitting next to them.
 
-The source-structure standard is `../../audit-source-structure/references/source-structure.md`. The scaffold is the part of that tree this skill copies. The next module follows the standard.
+The source-structure standard is `../../audit-architecture/references/source-structure.md`. The scaffold is the part of that tree this skill copies. The next module follows the standard.
 
 ```
 apps/api/src/app/domain            pure rules, no framework and no IO
@@ -119,7 +119,7 @@ Helm, Terraform, Kubernetes, and a cloud secret manager are an exception in that
 
 Copy this surface only when the user asks for secrets or SOPS. A new project that names no surface does not get it. Asking for production deployment does not copy this surface. Production runs the entrypoint in Delivery, and the production store is copied only with this surface.
 
-The standard is `../../audit-secrets/references/secrets-contract.md`.
+The standard is `../../audit-security/references/secrets-contract.md`.
 
 SOPS + age holds real credentials. The loopback starter password stays in Compose and is not a store entry. Local and production are different files: `secrets/local.enc.yaml` and `secrets/production.enc.yaml`. `.sops.yaml` gives them different recipients. Do not generate a private key. Do not commit a decrypted store.
 

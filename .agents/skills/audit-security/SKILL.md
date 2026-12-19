@@ -1,21 +1,28 @@
 ---
 name: audit-security
-description: "Audits an application's own code for authentication, object-level authorization, input handling, injection, data exposure, and abuse limits. Use when the user asks for a security check or hardening of an app, API, or service."
+description: "Audits an application's security: sign-in, object-level authorization, input handling, injection, data exposure, abuse limits, and how secrets are stored and encrypted. Use when the user asks for a security check, hardening, or a look at API keys or .env files."
 license: GPL-2.0
 metadata:
-  version: "2.0.0"
+  version: "2.1.0"
   category: audit
 ---
 
 # Audit application security
 
-The standard is `references/security-contract.md`. Read it first. Work on source and the local app only. Never probe production or a third party, and never print a secret or personal data.
+There are two standards. Read the one the request needs, or both for a general check:
+
+- The application's own code: `references/security-contract.md`.
+- Where secrets live and who can read them: `references/secrets-contract.md`. A project on another secret manager is judged on the same outcomes: encrypted, least access, separate production, not readable by agents.
+
+Work on source and the local app only. Never probe production or a third party, decrypt a store, read a private key, or print a secret or personal data.
 
 ## Look
 
-List the boundaries where data or callers enter: routes, webhooks, jobs, uploads, CLI arguments, model output. For each, follow one request to the data and note where identity, ownership, and input are checked. Try by hand, locally, whether caller A can read or change caller B's record.
+**Code.** List the boundaries where data or callers enter: routes, webhooks, jobs, uploads, CLI arguments, model output. For each, follow one request to the data and note where identity, ownership, and input are checked. Try by hand, locally, whether caller A can read or change caller B's record.
 
 Each fail states an input and the wrong result it gives, and ranks high (data exposure, bypass, injection), medium, or low. A pattern with no reachable input is a note, not a finding.
+
+**Secrets.** Read the secrets schema, `.sops.yaml` or its equivalent, ignore rules, the code that builds connection URLs, and how each process gets its values. Recipient lines in an encrypted file are plain text: count them and leave the rest. Search the tree and the git history for key patterns, and report only the path and the kind of secret.
 
 ## Report
 
@@ -28,4 +35,4 @@ Then stop and wait, unless the request already asked for fixes.
 
 ## After approval
 
-Fix the approved rows at their cause, in the project's own conventions, and nothing else. For each, first write the test that sends the bad input and fails today, then fix. Do not widen a CORS, CSP, or allow-list rule to get green. Tell the user about any exposed secret so they can rotate it. Run the project's verify command and report what it printed. A rule the project decides not to follow becomes one line where it keeps exceptions, with the reason and a review date.
+Fix the approved rows at their cause, in the project's own conventions, and nothing else. For each, first write the test that sends the bad input and fails today, then fix. Do not widen a CORS, CSP, or allow-list rule to get green. Tell the user about any exposed secret. They rotate it, not you. Run the project's verify command and report what it printed. When the project decides not to follow a rule and already keeps exceptions, add one line there with the reason and a review date. Do not start a new file for it.

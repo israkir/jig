@@ -1,0 +1,47 @@
+# <type>(<scope>): <subject>
+#
+# <body>
+#
+# <footer>
+#
+# Type must be one of the following:
+#   feat:     A new feature
+#   fix:      A bug fix
+#   docs:     Documentation only changes
+#   test:     Adding or updating tests
+#   refactor: Code change that neither fixes a bug nor adds a feature
+#   chore:    Changes to auxiliary tools, or anything else that is not product code
+#   style:    Code style changes (formatting, missing semicolons, etc.)
+#   perf:     Performance improvements
+#   build:    Changes to the build process or dependencies
+#   ci:       Changes to continuous integration
+#
+# Scope (optional):
+#   - The area of the project that changes, as its history names it
+#
+# Subject line:
+#   - Use imperative, present tense: "add feature" not "added feature" or "adds feature"
+#   - First letter lowercase
+#   - No period at the end
+#   - Maximum 72 characters
+#
+# Body (optional):
+#   - Explain what and why vs. how
+#   - Wrap at 72 characters
+#   - Can include multiple paragraphs
+#
+# Footer (optional):
+#   - Reference issues: "Fixes #123" or "Closes #456"
+#   - Breaking changes: "BREAKING CHANGE: description"
+#
+# Examples:
+#   feat: add export to the orders page
+#   fix: correct search case sensitivity
+#   docs: update API documentation
+#   test: add tests for the payment retry
+#   refactor: simplify repository interface
+#   chore: update editor settings
+#
+# ---
+# Write your commit message above this line
+# ---

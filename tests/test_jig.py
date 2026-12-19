@@ -11,6 +11,7 @@ import tempfile
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 _loader = importlib.machinery.SourceFileLoader("jig", str(ROOT / "bin" / "jig"))
@@ -133,7 +134,7 @@ class Linking(unittest.TestCase):
         for skill in self.skills:
             for folder in (".agents", ".claude"):
                 self.assertTrue((self.home / folder / "skills" / skill.name / "SKILL.md").is_file())
-        self.assertFalse((self.home / ".agents" / "skills" / "commit").exists())
+        self.assertFalse((self.home / ".agents" / "skills" / "new-skill").exists())
 
     def test_dry_run_writes_nothing(self):
         run("link", "--dry-run")
@@ -172,16 +173,6 @@ class Linking(unittest.TestCase):
         for skill in self.skills:
             self.assertFalse((self.home / ".agents" / "skills" / skill.name).exists())
 
-    def test_link_replaces_the_old_antigravity_copy(self):
-        # Guards: Antigravity lists every skill twice after an update.
-        legacy = self.home / ".gemini" / "config" / "skills"
-        mine = self.skill_at(legacy / "mine")
-        old = legacy / self.skills[0].name
-        old.symlink_to(self.skills[0].directory, target_is_directory=True)
-        self.assertEqual(run("link")[0], 0)
-        self.assertFalse(old.is_symlink())
-        self.assertTrue(mine.is_dir())
-
     def test_doctor_names_a_project_skill_hidden_by_a_personal_one(self):
         # Guards: a project's own fix-bug is silently replaced in Claude Code.
         run("link")
@@ -191,22 +182,6 @@ class Linking(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("fix-bug", out)
         self.assertNotIn("only-here", out)
-
-    def test_unlink_project_removes_old_links_and_keeps_its_skills(self):
-        # Guards: links from the retired `jig link <project>` cannot be removed.
-        agents = self.project / ".agents" / "skills"
-        mine = self.skill_at(agents / "mine")
-        old = agents / self.skills[0].name
-        old.symlink_to(self.skills[0].directory, target_is_directory=True)
-        claude = self.project / ".claude" / "skills"
-        claude.parent.mkdir()
-        claude.symlink_to(os.path.join("..", ".agents", "skills"), target_is_directory=True)
-        self.assertEqual(run("doctor", str(self.project))[0], 1)
-        self.assertEqual(run("unlink", str(self.project))[0], 0)
-        self.assertFalse(old.is_symlink())
-        self.assertTrue((claude / "mine" / "SKILL.md").is_file())
-        self.assertTrue(mine.is_dir())
-        self.assertEqual(run("doctor", str(self.project))[0], 0)
 
 
 class Contracts(unittest.TestCase):
@@ -304,7 +279,7 @@ class Routing(unittest.TestCase):
         text = jig.routing_request(skills, ["hello"], True)
         self.assertIn("- fix-bug\n", text)
         self.assertNotIn("Use when", text)
-        self.assertNotIn("- commit", text)
+        self.assertNotIn("- new-skill", text)
 
     def eval_with(self, answer: str) -> tuple[int, str]:
         """Run `jig eval` against a fake model that answers every prompt alike."""
@@ -349,6 +324,41 @@ class Limits(unittest.TestCase):
     def test_rule_prefixes_are_unique(self):
         # Guards: two standards share a prefix, so a cited id is ambiguous.
         self.assertEqual(jig.validate_prefixes(), [])
+
+
+class Portability(unittest.TestCase):
+    def errors_for(self, body: str, extra: str = "") -> str:
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = Path(tmp)
+            path = directory / "SKILL.md"
+            path.write_text(body, encoding="utf-8")
+            if extra:
+                (directory / extra).mkdir()
+            skill = jig.Skill("zz", "Does X. Use when asked.", directory, path, {}, body)
+            with mock.patch.object(jig, "ROOT", directory):
+                return " ".join(jig.portability_errors(skill))
+
+    def test_rejects_what_only_one_agent_understands(self):
+        # Guards: a skill works in Claude Code and shows raw syntax in Codex.
+        for body in ("Fix $ARGUMENTS", "State: !`git status`", "Call TodoWrite", "See ${CLAUDE_SKILL_DIR}/x"):
+            self.assertTrue(self.errors_for(body), body)
+        self.assertIn("one product", self.errors_for("ok", "agents"))
+
+    def test_rejects_a_body_antigravity_would_cut(self):
+        self.assertIn("cuts it", self.errors_for("x" * (jig.MAX_SKILL_BYTES + 1)))
+
+    def test_accepts_plain_markdown(self):
+        self.assertEqual(self.errors_for("Run `git status`. Not done!\n`make check` is next."), "")
+
+    def test_frontmatter_keys_are_the_shared_ones(self):
+        # Guards: a skill relies on a key that Antigravity ignores.
+        self.assertEqual(jig.ALLOWED_KEYS, {"name", "description", "license", "metadata"})
+
+    def test_this_repository_follows_its_own_working_agreement(self):
+        # Guards: the section we hand out drifts from the one we follow.
+        asset = jig.SKILLS_DIR / "audit-agent-setup" / "assets" / "working-agreement.md"
+        agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+        self.assertIn(asset.read_text(encoding="utf-8").strip(), agents)
 
 
 class Scaffold(unittest.TestCase):

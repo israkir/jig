@@ -1,8 +1,6 @@
 # Dependency standard
 
-This file is the standard for the libraries and tools a project depends on.
-
-A dependency is any package a manifest names, runtime, dev, test, lint, or build, and any pinned tool outside the manifests: a container base image and a CI action. The registry commands and floor forms for the scaffolded surfaces are in `../../new-project/references/libraries.md`. This file does not repeat them. Vulnerability handling follows SEC10 in `../../audit-security/references/security-contract.md`.
+A dependency is any package a manifest names, runtime, dev, test, lint, or build, and any pinned tool outside the manifests: a container base image and a CI action. The registry commands and floor forms for the scaffolded surfaces are in `../../new-project/references/libraries.md`. Vulnerability handling follows SEC10 in `../../audit-security/references/security-contract.md`.
 
 The newest stable release is the registry's latest release that is not a pre-release, a yanked release, or a deprecated one. It is read from the registry at the time of the work, never from memory or a blog.
 

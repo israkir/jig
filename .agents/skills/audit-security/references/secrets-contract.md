@@ -1,6 +1,6 @@
 # Secrets standard
 
-SOPS + age is the source of truth. This file is the only copy.
+SOPS + age is the source of truth.
 
 The loopback starter password stays in Compose. It is not a secret and it is not an entry in the store. A real credential, including one used on a laptop, goes in the local encrypted store.
 

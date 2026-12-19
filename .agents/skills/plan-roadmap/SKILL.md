@@ -3,7 +3,7 @@ name: plan-roadmap
 description: "Builds or checks a roadmap or backlog, ordering work by evidence, value, and cost. Use when the user asks what to do next, wants priorities, or asks to review an existing roadmap. For one feature, use shape-feature."
 license: GPL-2.0
 metadata:
-  version: "2.0.0"
+  version: "2.1.0"
   category: plan
 ---
 
@@ -27,4 +27,4 @@ Put broken trust, such as wrong data, lost data, or security, ahead of new featu
 
 **Checking an existing roadmap:** report each item that has no outcome, no evidence, overlaps another, is already done, or is past its review date, with the change you propose. Wait before editing.
 
-After approval, write it where the project keeps its roadmap, or `docs/roadmap.md`, with the date. Record what was dropped and why.
+After approval, update the roadmap where the project keeps it, with the date, what was dropped, and why. If it keeps none, the table in the conversation is the result. Offer to save it, and create a file only on a yes.

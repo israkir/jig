@@ -1,8 +1,6 @@
 # Web app standard
 
-This file is the standard for a web application's accessibility, data fetching, client state, and performance.
-
-Where modules live follows `../../audit-source-structure/references/source-structure.md`. Tests follow `../../audit-tests/references/testing-contract.md`. Auth, cookies, and CSP follow `../../audit-security/references/security-contract.md`. This file does not repeat those.
+Where modules live follows `../../audit-architecture/references/source-structure.md`. Tests follow `../../audit-tests/references/testing-contract.md`. Auth, cookies, and CSP follow `../../audit-security/references/security-contract.md`.
 
 The scaffold is Next.js App Router. Adapt the file names when the project uses another framework that still ships HTML to a browser. These rules apply when the repository ships a web app.
 

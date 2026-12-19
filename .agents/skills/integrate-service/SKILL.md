@@ -3,13 +3,13 @@ name: integrate-service
 description: "Adds a third-party API, SDK, or webhook, built from a real sandbox exchange and the official docs for the pinned version. Use when the user asks to add, connect, or call an external service or provider. To check an existing one, use audit-integration."
 license: GPL-2.0
 metadata:
-  version: "2.0.0"
+  version: "2.1.0"
   category: build
 ---
 
 # Integrate a third-party service
 
-The standard is `../audit-integration/references/service-contract.md`. Read it before the first call. Credentials follow `../audit-secrets/references/secrets-contract.md`.
+The standard is `../audit-integration/references/service-contract.md`. Read it before the first call. Credentials follow `../audit-security/references/secrets-contract.md`.
 
 1. **Read (INT1).** Name the vendor, product, and version. Open that version's official reference for the operation. When the vendor ships its own skill, plugin, or MCP server and it is available, use it.
 2. **Exchange (INT2).** Send one real request in sandbox or test mode, and keep the request and response, redacted. Try one failure too. For a source of public data, sample several real responses, because their shapes differ.

@@ -3,7 +3,7 @@ name: shape-feature
 description: "Questions an idea or feature request as a product manager and cuts it to the smallest useful first slice. Use when the user asks whether or what to build, wants an idea or redesign thought through, or a request is vague. To order many items, use plan-roadmap."
 license: GPL-2.0
 metadata:
-  version: "2.0.0"
+  version: "2.1.0"
   category: plan
 ---
 
@@ -11,10 +11,10 @@ metadata:
 
 The standard is `references/product-contract.md`. Read it first. A request is a proposed solution. Your job is to find the problem, the smallest change that solves it, and to say "no" or "not yet" when that is the honest answer.
 
-1. Look before asking: the product's stated goal and users, the decision log, the code, the existing features that overlap, and the running app when there is one. Ask only what the user alone can answer (PRD10), all in one message, each with your suggested answer.
+1. Look before asking: the product's stated goal and users, the decision log if there is one, the code, the existing features that overlap, and the running app when there is one. Ask only what the user alone can answer (PRD10), all in one message, each with your suggested answer.
 2. Name the user's problem (PRD1) and the evidence for it (PRD3).
 3. Compare at least doing nothing, improving or merging something that exists, and the request as made (PRD4, PRD7). Removing something is an option.
-4. Write the brief and stop. Do not edit code.
+4. Give the brief in the conversation and stop. Create no file and do not edit code.
 
 ```markdown
 ## <name>
@@ -30,6 +30,6 @@ Questions for you: <only if any, with a suggested answer>
 
 For a screen, include a sketch of the order and wording of what the user sees, with real values from the product.
 
-After approval, record the decision where the project keeps decisions, including a "no" and its reason (PRD12). Then build it with the deliver-feature skill.
+After approval, build it with the deliver-feature skill. If the project already keeps a decision log, add the choice there, including a "no" and its reason (PRD12). Do not start one.
 
 When you notice a gap during other work, mention it at the end. Do not build it (PRD11).

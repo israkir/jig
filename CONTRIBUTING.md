@@ -17,7 +17,9 @@ metadata:
 ---
 ```
 
-Quote the description: an unquoted colon makes other tools skip the skill. `metadata.internal: true` keeps a skill in this repository, and the installer leaves it out. A skill with `disable-model-invocation: true` also needs `agents/openai.yaml`, which says the same to Codex.
+Quote the description: an unquoted colon makes other tools skip the skill. `metadata.internal: true` keeps a skill in this repository, and the installer leaves it out.
+
+Use only the keys above. A skill must behave the same in every agent, so `jig check` rejects keys, placeholders, and tool names that only one product understands. A skill with side effects says in its text that it acts only when asked, because Antigravity has no setting for that.
 
 ## Write a standard
 
@@ -40,7 +42,7 @@ python3 -m unittest discover tests
 ./bin/jig eval
 ```
 
-`jig check` is free and runs in CI. It covers names, descriptions, cited paths, rule ids, version bumps, the README table, at least three routing prompts per skill, and a limit of 8,000 characters for all names and descriptions together.
+`jig check` is free and runs in CI. It covers names, descriptions, portability between agents, cited paths, rule ids, version bumps, the README table, at least three routing prompts per skill, and a limit of 8,000 characters for all names and descriptions together.
 
 `jig eval` sends every prompt in `evals/routing.yaml` to a model in one call and prints the wrong choices. It uses `claude -p` with Haiku. Set `JIG_EVAL_CMD` to any command that reads a prompt on stdin to use another model. `--names-only` hides the descriptions, which is how Codex lists skills. Fix a wrong choice in the name or the description. Change the prompt only if it is unfair.
 
@@ -60,11 +62,13 @@ cd jig
 |---------|------|
 | `jig link` | One link per skill in `~/.agents/skills` (Codex, Cursor, Antigravity) and `~/.claude/skills` (Claude Code) |
 | `jig doctor` | Reports a missing, broken, or stale link |
-| `jig doctor <project>` | Reports a project skill that a personal one hides, and old links to jig |
-| `jig unlink [<project>]` | Removes only what points into jig |
+| `jig doctor <project>` | Reports a project skill that a personal one hides |
+| `jig unlink` | Removes only what points into jig |
+| `jig list` | Every skill with its category and description, or `--json` |
+| `jig show <id> --full` | One skill with its standard and templates, to paste into a chat that cannot load skills |
 
 Where symlinks are unavailable, such as Windows without Developer Mode, `link` copies the skills. Run it again after each change. On Windows, call it as `python bin\jig link`.
 
 ## Pull requests
 
-Use the [template](.github/pull_request_template.md). Keep one subject per pull request, and no secrets. Contributions are licensed under [GPL-2.0](LICENSE).
+Ask your agent to open one, which follows the [`commit`](.agents/skills/commit/SKILL.md) skill, or use the [template](.github/pull_request_template.md) yourself. Keep one subject per pull request, and no secrets. Contributions are licensed under [GPL-2.0](LICENSE).

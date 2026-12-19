@@ -3,7 +3,7 @@ name: audit-integration
 description: "Audits an existing vendor client, SDK use, or webhook handler: pinned version, real responses, idempotency, signatures, timeouts. Use when the user asks to check a third-party integration already in the code. To add one, use integrate-service."
 license: GPL-2.0
 metadata:
-  version: "2.0.0"
+  version: "2.1.0"
   category: audit
 ---
 
@@ -28,4 +28,4 @@ Then stop and wait, unless the request already asked for fixes.
 
 ## After approval
 
-Fix the approved rows at their cause, in the project's own conventions, and nothing else. Run the project's verify command and report what it printed. A rule the project decides not to follow becomes one line where it keeps exceptions, with the reason and a review date.
+Fix the approved rows at their cause, in the project's own conventions, and nothing else. Run the project's verify command and report what it printed. When the project decides not to follow a rule and already keeps exceptions, add one line there with the reason and a review date. Do not start a new file for it.

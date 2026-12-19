@@ -1,6 +1,6 @@
 # Source structure
 
-This file is the source-structure standard. A new project follows it from the first module. An existing tree is audited against it. An existing project with its own consistent, documented layout keeps it: judge it against that layout, and use this one where the project is silent.
+A new project follows it from the first module. An existing tree is audited against it. An existing project with its own consistent, documented layout keeps it: judge it against that layout, and use this one where the project is silent.
 
 ## SRC1. Services and libraries
 Severity: recommended
@@ -79,7 +79,7 @@ A library does not gain empty layer packages. When a library has adapters, pure 
 ## SRC4. Web app
 Severity: recommended
 
-Next.js App Router. React components. Configuration stays at `apps/web/`. Application code stays in `src/`, which keeps it apart from `package.json` and `next.config`. Accessibility, fetching, client state, and performance budgets follow `../../audit-web/references/web-contract.md`.
+Next.js App Router. React components. Configuration stays at `apps/web/`. Application code stays in `src/`, which keeps it apart from `package.json` and `next.config`. Accessibility, fetching, client state, and performance budgets follow `../../audit-frontend/references/web-contract.md`.
 
 ```
 apps/web/src/app/                         routes
