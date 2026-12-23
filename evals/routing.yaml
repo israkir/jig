@@ -54,6 +54,13 @@ improve-performance:
   - why does the page poll every 2 sec, its eating the laptop
   - the nightly import uses 6gb of ram, get that down
 
+improve-seo:
+  - we are not on google at all, set up everything so people can find us
+  - do another round on search traffic, did what we changed last month help
+  - chatgpt never mentions our docs when people ask, what can we do
+  - add sitemap, meta tags and structured data to the site
+  - our organic traffic dropped 40% since november, why
+
 shape-feature:
   - should we have a mobile app?
   - users should be able to share stuff, think like a pm and tell me what makes sense
