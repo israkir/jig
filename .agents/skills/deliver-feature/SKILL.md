@@ -3,7 +3,7 @@ name: deliver-feature
 description: "Takes an agreed feature or plan through to a tested, working change. Use when the user asks to build, implement, or ship a feature or an approved plan. If it is unclear what to build, use shape-feature. For a bug, use fix-bug."
 license: GPL-2.0
 metadata:
-  version: "2.1.0"
+  version: "2.2.0"
   category: build
 ---
 
@@ -26,7 +26,7 @@ High risk means it rewrites or deletes stored data, changes sign-in or permissio
 2. Turn each acceptance example into a test with the write-tests skill, before the code it guards.
 3. Build only what was agreed, in the project's structure and conventions. Extend what exists. List anything else worth doing at the end and leave it undone.
 4. Keep going until every agreed item is done. Stop early only for a decision that is the user's, or before a risky step they have not approved.
-5. If the work spans repositories, read each one's `AGENTS.md`, keep one change per repository, and note the order they must be released in.
+5. If the work spans repositories, ask before changing one the user did not name, read each one's `AGENTS.md`, keep one change per repository, and note the order they must be released in.
 
 ## Prove it
 

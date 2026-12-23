@@ -3,7 +3,7 @@ name: audit-ai-system
 description: "Audits an application that calls a model: tools, loop bounds, model fallback, evaluation set, traces, and token cost. Use when the user asks to check an LLM feature, an agent loop, retrieval, or model spend. To design one, use compare-designs."
 license: GPL-2.0
 metadata:
-  version: "2.1.0"
+  version: "2.2.0"
   category: audit
 ---
 
@@ -28,4 +28,4 @@ Then stop and wait, unless the request already asked for fixes.
 
 ## After approval
 
-Fix the approved rows at their cause, in the project's own conventions, and nothing else. Re-run the evaluation set after a change to the model, prompt, tools, or retrieval. Run the project's verify command and report what it printed. When the project decides not to follow a rule and already keeps exceptions, add one line there with the reason and a review date. Do not start a new file for it.
+Fix the approved rows at their cause, in the project's own conventions, and nothing else. Re-run the evaluation set after a change to the model, prompt, tools, or retrieval. Run the project's verify command and report what it printed. When the project decides not to follow a rule and already keeps exceptions, add one line there with the reason and the issue that tracks it. Do not start a new file for it.

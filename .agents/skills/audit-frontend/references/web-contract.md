@@ -6,7 +6,7 @@ The scaffold is Next.js App Router. Adapt the file names when the project uses a
 
 | Id | Severity | Rule |
 |----|----------|------|
-| WEB1 | recommended | The project states its performance budgets and any accessibility exception with a review date. Until it does, use LCP 2.5 s, INP 200 ms, and CLS 0.1 at the 75th percentile and say that these are defaults. |
+| WEB1 | recommended | The project states its performance budgets and any accessibility exception with the issue that tracks it. Until it does, use LCP 2.5 s, INP 200 ms, and CLS 0.1 at the 75th percentile and say that these are defaults. |
 | WEB2 | mandatory | Pages use one `h1`, heading levels that do not skip, and landmark regions (`main`, `nav`, `header`, `footer`) so a screen reader can move by structure. Decorative wrappers are not landmarks. |
 | WEB3 | mandatory | Every control a person can activate has an accessible name: visible text, `aria-label`, or a `<label>` whose `for` matches the control. Icon-only controls name the action, not the glyph. |
 | WEB4 | mandatory | Everything a pointer can do is reachable from the keyboard. Focus order follows the reading order. A custom control shows a visible focus ring. A modal traps focus while open and returns it on close. |

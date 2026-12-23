@@ -3,7 +3,7 @@ name: audit-production-readiness
 description: "Audits release, rollback, backup and restore, alerting, runbook, limits, objectives, and cost, and returns READY or NOT READY. Use when the user asks whether a service is ready to ship or can be rolled back, restored, or run more cheaply. For a live problem, use investigate-production."
 license: GPL-2.0
 metadata:
-  version: "2.1.0"
+  version: "2.2.0"
   category: audit
 ---
 
@@ -30,4 +30,4 @@ Then stop and wait, unless the request already asked for fixes.
 
 ## After approval
 
-Fix the approved rows at their cause, in the project's own conventions, and nothing else. Anything that touches production waits for its own approval, naming the host and the command. Run the project's verify command and report what it printed. When the project decides not to follow a rule and already keeps exceptions, add one line there with the reason and a review date. Do not start a new file for it.
+Fix the approved rows at their cause, in the project's own conventions, and nothing else. Anything that touches production waits for its own approval, naming the host and the command. Run the project's verify command and report what it printed. When the project decides not to follow a rule and already keeps exceptions, add one line there with the reason and the issue that tracks it. Do not start a new file for it.

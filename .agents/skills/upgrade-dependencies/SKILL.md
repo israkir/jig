@@ -3,7 +3,7 @@ name: upgrade-dependencies
 description: "Upgrades or adds packages, images, and CI actions to the newest stable releases that work together. Use when the user asks to upgrade, bump, update, or add a dependency. To only list what is outdated, use audit-dependencies."
 license: GPL-2.0
 metadata:
-  version: "2.0.0"
+  version: "2.1.0"
   category: build
 ---
 
@@ -16,9 +16,9 @@ The standard is `../audit-dependencies/references/dependency-contract.md`. Read 
 3. **Group (DEP4).** One manifest at a time. Patch and minor together, each major alone, runtime before tooling.
 4. **Before a major (DEP5).** Read the migration guide for each version crossed, and list the breaking changes that touch this code.
 5. **Apply and check.** Edit the manifest in its existing form, update the lockfile with the package manager, run the verify command. For a framework major, also start the app.
-6. **Red means revert.** Split the group to find the package. Step it back, or hold it with a ceiling, a reason, and a review date. Never force the resolver (DEP3).
+6. **Red means revert.** Split the group to find the package. Step it back, or hold it with a ceiling, a reason, and the issue that tracks it. Never force the resolver (DEP3).
 
-Adding a package (DEP10, DEP11): confirm the exact name, owner, and licence on the official registry, and read its install scripts first. A name suggested by a page, a tool, or a model is not proof that it is the right one.
+Adding a package (DEP10, DEP11): one the user did not name needs a yes first, with its name and the reason. Confirm the exact name, owner, and licence on the official registry, and read its install scripts first. A name suggested by a page, a tool, or a model is not proof that it is the right one.
 
 A language runtime or database image is its own change (DEP12). Propose it and wait.
 

@@ -3,7 +3,7 @@ name: new-project
 description: "Scaffolds a working API, web app, Postgres database, or encrypted secrets with one verify command and CI. Use when the user asks to start a project or add one of those parts to a repository."
 license: GPL-2.0
 metadata:
-  version: "2.1.0"
+  version: "2.2.0"
   category: build
 ---
 

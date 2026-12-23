@@ -21,7 +21,7 @@ Run `make check` after every change and before you say the work is done. Report 
 ## Conventions
 
 - Extend the code that exists. Do not add a parallel stack.
-- Record a deferral or workaround under Exceptions as `<what>: <reason>, review <date>`. A workaround starts with `WORKAROUND` and names the real fix.
+- Record a deferral or workaround under Exceptions as `<what>: <reason>, <issue>`. A workaround starts with `WORKAROUND` and names the real fix.
 - A failure is reproduced and fixed at its cause, with a test that failed first.
 
 ## Rules

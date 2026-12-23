@@ -30,7 +30,7 @@ Report the floors you wrote and any package you stepped back.
 Known limits on 2026-12-16, to recheck when you read the registry:
 
 - `eslint-config-next` accepts TypeScript below 6.1, so TypeScript 7 waits.
-- npm warns `ERESOLVE overriding peer dependency` for ESLint 10, because three lint plugins have not raised their peer range. `eslint-config-next` accepts it, the rules report the same problems as on ESLint 9, and ESLint 9 is no longer supported. This is the one accepted exception to DEP3 in the audit-dependencies standard. Record it in the project's Exceptions with a review date.
+- npm warns `ERESOLVE overriding peer dependency` for ESLint 10, because three lint plugins have not raised their peer range. `eslint-config-next` accepts it, the rules report the same problems as on ESLint 9, and ESLint 9 is no longer supported. This is the one accepted exception to DEP3 in the audit-dependencies standard. Record it in the project's Exceptions with the issue that tracks it.
 - `astral-sh/setup-uv` publishes no moving major tag. Pin the full version.
 
 ## Later dependencies
