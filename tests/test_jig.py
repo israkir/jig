@@ -255,6 +255,27 @@ class Readme(unittest.TestCase):
         self.assertIn("`/audit-agent-setup`", text)
         self.assertIn("audit-agent-setup", names)
 
+    def test_also_install_must_match_what_the_skill_cites(self):
+        # Guards: a skill starts or stops citing another one and the README's column stays as it was.
+        row = "| | [`a`](.agents/skills/a/SKILL.md) | Runs `x` | %s |"
+        needs = {"a": {"b", "c"}}
+        self.assertEqual(jig.also_install_errors(row % "`c`, `b`", needs), [])
+        for cell in ("", "`b`", "`b`, `c`, `d`"):
+            errors = jig.also_install_errors(row % cell, needs)
+            self.assertTrue(any("a must list `b`, `c`" in error for error in errors), (cell, errors))
+        self.assertEqual(jig.also_install_errors(row % "", {"a": set()}), [])
+
+    def test_sibling_skills_come_from_the_procedure_and_its_standard(self):
+        # Guards: a skill cited only from references/ is missing from the README's column.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "a"
+            (root / "references").mkdir(parents=True)
+            (root / "SKILL.md").write_text("`../b/references/x.md`, `references/r.md`, the d skill")
+            (root / "references" / "r.md").write_text("`../../c/references/y.md` and `../../a/references/r.md`")
+            skill = mock.Mock(skill_md=root / "SKILL.md")
+            skill.name = "a"
+            self.assertEqual(jig.sibling_skills(skill, {"a", "b", "c", "d"}), {"b", "c"})
+
 
 class Routing(unittest.TestCase):
     def test_parses_prompts_per_skill(self):

@@ -508,6 +508,29 @@ def cmd_new(skill_id: str, category: str) -> None:
     print("then run ./bin/jig check and ./bin/jig eval.")
 
 
+def sibling_skills(skill: Skill, known: set[str]) -> set[str]:
+    """The other skills whose files this one cites."""
+    found: set[str] = set()
+    for path in skill.skill_md.parent.rglob("*.md"):
+        for cite in SIBLING_CITE_RE.findall(path.read_text(encoding="utf-8")):
+            found.update(part for part in cite.split("/") if part in known)
+    return found - {skill.name}
+
+
+def also_install_errors(text: str, needs: dict[str, set[str]]) -> list[str]:
+    """Compare the last column of the README's skills table with what each skill cites."""
+    errors = []
+    for line in text.splitlines():
+        row = re.search(r"\.agents/skills/([a-z0-9-]+)/SKILL\.md", line)
+        if not line.startswith("|") or not row or row[1] not in needs:
+            continue
+        listed = set(re.findall(r"`([^`]+)`", line.rstrip().rstrip("|").rsplit("|", 1)[-1]))
+        if listed != needs[row[1]]:
+            want = ", ".join(f"`{name}`" for name in sorted(needs[row[1]])) or "nothing"
+            errors.append(f'README.md: "Also install" for {row[1]} must list {want}')
+    return errors
+
+
 def validate_readme(skills: list[Skill]) -> list[str]:
     readme = ROOT / "README.md"
     if not readme.is_file():
@@ -518,6 +541,7 @@ def validate_readme(skills: list[Skill]) -> list[str]:
     errors = [f"README.md: no row for skill {name}" for name in sorted(wanted - listed)]
     known = {skill.name for skill in skills}
     errors += [f"README.md: lists unknown skill {name}" for name in sorted(listed - known)]
+    errors += also_install_errors(text, {skill.name: sibling_skills(skill, known) for skill in skills})
     return errors
 
 

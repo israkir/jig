@@ -41,49 +41,46 @@ In a workshop, a jig holds the work so every cut lands in the same place. This r
 
 ## Start
 
-You need [Node.js](https://nodejs.org) 22.20 or newer. Run this once:
+You need [Node.js](https://nodejs.org) 22.20 or newer. Install all the skills for every project on this machine:
 
 ```bash
 npx skills add israkir/jig -g -y -a claude-code codex
 ```
 
-The skills now work in every project on this machine, in all four agents: Cursor and Antigravity read the folder that `codex` installs to. Nothing is added to your projects. If you use the standalone Antigravity IDE, add `antigravity` to the end of the command, because its documentation lists only its own folder.
+This covers all four agents: Cursor and Antigravity read the folder that `codex` installs to. For the standalone Antigravity IDE, add `antigravity` to the end.
 
 Open a project, start a new session, and ask:
 
 > Check how this repo is set up for agents.
 
-It reads, reports what to fix, and changes nothing until you choose. To name the skill yourself:
+It reports what to fix and changes nothing until you choose. To name the skill yourself, type `/audit-agent-setup` in Claude Code, Cursor, or Antigravity, `$audit-agent-setup` in Codex, or `@audit-agent-setup` in the ChatGPT desktop app.
 
-| Agent | Type |
-|-------|------|
-| Claude Code, Cursor, Antigravity | `/audit-agent-setup` |
-| Codex | `$audit-agent-setup` |
-| ChatGPT desktop app | `@audit-agent-setup` |
+### Install only some skills
 
-| To | Run |
-|----|-----|
-| Update, get new skills, and drop retired ones | `npx skills update -g --discover` |
-| See what is installed | `npx skills list -g` |
-| Remove | `npx skills remove -g`, then choose |
-
-**For a team,** run the same command without `-g` inside the project and commit what it adds. Everyone who clones the project has the skills. To update, run this and commit the result:
+Name them after `-s`:
 
 ```bash
-npx skills update -p -y --discover --prune
+npx skills add israkir/jig -g -y -a claude-code codex -s commit fix-bug audit-tests
 ```
 
-**Retired skills.** When a skill is removed or merged here, the update lists your old copy. On your machine, answer Yes to remove it. In a project, `--prune` removes it, unless someone edited it: then it stays and the output says why.
+Some skills read a standard that belongs to another one. The [Skills](#skills) table lists those under "Also install". Here `fix-bug` needs `audit-tests`, and `commit` needs nothing. Run the command again with other names to add more.
 
-With `-y`, or in a script, the machine-wide update removes nothing. Reinstall instead:
+### Install for a team
 
-```bash
-npx skills remove israkir/jig -g -y && npx skills add israkir/jig -g -y -a claude-code codex
-```
+Run either command without `-g` inside the project and commit what it adds. Everyone who clones the project has the skills.
 
-This removes only what came from jig, including any edits you made to those copies. Your other skills stay.
+### Update or remove
 
-Install the whole set. Some skills read a standard that belongs to another one.
+| To | On your machine | In a project |
+|----|-----------------|--------------|
+| Update what you installed | `npx skills update -g` | `npx skills update -p -y --prune` |
+| Update, and add every skill you do not have | `npx skills update -g --discover` | `npx skills update -p -y --discover --prune` |
+| Remove one | `npx skills remove commit -g` | `npx skills remove commit` |
+| Remove all of jig | `npx skills remove israkir/jig -g` | `npx skills remove israkir/jig` |
+
+If you chose only some skills, leave out `--discover`: it installs the rest.
+
+When a skill is retired here, the machine update asks before it removes your copy, and with `-y` it removes nothing. In a project, `--prune` removes the copy unless someone edited it.
 
 The installer is the open-source [`skills`](https://github.com/vercel-labs/skills) tool. It sends anonymous usage data. Set `DISABLE_TELEMETRY=1` to turn that off.
 
@@ -91,7 +88,7 @@ The installer is the open-source [`skills`](https://github.com/vercel-labs/skill
 
 ## Use
 
-Say what you want. The agent picks the skill from your words. Name a skill when you want to be certain, because agents do not always load one by themselves.
+Say what you want, and the agent picks the skill from your words. Name a skill when you want to be certain.
 
 - *Checkout returns 500 when the cart is empty.*
 - *Another agent finished this plan. Check that it is really done.*
@@ -99,63 +96,61 @@ Say what you want. The agent picks the skill from your words. Name a skill when 
 
 A large piece of work usually goes: `shape-feature`, `deliver-feature`, `verify-delivery`, `commit`. A check usually goes: an `audit-*` skill, then "fix the top five".
 
-You can expect the same behaviour from each one:
+Every skill keeps to this:
 
-- **It asks once, or not at all.** A small, clear request starts right away. A vague or risky one gets one message with the brief and the design together.
+- **It asks once, or not at all.** A clear request starts right away. A vague or risky one gets one message with the brief and the design together.
 - **An audit changes nothing.** It reports what fails, with evidence, and waits for you to choose.
 - **"Done" comes with proof.** You get the commands that were run, what they printed, and what could not be checked.
 - **Your project's rules win.** When `AGENTS.md` or a doc it links disagrees with a standard here, the skill follows the project.
 
 ### The same in every agent
 
-Each agent has habits of its own: how much it asks, how much it changes, when it says "done". Skills load only when a task needs them, so they cannot set those habits. `AGENTS.md` can, because all four agents read it in every session.
-
-Ask once in each project:
+Skills load only when a task needs them, so they cannot set an agent's everyday habits. `AGENTS.md` can, because all four agents read it in every session. Ask once in each project:
 
 > Make every agent work the same way in this repo.
 
-The agent proposes a short [How to work](.agents/skills/audit-agent-setup/assets/working-agreement.md) section for your `AGENTS.md`: look first, ask rarely, change little, prove it, and wait for a yes before anything hard to undo. `new-project` includes it from the start.
+The agent proposes a short [How to work](.agents/skills/audit-agent-setup/assets/working-agreement.md) section for your `AGENTS.md`. `new-project` includes it from the start.
 
-The models and their tools still differ. Where an agent has no browser or no second agent, the skill says what it could not check.
-
-ChatGPT on the web and Cursor's cloud agents do not read the skills on your machine. For Cursor's cloud agents, use the team install above. For a chat that cannot load skills, [CONTRIBUTING.md](CONTRIBUTING.md#try-your-change) shows how to print one and paste it.
+ChatGPT on the web and Cursor's cloud agents do not read the skills on your machine. For Cursor's cloud agents, use the team install. For a chat that cannot load skills, [CONTRIBUTING.md](CONTRIBUTING.md#try-your-change) shows how to print one and paste it.
 
 <a name="skills"></a>
 
 ## Skills
 
-| | Skill | What it is for |
-|-|-------|----------------|
-| Build | [`new-project`](.agents/skills/new-project/SKILL.md) | Start an API, web app, or database, or add one to a repository |
-|  | [`deliver-feature`](.agents/skills/deliver-feature/SKILL.md) | Take an agreed feature or plan to a tested, working change |
-|  | [`fix-bug`](.agents/skills/fix-bug/SKILL.md) | Find the cause of a failure and fix it with a test |
-|  | [`refactor`](.agents/skills/refactor/SKILL.md) | Change the shape of code and not its behaviour |
-|  | [`simplify-change`](.agents/skills/simplify-change/SKILL.md) | Make the change you just wrote shorter and plainer |
-|  | [`write-tests`](.agents/skills/write-tests/SKILL.md) | Guard one named break |
-|  | [`integrate-service`](.agents/skills/integrate-service/SKILL.md) | Add a vendor API, SDK, or webhook |
-|  | [`upgrade-dependencies`](.agents/skills/upgrade-dependencies/SKILL.md) | Add or upgrade packages |
-|  | [`improve-performance`](.agents/skills/improve-performance/SKILL.md) | Find the largest cost, fix it, show before and after |
-|  | [`commit`](.agents/skills/commit/SKILL.md) | Commit, branch, squash, or draft and open a pull request, only when asked |
-| Decide | [`shape-feature`](.agents/skills/shape-feature/SKILL.md) | Question an idea and cut it to a first slice |
-|  | [`plan-roadmap`](.agents/skills/plan-roadmap/SKILL.md) | Number, log, and pick up backlog items, or check the roadmap |
-|  | [`compare-designs`](.agents/skills/compare-designs/SKILL.md) | Compare ways to build something and recommend one |
-| Check work | [`review-change`](.agents/skills/review-change/SKILL.md) | Review a diff, branch, or pull request |
-|  | [`verify-delivery`](.agents/skills/verify-delivery/SKILL.md) | Check that work reported as done is done, and runs |
-|  | [`investigate-production`](.agents/skills/investigate-production/SKILL.md) | Go from an alert to its cause, read-only |
-| Audit | [`audit-agent-setup`](.agents/skills/audit-agent-setup/SKILL.md) | `AGENTS.md`, working rules, skills, and hooks, for every agent |
-|  | [`audit-ai-system`](.agents/skills/audit-ai-system/SKILL.md) | Model calls, tools, loop limits, evaluation, and token cost |
-|  | [`audit-architecture`](.agents/skills/audit-architecture/SKILL.md) | Boundaries, coupling, races, retries, and where code belongs |
-|  | [`audit-data`](.agents/skills/audit-data/SKILL.md) | Whether figures are right, complete, and fresh |
-|  | [`audit-database`](.agents/skills/audit-database/SKILL.md) | Postgres schema, indexes, and migrations |
-|  | [`audit-dependencies`](.agents/skills/audit-dependencies/SKILL.md) | Outdated, vulnerable, and unused packages |
-|  | [`audit-features`](.agents/skills/audit-features/SKILL.md) | Whether shipped features do what they claim |
-|  | [`audit-frontend`](.agents/skills/audit-frontend/SKILL.md) | A live page in the browser, accessibility, data fetching, and bundle size |
-|  | [`audit-integration`](.agents/skills/audit-integration/SKILL.md) | Existing vendor clients and webhooks |
-|  | [`audit-observability`](.agents/skills/audit-observability/SKILL.md) | Logs, errors, health checks, and alerts |
-|  | [`audit-production-readiness`](.agents/skills/audit-production-readiness/SKILL.md) | Release, rollback, backup, limits, and cost |
-|  | [`audit-restful-api`](.agents/skills/audit-restful-api/SKILL.md) | Routes, status codes, errors, and OpenAPI |
-|  | [`audit-security`](.agents/skills/audit-security/SKILL.md) | Sign-in, permissions, input handling, and stored secrets |
-|  | [`audit-tests`](.agents/skills/audit-tests/SKILL.md) | Missing, useless, duplicate, and slow tests |
+"Also install" matters only when you [install some of the skills](#install-only-some-skills): it names the skills whose files this one reads. `deliver-feature` reads none, but hands steps to `shape-feature`, `compare-designs`, `write-tests`, `simplify-change`, `review-change`, and `commit`.
+
+| | Skill | What it is for | Also install |
+|-|-------|----------------|--------------|
+| Build | [`new-project`](.agents/skills/new-project/SKILL.md) | Start an API, web app, or database, or add one to a repository | `audit-agent-setup`, `audit-architecture`, `audit-database`, `audit-security` |
+|  | [`deliver-feature`](.agents/skills/deliver-feature/SKILL.md) | Take an agreed feature or plan to a tested, working change | |
+|  | [`fix-bug`](.agents/skills/fix-bug/SKILL.md) | Find the cause of a failure and fix it with a test | `audit-tests` |
+|  | [`refactor`](.agents/skills/refactor/SKILL.md) | Change the shape of code and not its behaviour | `audit-architecture`, `audit-tests` |
+|  | [`simplify-change`](.agents/skills/simplify-change/SKILL.md) | Make the change you just wrote shorter and plainer | |
+|  | [`write-tests`](.agents/skills/write-tests/SKILL.md) | Guard one named break | `audit-tests` |
+|  | [`integrate-service`](.agents/skills/integrate-service/SKILL.md) | Add a vendor API, SDK, or webhook | `audit-integration`, `audit-security` |
+|  | [`upgrade-dependencies`](.agents/skills/upgrade-dependencies/SKILL.md) | Add or upgrade packages | `audit-dependencies`, `new-project` |
+|  | [`improve-performance`](.agents/skills/improve-performance/SKILL.md) | Find the largest cost, fix it, show before and after | |
+|  | [`commit`](.agents/skills/commit/SKILL.md) | Commit, branch, squash, or draft and open a pull request, only when asked | |
+| Decide | [`shape-feature`](.agents/skills/shape-feature/SKILL.md) | Question an idea and cut it to a first slice | |
+|  | [`plan-roadmap`](.agents/skills/plan-roadmap/SKILL.md) | Number, log, and pick up backlog items, or check the roadmap | `shape-feature` |
+|  | [`compare-designs`](.agents/skills/compare-designs/SKILL.md) | Compare ways to build something and recommend one | `audit-ai-system` |
+| Check work | [`review-change`](.agents/skills/review-change/SKILL.md) | Review a diff, branch, or pull request | `audit-tests` |
+|  | [`verify-delivery`](.agents/skills/verify-delivery/SKILL.md) | Check that work reported as done is done, and runs | |
+|  | [`investigate-production`](.agents/skills/investigate-production/SKILL.md) | Go from an alert to its cause, read-only | |
+| Audit | [`audit-agent-setup`](.agents/skills/audit-agent-setup/SKILL.md) | `AGENTS.md`, working rules, skills, and hooks, for every agent | |
+|  | [`audit-ai-system`](.agents/skills/audit-ai-system/SKILL.md) | Model calls, tools, loop limits, evaluation, and token cost | `audit-security` |
+|  | [`audit-architecture`](.agents/skills/audit-architecture/SKILL.md) | Boundaries, coupling, races, retries, and where code belongs | `audit-frontend` |
+|  | [`audit-data`](.agents/skills/audit-data/SKILL.md) | Whether figures are right, complete, and fresh | |
+|  | [`audit-database`](.agents/skills/audit-database/SKILL.md) | Postgres schema, indexes, and migrations | |
+|  | [`audit-dependencies`](.agents/skills/audit-dependencies/SKILL.md) | Outdated, vulnerable, and unused packages | `audit-security`, `new-project` |
+|  | [`audit-features`](.agents/skills/audit-features/SKILL.md) | Whether shipped features do what they claim | |
+|  | [`audit-frontend`](.agents/skills/audit-frontend/SKILL.md) | A live page in the browser, accessibility, data fetching, and bundle size | `audit-architecture`, `audit-restful-api`, `audit-security`, `audit-tests` |
+|  | [`audit-integration`](.agents/skills/audit-integration/SKILL.md) | Existing vendor clients and webhooks | |
+|  | [`audit-observability`](.agents/skills/audit-observability/SKILL.md) | Logs, errors, health checks, and alerts | `audit-security` |
+|  | [`audit-production-readiness`](.agents/skills/audit-production-readiness/SKILL.md) | Release, rollback, backup, limits, and cost | `audit-observability`, `audit-security` |
+|  | [`audit-restful-api`](.agents/skills/audit-restful-api/SKILL.md) | Routes, status codes, errors, and OpenAPI | `audit-observability`, `audit-security` |
+|  | [`audit-security`](.agents/skills/audit-security/SKILL.md) | Sign-in, permissions, input handling, and stored secrets | `audit-integration`, `audit-tests`, `fix-bug` |
+|  | [`audit-tests`](.agents/skills/audit-tests/SKILL.md) | Missing, useless, duplicate, and slow tests | |
 
 <a name="how"></a>
 
