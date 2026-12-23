@@ -65,6 +65,8 @@ plan-roadmap:
   - we have 30 open ideas, which three matter this quarter
   - add this to the backlog with the reason so we dont forget it
   - take the next thing from the backlog and do it
+  - go through the whole codebase and the app as a pm and a developer and suggest new backlog items
+  - what are we missing? look at the product and the code and log what is worth doing
 
 compare-designs:
   - should background jobs use redis or just postgres, compare and recommend

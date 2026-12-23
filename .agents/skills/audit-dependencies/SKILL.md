@@ -3,7 +3,7 @@ name: audit-dependencies
 description: "Audits packages, dev tools, container images, and CI actions for outdated, vulnerable, conflicting, and unused ones. Use when the user asks what is outdated, unused, or vulnerable. To apply updates, use upgrade-dependencies."
 license: GPL-2.0
 metadata:
-  version: "2.2.0"
+  version: "2.3.0"
   category: audit
 ---
 
@@ -28,4 +28,4 @@ Then stop and wait, unless the request already asked for fixes.
 
 ## After approval
 
-Fix the approved rows at their cause, in the project's own conventions, and nothing else. Apply upgrades with the upgrade-dependencies skill. Run the project's verify command and report what it printed. When the project decides not to follow a rule and already keeps exceptions, add one line there with the reason and the issue that tracks it. Do not start a new file for it.
+Fix the approved rows at their cause, in the project's own conventions, and nothing else. Apply upgrades with the upgrade-dependencies skill. Run the project's verify command and report what it printed. When the project decides not to follow a rule and already keeps exceptions, add one line there with the reason and the issue that tracks it. Do not start a new file for it. When rows are left and the project keeps a backlog, offer to log them with the plan-roadmap skill.

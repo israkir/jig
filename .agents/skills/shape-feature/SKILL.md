@@ -3,7 +3,7 @@ name: shape-feature
 description: "Questions an idea or feature request as a product manager and cuts it to the smallest useful first slice. Use when the user asks whether or what to build, wants an idea or redesign thought through, or a request is vague. To order many items, use plan-roadmap."
 license: GPL-2.0
 metadata:
-  version: "2.1.0"
+  version: "2.2.0"
   category: plan
 ---
 
@@ -30,6 +30,6 @@ Questions for you: <only if any, with a suggested answer>
 
 For a screen, include a sketch of the order and wording of what the user sees, with real values from the product.
 
-After approval, build it with the deliver-feature skill. If the project already keeps a decision log, add the choice there, including a "no" and its reason (PRD12). Do not start one.
+After approval, build it with the deliver-feature skill. When the answer is "not yet", or the user wants it later, and the project keeps a backlog, offer to log it with the plan-roadmap skill. If the project already keeps a decision log, add the choice there, including a "no" and its reason (PRD12). Do not start one.
 
 When you notice a gap during other work, mention it at the end. Do not build it (PRD11).

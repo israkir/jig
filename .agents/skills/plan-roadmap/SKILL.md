@@ -1,9 +1,9 @@
 ---
 name: plan-roadmap
-description: "Orders a roadmap or backlog by evidence, value, and cost, logs an item with its reason, or takes the next one. Use when the user asks what to do next, wants priorities or a roadmap review, or says to add something to the backlog. For one feature, use shape-feature."
+description: "Finds and logs backlog items, orders them, takes the next one, or reviews a roadmap. Use when the user asks what to do next, wants the product or code studied for new backlog items, wants priorities, or says to add something to the backlog. For one feature, use shape-feature. To check shipped ones, use audit-features."
 license: GPL-2.0
 metadata:
-  version: "3.0.0"
+  version: "3.1.0"
   category: plan
 ---
 
@@ -33,6 +33,19 @@ An index moves, so name an item by its id. The user decides priority, placement,
 3. `backlog new <id> --title … --why … --type …`. Pass `--priority` only when the user gave one.
 4. Replace each TODO in the file it names: the options with "do nothing" (PRD4), the first slice (PRD5), and criteria that can be tested (PRD9).
 5. When an agent could start from the file alone: `backlog set <id> status=ready effort=S|M|L`. Otherwise leave it an idea, or set it blocked with what it waits for.
+
+## Find new work
+
+When the user asks to study the product or the code for new items. Edit nothing before step 6.
+
+1. Read the goal, the users, what is ruled out, and `backlog list --all --why`, which includes what is parked. Search that list instead of running `find` for each idea. If the user named one area or one side, propose only what serves it, and read elsewhere only to trace a finding.
+2. List the jobs the product promises, the most important first, and follow each from what the user sees to its source, in the running product when there is one. Go deep on a few and say where you stopped. Failing tests and recent fixes show where it hurts.
+3. Look from both sides:
+   - **Product:** a job that stops halfway, a need that the goal implies and nothing serves, a feature that repeats another or that nobody needs. Removing is a finding too.
+   - **Code:** a wrong or missing figure, data that can be lost, a security or failure risk, and code that recent changes had to work around. Do not run a full audit. Name the area that needs one and the audit skill that fits.
+4. Try to disprove each finding: open the file, or repeat the flow. Code that shows the fault is evidence, and an opinion is not (PRD3). Drop what has none, and what is already logged or ruled out. New evidence for a logged item belongs in that item. A parked one comes back only when its signal has come.
+5. Report at most ten in one table, the most harm to the user first, then the most certain: the item, its type, who has the problem, the evidence and whether you saw it live or read it in code, the first slice, and the effort. Three strong ones are better than ten, and none is an honest result. Say what you did not look at. Then stop and wait.
+6. Log each approved one as above, and report its id and its index.
 
 ## Take the next item
 

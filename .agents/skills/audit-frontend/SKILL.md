@@ -3,7 +3,7 @@ name: audit-frontend
 description: "Audits a web front end, live in the browser and in source: data shown against the API, states, layout, usability, accessibility, fetching, and bundle size. Use when the user asks to check a page, screen, flow, recent UI work, a11y, or React code."
 license: GPL-2.0
 metadata:
-  version: "1.1.0"
+  version: "1.2.0"
   category: audit
 ---
 
@@ -37,4 +37,4 @@ Then stop and wait, unless the request already asked for fixes.
 
 ## After approval
 
-Fix the approved rows at their cause, in the project's own conventions, and nothing else. A wrong value is fixed where it first goes wrong, which may be another repository: ask before changing that one. Check each fix in the browser. Do not disable a lint rule or raise a budget to get green. A redesign goes to the shape-feature skill. Run the project's verify command and report what it printed. When the project decides not to follow a rule and already keeps exceptions, add one line there with the reason and the issue that tracks it. Do not start a new file for it.
+Fix the approved rows at their cause, in the project's own conventions, and nothing else. A wrong value is fixed where it first goes wrong, which may be another repository: ask before changing that one. Check each fix in the browser. Do not disable a lint rule or raise a budget to get green. A redesign goes to the shape-feature skill. Run the project's verify command and report what it printed. When the project decides not to follow a rule and already keeps exceptions, add one line there with the reason and the issue that tracks it. Do not start a new file for it. When rows are left and the project keeps a backlog, offer to log them with the plan-roadmap skill.

@@ -3,7 +3,7 @@ name: audit-restful-api
 description: "Audits an HTTP API: routes, verbs, status codes, error shape, pagination, caching, versioning, and OpenAPI. Use when the user asks to check or design API routes or asks if a change breaks clients."
 license: GPL-2.0
 metadata:
-  version: "2.2.0"
+  version: "2.3.0"
   category: audit
 ---
 
@@ -28,4 +28,4 @@ Then stop and wait, unless the request already asked for fixes.
 
 ## After approval
 
-Fix the approved rows at their cause, in the project's own conventions, and nothing else. Work in this order: truthful status codes and one error shape, then validation and schemas, then pagination and caching, then naming. Keep published routes working. Run the project's verify command and report what it printed. When the project decides not to follow a rule and already keeps exceptions, add one line there with the reason and the issue that tracks it. Do not start a new file for it.
+Fix the approved rows at their cause, in the project's own conventions, and nothing else. Work in this order: truthful status codes and one error shape, then validation and schemas, then pagination and caching, then naming. Keep published routes working. Run the project's verify command and report what it printed. When the project decides not to follow a rule and already keeps exceptions, add one line there with the reason and the issue that tracks it. Do not start a new file for it. When rows are left and the project keeps a backlog, offer to log them with the plan-roadmap skill.
