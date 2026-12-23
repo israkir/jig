@@ -23,9 +23,10 @@ several repositories kept side by side, copy it into one of them and put a `back
 
     {"repositories": {"api": "acme-api", "web": "acme-web"}}
 
-which maps the short name used in an id to the folder. The index is worked out on every run and
-never stored, so a new, changed or closed item moves the others by itself. Standard library only,
-Python 3.9 or newer. It never commits.
+which maps the short name used in an id to the folder. Add `"colors": {"api": "#d2b281"}` to print
+the ids of a repository in its colour, on a terminal only and never with `NO_COLOR` set. The index
+is worked out on every run and never stored, so a new, changed or closed item moves the others by
+itself. Standard library only, Python 3.9 or newer. It never commits.
 """
 
 from __future__ import annotations
@@ -33,6 +34,7 @@ from __future__ import annotations
 import argparse
 import io
 import json
+import os
 import re
 import subprocess
 import sys
@@ -40,6 +42,7 @@ from collections.abc import Collection
 from dataclasses import dataclass, field, replace
 from datetime import date
 from pathlib import Path
+from typing import TextIO
 
 CONFIG = Path(__file__).resolve().with_name("backlog.json")
 STATUSES = ("in-progress", "ready", "blocked", "idea", "parked")
@@ -73,6 +76,7 @@ SLUG = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
 FRONT = re.compile(r"\A---\n(.*?)\n---\n", re.S)
 BOX = re.compile(r"^\s*- \[([ xX])\] ", re.M)
 PLACEHOLDER = "TODO"
+HEX = re.compile(r"#[0-9a-fA-F]{6}")
 
 TEMPLATE = """\
 ---
@@ -207,15 +211,41 @@ def main_checkout(root: Path) -> Path:
     return Path(common).parent
 
 
-def configured() -> dict[str, str]:
-    """Short name to folder, for several repositories. Empty for one."""
+def read_config() -> tuple[dict[str, str], dict[str, str]]:
+    """Short name to folder, and short name to `#rrggbb` for the repositories given a colour."""
     if not CONFIG.is_file():
-        return {}
+        return {}, {}
     try:
-        found = json.loads(CONFIG.read_text(encoding="utf-8"))["repositories"]
-        return {str(name): str(folder) for name, folder in found.items()}
+        found = json.loads(CONFIG.read_text(encoding="utf-8"))
+        maps = found["repositories"], found.get("colors", {})
+        names, colors = ({str(key): str(value) for key, value in each.items()} for each in maps)
     except (ValueError, KeyError, TypeError, AttributeError) as error:
         raise BacklogError(f'{CONFIG} is not {{"repositories": {{name: folder}}}}') from error
+    if bad := [k for k, v in colors.items() if k not in names or not HEX.fullmatch(v)]:
+        wrong = ", ".join(bad)
+        raise BacklogError(f"{CONFIG}: colors gives `#rrggbb` to a repository, not {wrong}")
+    return names, colors
+
+
+def configured() -> dict[str, str]:
+    """Short name to folder, for several repositories. Empty for one."""
+    return read_config()[0]
+
+
+def escapes(colors: dict[str, str], stream: TextIO) -> dict[str, str]:
+    """Short name to the escape that starts its colour. Empty unless `stream` is a terminal."""
+    if os.environ.get("NO_COLOR") or not stream.isatty():
+        return {}
+    exact = os.environ.get("COLORTERM") in ("truecolor", "24bit")
+    out = {}
+    for name, value in colors.items():
+        rgb = [int(value[n : n + 2], 16) for n in (1, 3, 5)]
+        if exact:
+            out[name] = f"\033[38;2;{rgb[0]};{rgb[1]};{rgb[2]}m"
+        else:  # the nearest of the 216 colours an older terminal has
+            r, g, b = (0 if v < 48 else 1 if v < 115 else (v - 35) // 40 for v in rgb)
+            out[name] = f"\033[38;5;{16 + 36 * r + 6 * g + b}m"
+    return out
 
 
 def find_roots(cwd: Path, names: dict[str, str]) -> dict[str, Path]:
@@ -533,7 +563,9 @@ def as_json(item: Item, items: list[Item]) -> dict[str, object]:
     }
 
 
-def line(item: Item, items: list[Item], index: dict[str, int], why: bool) -> str:
+def line(
+    item: Item, items: list[Item], index: dict[str, int], why: bool, paint: dict[str, str]
+) -> str:
     met, total = item.boxes
     facts = [item.text(key) for key in ("status", "priority", "type", "effort") if item.text(key)]
     if met:
@@ -546,7 +578,8 @@ def line(item: Item, items: list[Item], index: dict[str, int], why: bool) -> str
         facts.append(f"after {', '.join(waits)}")
     if item.text("before") in index:
         facts.append(f"placed before {index[item.text('before')]}")
-    out = f"{index.get(item.id, '-'):>3} {item.id} | {' '.join(facts)}"
+    id = f"{paint[item.repo]}{item.id}\033[0m" if item.repo in paint else item.id
+    out = f"{index.get(item.id, '-'):>3} {id} | {' '.join(facts)}"
     if why:
         out += f"\n    {item.text('why')}"
         if item.text("revisit_when"):
@@ -554,13 +587,16 @@ def line(item: Item, items: list[Item], index: dict[str, int], why: bool) -> str
     return out
 
 
-def print_items(items: list[Item], shown: list[Item], use_json: bool, why: bool) -> None:
+def print_items(
+    items: list[Item], shown: list[Item], use_json: bool, why: bool, colors: dict[str, str]
+) -> None:
     index = numbers(items)
     if use_json:
         rows = [{"index": index.get(i.id), **as_json(i, items)} for i in shown]
         print(json.dumps(rows, ensure_ascii=False))
     else:
-        print("\n".join(line(i, items, index, why) for i in shown) or "Nothing here.")
+        paint = escapes(colors, sys.stdout)
+        print("\n".join(line(i, items, index, why, paint) for i in shown) or "Nothing here.")
 
 
 def print_shipped(roots: dict[str, Path], since: str) -> None:
@@ -620,7 +656,12 @@ def parser() -> argparse.ArgumentParser:
     return top
 
 
-def run(args: argparse.Namespace, roots: dict[str, Path], names: Collection[str]) -> int:
+def run(
+    args: argparse.Namespace,
+    roots: dict[str, Path],
+    names: Collection[str],
+    colors: dict[str, str],
+) -> int:
     items = load(roots)
     if args.command == "check":
         problems = check(items, roots, names)
@@ -649,7 +690,7 @@ def run(args: argparse.Namespace, roots: dict[str, Path], names: Collection[str]
             for i in items
             if all(w in f"{i.id} {i.title} {i.text('why')} {i.body}".lower() for w in words)
         ]
-        print_items(items, [i for i in order(items) if i in hits], args.json, True)
+        print_items(items, [i for i in order(items) if i in hits], args.json, True, colors)
         return 0
     if args.command in ("list", "next"):
         if args.repo is not None and args.repo not in roots:
@@ -662,7 +703,7 @@ def run(args: argparse.Namespace, roots: dict[str, Path], names: Collection[str]
             shown = [i for i in shown if i.text("status") == args.status]
         elif not args.all:
             shown = [i for i in shown if i.text("status") != "parked"]
-        print_items(items, shown, args.json, args.command == "next" or args.why)
+        print_items(items, shown, args.json, args.command == "next" or args.why, colors)
         return 0
 
     if args.command == "show" and args.id.isdigit():
@@ -693,11 +734,11 @@ def main(argv: list[str] | None = None) -> int:
     if isinstance(sys.stdout, io.TextIOWrapper):
         sys.stdout.reconfigure(encoding="utf-8")  # an item may hold any letter, on Windows too
     try:
-        names = configured()
+        names, colors = read_config()
         roots = find_roots(Path.cwd(), names)
         if missing := [name for name in names if name not in roots]:
             print(f"Not checked out here, so not read: {', '.join(missing)}", file=sys.stderr)
-        return run(args, roots, names)
+        return run(args, roots, names, colors)
     except BacklogError as error:
         print(f"backlog: {error}", file=sys.stderr)
         return 1

@@ -69,6 +69,11 @@ def write(root: Path, slug: str, *, box: str = " ", extra: str = "", **fields: s
     return path
 
 
+class Terminal(io.StringIO):
+    def isatty(self) -> bool:
+        return True
+
+
 class Case(unittest.TestCase):
     def setUp(self) -> None:
         self.top = Path(tempfile.mkdtemp()).resolve()
@@ -234,8 +239,14 @@ class Changes(Case):
 class Command(Case):
     """The tool as an agent runs it."""
 
-    def run_in(self, folder: Path, *argv: str, config: Path | None = None) -> tuple[int, str]:
-        out, old = io.StringIO(), Path.cwd()
+    def run_in(
+        self,
+        folder: Path,
+        *argv: str,
+        config: Path | None = None,
+        out: io.StringIO | None = None,
+    ) -> tuple[int, str]:
+        out, old = out or io.StringIO(), Path.cwd()
         os.chdir(folder)
         try:
             with (
@@ -281,6 +292,32 @@ class Command(Case):
             self.assertEqual(code, 0, out)
             self.assertIn("  1 web/b |", out)
             self.assertIn("not read: gone", out)
+
+    def test_a_repository_given_a_colour_has_its_ids_in_it_on_a_terminal_only(self) -> None:
+        config = self.api / "backlog.json"
+        folders = {"api": "acme-api", "web": "acme-web"}
+        setup = {"repositories": folders, "colors": {"web": "#d2b281"}}
+        config.write_text(json.dumps(setup), encoding="utf-8")
+        write(self.api, "a")
+        write(self.web, "b", type="trust")
+
+        def shown(*argv: str, **env: str) -> str:
+            with mock.patch.dict(os.environ, {"NO_COLOR": "", "COLORTERM": "", **env}):
+                return self.run_in(self.top, *argv, config=config, out=Terminal())[1]
+
+        exact = shown("list", COLORTERM="truecolor")
+        self.assertIn("  1 \033[38;2;210;178;129mweb/b\033[0m | ready", exact)
+        self.assertIn("  2 api/a | ready", exact)
+        self.assertIn("  1 \033[38;5;180mweb/b\033[0m | ready", shown("list"))
+        self.assertNotIn("\033", shown("list", NO_COLOR="1"))
+        self.assertNotIn("\033", shown("list", "--json"))
+        self.assertNotIn("\033", self.run_in(self.top, "list", config=config)[1])
+
+        for colors in ({"web": "amber"}, {"shop": "#d2b281"}):
+            config.write_text(json.dumps({**setup, "colors": colors}), encoding="utf-8")
+            code, out = self.run_in(self.top, "list", config=config)
+            self.assertEqual(code, 1)
+            self.assertIn(f"colors gives `#rrggbb` to a repository, not {next(iter(colors))}", out)
 
     def test_a_worktree_reads_its_own_copy(self) -> None:
         config = self.api / "backlog.json"
