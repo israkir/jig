@@ -1,9 +1,9 @@
 ---
 name: audit-agent-setup
-description: "Audits how a repository is set up for coding agents, so Claude Code, Codex, Cursor, and Antigravity all behave alike: AGENTS.md, working rules, skills, hooks, verify command. Use when the user asks to check, shorten, create, or improve agent instructions."
+description: "Audits how a repository is set up for coding agents: AGENTS.md, working rules, skills, hooks, verify command. Use when the user asks to check, shorten, create, or improve agent instructions."
 license: GPL-2.0
 metadata:
-  version: "2.3.0"
+  version: "2.3.1"
   category: audit
 ---
 

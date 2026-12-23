@@ -35,7 +35,7 @@
 
 ---
 
-In a workshop, a jig holds the work so every cut lands in the same place. This repository does that for a coding agent: 31 skills that take a request to a verified change, and the engineering standards they check against. [Claude Code](https://claude.com/claude-code), [Codex and ChatGPT](https://learn.chatgpt.com/docs), [Cursor](https://cursor.com), and [Antigravity](https://antigravity.google) read the same files and follow the same steps.
+In a workshop, a jig holds the work so every cut lands in the same place. This repository does that for a coding agent: 32 skills that take a request to a verified change, and the engineering standards they check against. [Claude Code](https://claude.com/claude-code), [Codex and ChatGPT](https://learn.chatgpt.com/docs), [Cursor](https://cursor.com), and [Antigravity](https://antigravity.google) read the same files and follow the same steps.
 
 <a name="start"></a>
 
@@ -130,6 +130,7 @@ ChatGPT on the web and Cursor's cloud agents do not read the skills on your mach
 |  | [`integrate-service`](.agents/skills/integrate-service/SKILL.md) | Add a vendor API, SDK, or webhook | `audit-integration`, `audit-security` |
 |  | [`upgrade-dependencies`](.agents/skills/upgrade-dependencies/SKILL.md) | Add or upgrade packages | `audit-dependencies`, `new-project` |
 |  | [`improve-performance`](.agents/skills/improve-performance/SKILL.md) | Find the largest cost, fix it, show before and after | |
+|  | [`improve-design`](.agents/skills/improve-design/SKILL.md) | Improve how a page, component, or design system looks and shows information | `audit-frontend` |
 |  | [`improve-seo`](.agents/skills/improve-seo/SKILL.md) | Set up and improve how search engines and AI answers find a site, and judge the last round | `audit-frontend` |
 |  | [`commit`](.agents/skills/commit/SKILL.md) | Commit, branch, squash, or draft and open a pull request, only when asked | |
 | Decide | [`shape-feature`](.agents/skills/shape-feature/SKILL.md) | Question an idea and cut it to a first slice | |

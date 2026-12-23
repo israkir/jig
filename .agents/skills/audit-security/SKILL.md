@@ -1,9 +1,9 @@
 ---
 name: audit-security
-description: "Audits an application's security: sign-in, object-level authorization, input handling, injection, data exposure, abuse limits, and how secrets are stored and encrypted. Use when the user asks for a security check, hardening, or a look at API keys or .env files."
+description: "Audits an application's security: sign-in, object-level authorization, input handling, injection, data exposure, abuse limits, and stored secrets. Use when the user asks for a security check, hardening, or a look at API keys or .env files."
 license: GPL-2.0
 metadata:
-  version: "2.3.0"
+  version: "2.3.1"
   category: audit
 ---
 

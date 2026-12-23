@@ -1,9 +1,9 @@
 ---
 name: verify-delivery
-description: "Checks that work reported as done really is, against its plan or request, in the code, the running app, and production, and lists the gaps. Use when the user asks if a plan was fully implemented, if a change really works, to check another agent's work, or what is left."
+description: "Checks that work reported as done really is, against its plan, in the code, the running app, and production, and lists the gaps. Use when the user asks if a plan was fully implemented, if a change really works, to check another agent's work, or what is left."
 license: GPL-2.0
 metadata:
-  version: "2.1.0"
+  version: "2.1.1"
   category: check
 ---
 

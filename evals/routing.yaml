@@ -61,10 +61,18 @@ improve-seo:
   - add sitemap, meta tags and structured data to the site
   - our organic traffic dropped 40% since november, why
 
+improve-design:
+  - i dont like the home page, how should it be so people get the point in 10 seconds
+  - the dashboard looks dull and its all text, make it look better
+  - pick better colors and spacing for the whole app, right now every page is a bit different
+  - whats the best way to show these numbers, a table or some kind of chart?
+  - our cards and badges look dated, suggest something nicer even if it breaks our current style
+  - give me an honest opinion on the look and feel of the reports page
+
 shape-feature:
   - should we have a mobile app?
   - users should be able to share stuff, think like a pm and tell me what makes sense
-  - i dont like the home page, how should it be so people get the point in 10 seconds
+  - customers keep asking for a loyalty program, is it worth doing and what would the first version be
 
 plan-roadmap:
   - what should we work on next?

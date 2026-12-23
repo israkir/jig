@@ -1,9 +1,9 @@
 ---
 name: audit-features
-description: "Audits shipped features: whether each does what the product claims, finishes its job, and avoids duplication and friction. Use when the user asks to review current features as a product manager, harden what exists, or prove documented claims, without adding features."
+description: "Audits shipped features: whether each does what the product claims, finishes its job, and avoids duplication and friction. Use when the user asks to review current features as a product manager, harden what exists, or prove documented claims."
 license: GPL-2.0
 metadata:
-  version: "2.3.0"
+  version: "2.3.1"
   category: audit
 ---
 
