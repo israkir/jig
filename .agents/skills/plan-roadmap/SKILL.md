@@ -1,9 +1,9 @@
 ---
 name: plan-roadmap
-description: "Finds and logs backlog items, orders them, takes the next one, or reviews a roadmap. Use when the user asks what to do next, wants priorities, wants the product or code studied for new items, or adds to the backlog. For one feature, use shape-feature. To check shipped ones, use audit-features."
+description: "Finds and logs backlog items, orders them, takes the next one, or reviews a roadmap. Use when the user asks what to do next, wants priorities, wants the product or code studied for new items, or adds to the backlog. For one feature, use shape-feature."
 license: GPL-2.0
 metadata:
-  version: "3.3.1"
+  version: "3.3.2"
   category: plan
 ---
 

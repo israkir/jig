@@ -34,6 +34,12 @@ refactor:
   - rename Customer to Account everywhere
   - there is a lot of dead code after the migration, clean it up
 
+clean-project:
+  - this repo is full of old stuff nobody uses, clean it up and ask me when youre not sure
+  - delete the branches that are already merged
+  - half the docs are outdated and there are leftover scripts and configs everywhere, sort it out
+  - remove old worktrees and whatever else is lying around
+
 write-tests:
   - nothing guards the discount rounding, cover it
   - add a test that a refund cant be bigger than the payment

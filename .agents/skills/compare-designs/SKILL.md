@@ -1,9 +1,9 @@
 ---
 name: compare-designs
-description: "Compares ways to build a significant technical change, recommends one, and waits for a choice before code. Use when the user asks how to build something large, to choose between approaches or tools, revamp an architecture, or design an AI system."
+description: "Compares ways to build a significant technical change and recommends one. Use when the user asks how to build something large, to choose between approaches or tools, revamp an architecture, or design an AI system."
 license: GPL-2.0
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
   category: plan
 ---
 

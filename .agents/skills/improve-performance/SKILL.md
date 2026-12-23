@@ -1,9 +1,9 @@
 ---
 name: improve-performance
-description: "Measures where time, memory, or tokens go across database, API, network, and browser, then fixes the largest cost and proves results are unchanged. Use when the user says something is slow, heavy, or polls too much, or asks to speed it up."
+description: "Measures where time, memory, or tokens go across database, API, network, and browser, then fixes the largest cost. Use when the user says something is slow, heavy, or polls too much, or asks to speed it up."
 license: GPL-2.0
 metadata:
-  version: "2.0.0"
+  version: "2.0.1"
   category: build
 ---
 

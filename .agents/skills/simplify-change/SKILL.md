@@ -1,9 +1,9 @@
 ---
 name: simplify-change
-description: "Tidies code that was just written: reuses what exists, removes needless layers and repetition, and keeps the behaviour. Use when the user asks to simplify, shorten, or polish recent changes or a diff. For older code, use refactor. For bugs, use review-change."
+description: "Tidies code that was just written: reuses what exists and removes needless layers and repetition. Use when the user asks to simplify, shorten, or polish recent changes or a diff. For older code, use refactor. For bugs, use review-change."
 license: GPL-2.0
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
   category: build
 ---
 

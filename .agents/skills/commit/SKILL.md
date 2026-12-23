@@ -1,9 +1,9 @@
 ---
 name: commit
-description: "Commits work, creates a branch, squashes commits, or drafts or opens a pull request, in the project's own git style. Use only when the user asks to commit, push, branch, squash, or write or open a PR."
+description: "Commits work, creates a branch, squashes commits, or drafts or opens a pull request. Use only when the user asks to commit, push, branch, squash, or write or open a PR."
 license: GPL-2.0
 metadata:
-  version: "3.0.0"
+  version: "3.0.1"
   category: build
 ---
 

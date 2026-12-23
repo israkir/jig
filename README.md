@@ -35,7 +35,7 @@
 
 ---
 
-In a workshop, a jig holds the work so every cut lands in the same place. This repository does that for a coding agent: 32 skills that take a request to a verified change, and the engineering standards they check against. [Claude Code](https://claude.com/claude-code), [Codex and ChatGPT](https://learn.chatgpt.com/docs), [Cursor](https://cursor.com), and [Antigravity](https://antigravity.google) read the same files and follow the same steps.
+In a workshop, a jig holds the work so every cut lands in the same place. This repository does that for a coding agent: 33 skills that take a request to a verified change, and the engineering standards they check against. [Claude Code](https://claude.com/claude-code), [Codex and ChatGPT](https://learn.chatgpt.com/docs), [Cursor](https://cursor.com), and [Antigravity](https://antigravity.google) read the same files and follow the same steps.
 
 <a name="start"></a>
 
@@ -126,6 +126,7 @@ ChatGPT on the web and Cursor's cloud agents do not read the skills on your mach
 |  | [`fix-bug`](.agents/skills/fix-bug/SKILL.md) | Find the cause of a failure and fix it with a test | `audit-tests` |
 |  | [`refactor`](.agents/skills/refactor/SKILL.md) | Change the shape of code and not its behaviour | `audit-architecture`, `audit-tests` |
 |  | [`simplify-change`](.agents/skills/simplify-change/SKILL.md) | Make the change you just wrote shorter and plainer | |
+|  | [`clean-project`](.agents/skills/clean-project/SKILL.md) | Clear unused files, old config, stale docs, and merged branches, asking when unsure | `audit-dependencies`, `audit-tests`, `refactor` |
 |  | [`write-tests`](.agents/skills/write-tests/SKILL.md) | Guard one named break | `audit-tests` |
 |  | [`integrate-service`](.agents/skills/integrate-service/SKILL.md) | Add a vendor API, SDK, or webhook | `audit-integration`, `audit-security` |
 |  | [`upgrade-dependencies`](.agents/skills/upgrade-dependencies/SKILL.md) | Add or upgrade packages | `audit-dependencies`, `new-project` |
