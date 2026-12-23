@@ -137,7 +137,7 @@ ChatGPT on the web and Cursor's cloud agents do not read the skills on your mach
 |  | [`improve-performance`](.agents/skills/improve-performance/SKILL.md) | Find the largest cost, fix it, show before and after |
 |  | [`commit`](.agents/skills/commit/SKILL.md) | Commit, branch, squash, or draft and open a pull request, only when asked |
 | Decide | [`shape-feature`](.agents/skills/shape-feature/SKILL.md) | Question an idea and cut it to a first slice |
-|  | [`plan-roadmap`](.agents/skills/plan-roadmap/SKILL.md) | Choose what comes next, or check the roadmap |
+|  | [`plan-roadmap`](.agents/skills/plan-roadmap/SKILL.md) | Number, log, and pick up backlog items, or check the roadmap |
 |  | [`compare-designs`](.agents/skills/compare-designs/SKILL.md) | Compare ways to build something and recommend one |
 | Check work | [`review-change`](.agents/skills/review-change/SKILL.md) | Review a diff, branch, or pull request |
 |  | [`verify-delivery`](.agents/skills/verify-delivery/SKILL.md) | Check that work reported as done is done, and runs |

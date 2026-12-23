@@ -63,6 +63,8 @@ plan-roadmap:
   - what should we work on next?
   - is docs/roadmap.md still making sense? check each item and reorder
   - we have 30 open ideas, which three matter this quarter
+  - add this to the backlog with the reason so we dont forget it
+  - take the next thing from the backlog and do it
 
 compare-designs:
   - should background jobs use redis or just postgres, compare and recommend
