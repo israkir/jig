@@ -39,12 +39,12 @@ Cite a file of another skill as `` `../other-skill/references/file.md` ``. Paths
 ```bash
 ./bin/jig check
 python3 -m unittest discover tests
-./bin/jig eval
+./bin/jig eval --runs 5
 ```
 
 `jig check` is free and runs in CI. It covers names, descriptions, portability between agents, cited paths, rule ids, version bumps, the README table, at least three routing prompts per skill, and a limit of 8,000 characters for all names and descriptions together.
 
-`jig eval` sends every prompt in `evals/routing.yaml` to a model in one call and prints the wrong choices. It uses `claude -p` with Haiku. Set `JIG_EVAL_CMD` to any command that reads a prompt on stdin to use another model. `--names-only` hides the descriptions, which is how Codex lists skills. Fix a wrong choice in the name or the description. Change the prompt only if it is unfair.
+`jig eval` sends every prompt in `evals/routing.yaml` to a model in one call and prints the wrong choices. The answers differ from one call to the next, so `--runs 5` asks five times, each in another order, and fails only on a choice that is wrong in most runs. Compare two wordings on the same day, because the whole result moves too. It uses `claude -p` with Haiku. Set `JIG_EVAL_CMD` to any command that reads a prompt on stdin to use another model. `--names-only` hides the descriptions, which is how Codex lists skills. Fix a wrong choice in the name or the description. Change the prompt only if it is unfair.
 
 Neither shows that a skill gives good results. Run it on a real project and say in the pull request what it did.
 

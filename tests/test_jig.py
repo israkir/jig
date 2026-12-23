@@ -302,7 +302,7 @@ class Routing(unittest.TestCase):
         self.assertNotIn("Use when", text)
         self.assertNotIn("- new-skill", text)
 
-    def eval_with(self, answer: str) -> tuple[int, str]:
+    def eval_with(self, answer: str, *options: str) -> tuple[int, str]:
         """Run `jig eval` against a fake model that answers every prompt alike."""
         with tempfile.TemporaryDirectory() as tmp:
             fake = Path(tmp) / "model.py"
@@ -315,7 +315,7 @@ class Routing(unittest.TestCase):
             before = os.environ.get("JIG_EVAL_CMD")
             os.environ["JIG_EVAL_CMD"] = f'"{sys.executable}" "{fake}"'
             try:
-                return run("eval", "fix-bug")
+                return run("eval", "fix-bug", *options)
             finally:
                 if before is None:
                     del os.environ["JIG_EVAL_CMD"]
@@ -327,6 +327,61 @@ class Routing(unittest.TestCase):
         code, out = self.eval_with("none")
         self.assertEqual(code, 1)
         self.assertIn("fix-bug -> none", out)
+
+    def test_eval_counts_the_runs_a_prompt_went_wrong_in(self):
+        # Guards: --runs asks once, or a miss in every run is not reported as one.
+        code, out = self.eval_with("none", "--runs", "3")
+        self.assertEqual(code, 1)
+        self.assertIn("fix-bug -> none (3 of 3 runs)", out)
+
+    def test_eval_passes_when_no_miss_is_in_most_runs(self):
+        # Guards: one unlucky answer fails the eval, so nobody can tell it from a real mistake.
+        def answers(skills, prompts, names_only, seed):
+            routes = jig.parse_routes(jig.ROUTING.read_text(encoding="utf-8"))
+            right = {prompt: name for name, prompts in routes.items() for prompt in prompts}
+            return {**right, routes["fix-bug"][0]: "refactor" if seed < missed else "fix-bug"}
+
+        for missed, expected in ((2, 0), (3, 1)):
+            with self.subTest(missed=missed), mock.patch.object(jig, "ask_model", answers):
+                code, out = run("eval", "--runs", "4")
+                self.assertEqual(code, expected)
+                self.assertEqual("fix-bug -> refactor (3 of 4 runs)" in out, missed == 3)
+                self.assertEqual("1 more went wrong" in out, missed == 2)
+
+    def test_answers_are_matched_to_prompts_in_any_order(self):
+        # Guards: each run asks in its own order, and an answer is read against the wrong prompt.
+        prompts = [f"prompt {n}" for n in range(20)]
+        echo = (
+            "import re, sys\n"
+            "for n, p in re.findall(r'(?m)^(\\d+)\\. prompt (\\d+)$', sys.stdin.read()):\n"
+            "    print(f'{n}: skill-{p}')\n"
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            fake = Path(tmp) / "model.py"
+            fake.write_text(echo, encoding="utf-8")
+            with mock.patch.dict(os.environ, {"JIG_EVAL_CMD": f'"{sys.executable}" "{fake}"'}):
+                for seed in (0, 1):
+                    picked = jig.ask_model([], prompts, False, seed)
+                    self.assertEqual(picked, {f"prompt {n}": f"skill-{n}" for n in range(20)})
+
+    def test_an_unusable_reply_is_asked_for_once_more(self):
+        # Guards: one reply that is not a list throws away the answers of every other run.
+        with tempfile.TemporaryDirectory() as tmp:
+            fake = Path(tmp) / "model.py"
+            fake.write_text(
+                "import pathlib, sys\n"
+                "seen = pathlib.Path(sys.argv[1])\n"
+                "print('1: fix-bug' if seen.exists() else 'Sure, happy to help.')\n"
+                "seen.touch()\n",
+                encoding="utf-8",
+            )
+            command = f'"{sys.executable}" "{fake}" "{Path(tmp) / "seen"}"'
+            with mock.patch.dict(os.environ, {"JIG_EVAL_CMD": command}):
+                self.assertEqual(jig.ask_model([], ["it broke"], False, 0), {"it broke": "fix-bug"})
+            always = f'"{sys.executable}" -c "print(\'Sure\')"'
+            with mock.patch.dict(os.environ, {"JIG_EVAL_CMD": always}):
+                with self.assertRaisesRegex(ValueError, "0 of 1 prompts, twice.*Sure"):
+                    jig.ask_model([], ["it broke"], False, 0)
 
 
 class Limits(unittest.TestCase):

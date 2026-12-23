@@ -644,10 +644,48 @@ def parse_choices(reply: str) -> dict[int, str]:
     return {int(number): name for number, name in found}
 
 
-def cmd_eval(skill_id: str | None, names_only: bool) -> None:
-    """Ask a model which skill it would load for each prompt. Costs one call."""
+def ask_model(skills: list[Skill], prompts: list[str], names_only: bool, seed: int) -> dict[str, str]:
+    """The skill a model picks for each prompt. One call, with the prompts in the seed's order."""
     import random
     import subprocess
+
+    prompts = list(prompts)
+    random.Random(seed).shuffle(prompts)
+    command = os.environ.get("JIG_EVAL_CMD", "").strip() or EVAL_CMD
+    # Now and then a reply is not the list that was asked for. Asking once more saves the other runs.
+    for _ in range(2):
+        result = subprocess.run(
+            command,
+            input=routing_request(skills, prompts, names_only),
+            capture_output=True,
+            text=True,
+            shell=True,
+            check=False,
+        )
+        if result.returncode != 0:
+            raise ValueError(f"eval command failed: {(result.stderr or result.stdout).strip()[:400]}")
+        choices = parse_choices(result.stdout)
+        picked = {prompt: choices[n] for n, prompt in enumerate(prompts, start=1) if n in choices}
+        if len(picked) == len(prompts):
+            return picked
+    raise ValueError(
+        f"the model answered {len(picked)} of {len(prompts)} prompts, twice. "
+        f"Its reply starts: {result.stdout.strip()[:200]}"
+    )
+
+
+def wrong_choices(cases: dict[str, str], runs: list[dict[str, str]]) -> dict[str, list[str]]:
+    """Prompt -> the wrong skills picked for it, one for each run that got it wrong."""
+    found = {
+        prompt: [run[prompt] for run in runs if run[prompt] != want]
+        for prompt, want in cases.items()
+    }
+    return {prompt: picked for prompt, picked in found.items() if picked}
+
+
+def cmd_eval(skill_id: str | None, names_only: bool, runs: int) -> None:
+    """Ask a model which skill it would load for each prompt. Costs one call for each run."""
+    from concurrent.futures import ThreadPoolExecutor
 
     skills = require_skills()
     errors = validate_routing(skills)
@@ -656,34 +694,32 @@ def cmd_eval(skill_id: str | None, names_only: bool) -> None:
     if skill_id:
         find_skill(skills, skill_id)
     routes = parse_routes(ROUTING.read_text(encoding="utf-8"))
-    cases = [(prompt, name) for name, prompts in routes.items() for prompt in prompts]
-    random.Random(0).shuffle(cases)
-    command = os.environ.get("JIG_EVAL_CMD", "").strip() or EVAL_CMD
-    result = subprocess.run(
-        command,
-        input=routing_request(skills, [prompt for prompt, _ in cases], names_only),
-        capture_output=True,
-        text=True,
-        shell=True,
-        check=False,
-    )
-    if result.returncode != 0:
-        die([f"eval command failed: {(result.stderr or result.stdout).strip()[:400]}"])
-    choices = parse_choices(result.stdout)
-    missing = [index for index in range(1, len(cases) + 1) if index not in choices]
-    if missing:
-        die([f"the model answered {len(choices)} of {len(cases)} prompts"])
-    wrong = [
-        (prompt, want, choices[index])
-        for index, (prompt, want) in enumerate(cases, start=1)
-        if choices[index] != want and (not skill_id or skill_id in (want, choices[index]))
-    ]
-    for prompt, want, got in sorted(wrong, key=lambda row: row[1]):
-        print(f"{want} -> {got}: {prompt}")
+    cases = {prompt: name for name, prompts in routes.items() for prompt in prompts}
+    try:
+        with ThreadPoolExecutor(max_workers=5) as pool:
+            answers = list(
+                pool.map(lambda seed: ask_model(skills, list(cases), names_only, seed), range(runs))
+            )
+    except ValueError as exc:
+        die([str(exc)])
+    wrong = {
+        prompt: picked
+        for prompt, picked in wrong_choices(cases, answers).items()
+        if not skill_id or skill_id in (cases[prompt], *picked)
+    }
+    # A model answers a close call differently each time. Only a miss in most runs says something
+    # about the names and descriptions.
+    steady = {prompt: picked for prompt, picked in wrong.items() if len(picked) * 2 > runs}
+    for prompt, picked in sorted(steady.items(), key=lambda row: (-len(row[1]), cases[row[0]])):
+        times = f" ({len(picked)} of {runs} runs)" if runs > 1 else ""
+        print(f"{cases[prompt]} -> {', '.join(sorted(set(picked)))}{times}: {prompt}")
     listing = "names only" if names_only else "names and descriptions"
     scope = f" involving {skill_id}" if skill_id else ""
-    print(f"{len(wrong)} wrong{scope} of {len(cases)} prompts ({listing})")
-    if wrong:
+    most = f" in most of {runs} runs" if runs > 1 else ""
+    print(f"{len(steady)} wrong{scope}{most}, of {len(cases)} prompts ({listing})")
+    if len(wrong) > len(steady):
+        print(f"{len(wrong) - len(steady)} more went wrong in half of the runs or fewer")
+    if steady:
         raise SystemExit(1)
 
 
@@ -1049,6 +1085,13 @@ def cmd_check() -> None:
     print(f"ok  {len(skills)} skills agree; listing {listing_size(skills)} of {LISTING_BUDGET} characters")
 
 
+def positive(text: str) -> int:
+    number = int(text)
+    if number < 1:
+        raise ValueError(text)
+    return number
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="jig",
@@ -1084,14 +1127,21 @@ def build_parser() -> argparse.ArgumentParser:
     ev = sub.add_parser(
         "eval",
         help="Ask a model which skill it would load for each prompt in evals/routing.yaml",
-        description="Runs one `claude -p` call by default. Set JIG_EVAL_CMD to another command "
-        "that reads a prompt on stdin.",
+        description="Runs one `claude -p` call for each run by default. Set JIG_EVAL_CMD to another "
+        "command that reads a prompt on stdin.",
     )
     ev.add_argument("id", nargs="?", help="Only report mistakes that involve this skill")
     ev.add_argument(
         "--names-only",
         action="store_true",
         help="Hide descriptions, as Codex does by default",
+    )
+    ev.add_argument(
+        "--runs",
+        type=positive,
+        default=1,
+        metavar="N",
+        help="Ask N times and report only what goes wrong in most runs (default: 1)",
     )
     return parser
 
@@ -1119,7 +1169,7 @@ def main(argv: list[str] | None = None) -> None:
     elif args.command == "new":
         cmd_new(args.id, args.category)
     elif args.command == "eval":
-        cmd_eval(args.id, args.names_only)
+        cmd_eval(args.id, args.names_only, args.runs)
     else:
         parser.error(f"unknown command {args.command}")
 

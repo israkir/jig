@@ -10,13 +10,13 @@ Goal: one request becomes a verified change, with proof you can rerun.
 ```bash
 ./bin/jig check                        # names, links, rule ids, sizes, routes
 python3 -m unittest discover tests     # the CLI
-./bin/jig eval                         # which skill a model picks; one model call
+./bin/jig eval --runs 5                # which skill a model picks; one model call a run
 ./bin/jig eval <id> --names-only       # only mistakes about <id>, as Codex sees it
 ./bin/jig new <id> --category <plan|build|check|audit>
 ./bin/jig link                         # this machine's agents follow this checkout
 ```
 
-Run the first two after every change. CI runs the same two. Run `jig eval` after changing a name or a description.
+Run the first two after every change. CI runs the same two. Run `jig eval --runs 5` after changing a name or a description.
 
 People install with `npx skills add israkir/jig`. `bin/jig` is for working on the skills.
 
