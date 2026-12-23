@@ -272,6 +272,20 @@ class Command(Case):
         self.assertEqual(code, 1)
         self.assertIn("give the file name alone", out)
 
+    def test_the_index_is_a_table_with_a_blank_for_a_fact_an_item_lacks(self) -> None:
+        write(self.api, "a", box="x")
+        fields = {"status": "blocked", "waiting_on": "owner", "priority": "high", "effort": ""}
+        write(self.api, "a-long-name", **fields)
+        table = (
+            "#  item         status   priority  type     effort  met  notes\n"
+            "1  a-long-name  blocked  high      feature               on owner\n"
+            "2  a            ready    medium    feature  M       1/1\n"
+        )
+        self.assertEqual(self.run_in(self.api, "list"), (0, table))
+        reasons = self.run_in(self.api, "list", "--why")[1].splitlines()
+        self.assertEqual(reasons[2], "   Because: it matters")
+        self.assertEqual(self.run_in(self.api, "list", "--status", "idea"), (0, "Nothing here.\n"))
+
     def test_a_refused_new_item_leaves_no_file(self) -> None:
         for n in range(backlog.HIGH_LIMIT):
             write(self.api, f"p{n}", priority="high")
@@ -290,7 +304,7 @@ class Command(Case):
         for folder in (self.top, self.api, self.web):
             code, out = self.run_in(folder, "next", config=config)
             self.assertEqual(code, 0, out)
-            self.assertIn("  1 web/b |", out)
+            self.assertIn("1  web/b  ready", out)
             self.assertIn("not read: gone", out)
 
     def test_a_repository_given_a_colour_has_its_ids_in_it_on_a_terminal_only(self) -> None:
@@ -306,9 +320,9 @@ class Command(Case):
                 return self.run_in(self.top, *argv, config=config, out=Terminal())[1]
 
         exact = shown("list", COLORTERM="truecolor")
-        self.assertIn("  1 \033[38;2;210;178;129mweb/b\033[0m | ready", exact)
-        self.assertIn("  2 api/a | ready", exact)
-        self.assertIn("  1 \033[38;5;180mweb/b\033[0m | ready", shown("list"))
+        self.assertIn("1  \033[38;2;210;178;129mweb/b\033[0m  ready", exact)
+        self.assertIn("2  api/a  ready", exact)
+        self.assertIn("1  \033[38;5;180mweb/b\033[0m  ready", shown("list"))
         self.assertNotIn("\033", shown("list", NO_COLOR="1"))
         self.assertNotIn("\033", shown("list", "--json"))
         self.assertNotIn("\033", self.run_in(self.top, "list", config=config)[1])

@@ -5,7 +5,7 @@ An item is one Markdown file in the `backlog/` folder of the repository that has
 tool applies the rules, so a caller need not know them.
 
     backlog.py next [--repo api] [-n 3]        what to pick up now
-    backlog.py list [--repo api] [--why]       the index, one line an item (--all: parked too)
+    backlog.py list [--repo api] [--why]       the index, one row an item (--all: parked too)
     backlog.py show api/slow-search            one item in full; `show 3` takes an index
     backlog.py find search page                items that hold every word, parked ones too
     backlog.py new api/slow-search --title ".." --why ".." --type trust [--by web]
@@ -38,7 +38,7 @@ import os
 import re
 import subprocess
 import sys
-from collections.abc import Collection
+from collections.abc import Collection, Sequence
 from dataclasses import dataclass, field, replace
 from datetime import date
 from pathlib import Path
@@ -563,28 +563,47 @@ def as_json(item: Item, items: list[Item]) -> dict[str, object]:
     }
 
 
-def line(
-    item: Item, items: list[Item], index: dict[str, int], why: bool, paint: dict[str, str]
-) -> str:
+HEAD = ("#", "item", "status", "priority", "type", "effort", "met", "notes")
+
+
+def cells(item: Item, items: list[Item], index: dict[str, int]) -> list[str]:
+    """One row of the index, a cell for each name in `HEAD`."""
     met, total = item.boxes
-    facts = [item.text(key) for key in ("status", "priority", "type", "effort") if item.text(key)]
-    if met:
-        facts.append(f"{met}/{total} met")
+    notes = []
     if item.text("claimed"):
-        facts.append(f"by {item.text('claimed')}")
+        notes.append(f"by {item.text('claimed')}")
     if item.text("waiting_on"):
-        facts.append(f"on {item.text('waiting_on')}")
+        notes.append(f"on {item.text('waiting_on')}")
     if waits := [str(index.get(d, d)) for d in open_dependencies(item, items)]:
-        facts.append(f"after {', '.join(waits)}")
+        notes.append(f"after {', '.join(waits)}")
     if item.text("before") in index:
-        facts.append(f"placed before {index[item.text('before')]}")
-    id = f"{paint[item.repo]}{item.id}\033[0m" if item.repo in paint else item.id
-    out = f"{index.get(item.id, '-'):>3} {id} | {' '.join(facts)}"
-    if why:
-        out += f"\n    {item.text('why')}"
-        if item.text("revisit_when"):
-            out += f" Back when: {item.text('revisit_when')}"
-    return out
+        notes.append(f"placed before {index[item.text('before')]}")
+    fields = [item.text(key) for key in HEAD[2:6]]
+    done = f"{met}/{total}" if met else ""
+    return [str(index.get(item.id, "-")), item.id, *fields, done, " ".join(notes)]
+
+
+def table(
+    shown: list[Item], items: list[Item], index: dict[str, int], why: bool, paint: dict[str, str]
+) -> str:
+    """The rows under one heading, each column as wide as its longest cell."""
+    rows = [cells(item, items, index) for item in shown]
+    widths = [max(len(row[n]) for row in (HEAD, *rows)) for n in range(len(HEAD))]
+
+    def line(row: Sequence[str], color: str = "") -> str:
+        padded = [cell.ljust(widths[n]) for n, cell in enumerate(row)]
+        padded[0] = row[0].rjust(widths[0])
+        if color:
+            padded[1] = f"{color}{row[1]}\033[0m{padded[1][len(row[1]) :]}"
+        return "  ".join(padded).rstrip()
+
+    out = [line(HEAD)]
+    for n, item in enumerate(shown):
+        out.append(line(rows[n], paint.get(item.repo, "")))
+        if why:
+            back = f" Back when: {item.text('revisit_when')}" if item.text("revisit_when") else ""
+            out.append(f"{' ' * (widths[0] + 2)}{item.text('why')}{back}")
+    return "\n".join(out)
 
 
 def print_items(
@@ -594,9 +613,10 @@ def print_items(
     if use_json:
         rows = [{"index": index.get(i.id), **as_json(i, items)} for i in shown]
         print(json.dumps(rows, ensure_ascii=False))
+    elif shown:
+        print(table(shown, items, index, why, escapes(colors, sys.stdout)))
     else:
-        paint = escapes(colors, sys.stdout)
-        print("\n".join(line(i, items, index, why, paint) for i in shown) or "Nothing here.")
+        print("Nothing here.")
 
 
 def print_shipped(roots: dict[str, Path], since: str) -> None:
