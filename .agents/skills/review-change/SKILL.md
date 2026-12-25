@@ -1,9 +1,9 @@
 ---
 name: review-change
-description: "Reviews a diff, branch, commit, or pull request for bugs, scope, tests, and broken project rules, and edits nothing. Use when the user asks to review or approve code changes. To check a plan was delivered, use verify-delivery."
+description: "Reviews a diff, branch, commit, or pull request for bugs, scope, tests, and broken project rules, and edits nothing. Use when the user asks to review code changes. To check a plan was delivered, use verify-delivery."
 license: GPL-2.0
 metadata:
-  version: "2.1.1"
+  version: "2.1.2"
   category: check
 ---
 

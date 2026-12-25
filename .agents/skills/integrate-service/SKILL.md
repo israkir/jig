@@ -1,9 +1,9 @@
 ---
 name: integrate-service
-description: "Adds a third-party API, SDK, or webhook, built from a real sandbox exchange and the official docs for the pinned version. Use when the user asks to add, connect, or call an external service or provider. To check an existing one, use audit-integration."
+description: "Adds a third-party API, SDK, or webhook, built from a real sandbox exchange and the official docs. Use when the user asks to add or connect an external service or provider. To check an existing one, use audit-integration."
 license: GPL-2.0
 metadata:
-  version: "2.2.0"
+  version: "2.2.1"
   category: build
 ---
 

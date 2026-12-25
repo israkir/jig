@@ -1,9 +1,9 @@
 ---
 name: deliver-feature
-description: "Takes an agreed feature or plan through to a tested, working change. Use when the user asks to build, implement, or ship a feature or an approved plan. If it is unclear what to build, use shape-feature. For a bug, use fix-bug."
+description: "Takes an agreed feature or plan to a tested, working change. Use when the user asks to build, implement, or ship a feature or an approved plan. If it is unclear what to build, use shape-feature. For a bug, use fix-bug."
 license: GPL-2.0
 metadata:
-  version: "2.2.0"
+  version: "2.2.1"
   category: build
 ---
 

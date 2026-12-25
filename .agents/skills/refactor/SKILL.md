@@ -1,9 +1,9 @@
 ---
 name: refactor
-description: "Restructures existing code without changing behaviour, in small steps that each stay green. Use when the user asks to refactor, split, rename, extract, move, or remove dead code. To tidy a change just made, use simplify-change."
+description: "Restructures existing code without changing behaviour, in small steps. Use when the user asks to refactor, split, rename, extract, move, or remove dead code. To tidy a change just made, use simplify-change."
 license: GPL-2.0
 metadata:
-  version: "2.2.0"
+  version: "2.2.1"
   category: build
 ---
 

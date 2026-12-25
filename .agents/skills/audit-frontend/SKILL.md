@@ -1,9 +1,9 @@
 ---
 name: audit-frontend
-description: "Audits a web front end, live in the browser and in source: data shown against the API, states, layout, usability, accessibility, fetching, and bundle size. Use when the user asks to check a page, screen, flow, recent UI work, a11y, or React code. To restyle it, use improve-design."
+description: "Audits a web front end, in the browser and in source: data shown against the API, states, layout, accessibility, fetching, bundle size. Use when the user asks to check a page, screen, flow, recent UI work, a11y, or React code. To restyle it, use improve-design."
 license: GPL-2.0
 metadata:
-  version: "1.2.1"
+  version: "1.2.2"
   category: audit
 ---
 

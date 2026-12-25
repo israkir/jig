@@ -35,7 +35,7 @@
 
 ---
 
-In a workshop, a jig holds the work so every cut lands in the same place. This repository does that for a coding agent: 33 skills that take a request to a verified change, and the engineering standards they check against. [Claude Code](https://claude.com/claude-code), [Codex and ChatGPT](https://learn.chatgpt.com/docs), [Cursor](https://cursor.com), and [Antigravity](https://antigravity.google) read the same files and follow the same steps.
+In a workshop, a jig holds the work so every cut lands in the same place. This repository does that for a coding agent: 34 skills that take a request to a verified change, and the engineering standards they check against. [Claude Code](https://claude.com/claude-code), [Codex and ChatGPT](https://learn.chatgpt.com/docs), [Cursor](https://cursor.com), and [Antigravity](https://antigravity.google) read the same files and follow the same steps.
 
 <a name="start"></a>
 
@@ -149,6 +149,7 @@ ChatGPT on the web and Cursor's cloud agents do not read the skills on your mach
 |  | [`audit-features`](.agents/skills/audit-features/SKILL.md) | Whether shipped features do what they claim | |
 |  | [`audit-frontend`](.agents/skills/audit-frontend/SKILL.md) | A live page in the browser, accessibility, data fetching, and bundle size | `audit-architecture`, `audit-restful-api`, `audit-security`, `audit-tests` |
 |  | [`audit-integration`](.agents/skills/audit-integration/SKILL.md) | Existing vendor clients and webhooks | |
+|  | [`audit-legal`](.agents/skills/audit-legal/SKILL.md) | What the law and vendor terms allow: licences to operate, financial advice, privacy, data rights, and liability | `audit-dependencies` |
 |  | [`audit-observability`](.agents/skills/audit-observability/SKILL.md) | Logs, errors, health checks, and alerts | `audit-security` |
 |  | [`audit-production-readiness`](.agents/skills/audit-production-readiness/SKILL.md) | Release, rollback, backup, limits, and cost | `audit-observability`, `audit-security` |
 |  | [`audit-restful-api`](.agents/skills/audit-restful-api/SKILL.md) | Routes, status codes, errors, and OpenAPI | `audit-observability`, `audit-security` |

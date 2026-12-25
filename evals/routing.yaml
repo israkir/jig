@@ -162,6 +162,13 @@ audit-integration:
   - check that the shipping api client still matches their current docs
   - what happens if the sms provider times out? look at our client
 
+audit-legal:
+  - are we allowed to show this data to paying users? check the terms of every source we use
+  - our app suggests what to buy based on your portfolio, do we need a license for that
+  - check if we are gdpr compliant, privacy policy and all
+  - what could we get sued for if we launch this as it is
+  - is a not financial advice disclaimer enough for us
+
 audit-observability:
   - when something fails we cant tell why from the logs, check them
   - alerts fire all day and nobody reads them, which ones are useful

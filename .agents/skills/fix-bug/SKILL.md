@@ -1,9 +1,9 @@
 ---
 name: fix-bug
-description: "Finds the root cause of a failure from evidence and fixes it with a regression test. Use when the user reports a bug, error, crash, failing test, or wrong or intermittent behaviour, or asks to fix audit findings. If only the live server shows it, use investigate-production."
+description: "Finds the root cause of a failure from evidence and fixes it with a regression test. Use when the user reports a bug, error, crash, failing test, or wrong or intermittent behaviour, or asks to fix audit findings. For a live server, use investigate-production."
 license: GPL-2.0
 metadata:
-  version: "2.2.0"
+  version: "2.2.1"
   category: build
 ---
 

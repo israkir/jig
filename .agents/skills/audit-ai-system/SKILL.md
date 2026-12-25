@@ -1,9 +1,9 @@
 ---
 name: audit-ai-system
-description: "Audits an application that calls a model: tools, loop bounds, model fallback, evaluation set, traces, and token cost. Use when the user asks to check an LLM feature, an agent loop, retrieval, or model spend. To design one, use compare-designs."
+description: "Audits an application that calls a model: tools, loop bounds, fallback, evaluation, traces, token cost. Use when the user asks to check an LLM feature, an agent loop, retrieval, or model spend. To design one, use compare-designs."
 license: GPL-2.0
 metadata:
-  version: "2.3.0"
+  version: "2.3.1"
   category: audit
 ---
 

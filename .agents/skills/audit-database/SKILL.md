@@ -1,9 +1,9 @@
 ---
 name: audit-database
-description: "Audits a Postgres schema: tables, names, types, keys, constraints, indexes, and migrations. Use when the user asks to check, design, or clean up a database schema, unused tables or columns, or a migration. To check the values inside, use audit-data."
+description: "Audits a Postgres schema: tables, types, keys, constraints, indexes, migrations. Use when the user asks to check, design, or clean up a schema, unused tables or columns, or a migration. To check the values inside, use audit-data."
 license: GPL-2.0
 metadata:
-  version: "2.3.0"
+  version: "2.3.1"
   category: audit
 ---
 

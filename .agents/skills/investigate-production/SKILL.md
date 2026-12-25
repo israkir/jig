@@ -1,9 +1,9 @@
 ---
 name: investigate-production
-description: "Investigates a live problem or alert on a server, read-only, from symptom to cause, and proposes a fix. Use when the user pastes an alert, or asks why production is down, slow, stale, restarting, or out of memory, or to check a release on the server."
+description: "Investigates a live problem or alert on a server, read-only, from symptom to cause, and proposes a fix. Use when the user pastes an alert, or asks why production is down, slow, restarting, or out of memory, or to check a release on the server."
 license: GPL-2.0
 metadata:
-  version: "2.0.0"
+  version: "2.0.1"
   category: check
 ---
 

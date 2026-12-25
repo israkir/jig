@@ -1,9 +1,9 @@
 ---
 name: audit-architecture
-description: "Audits system design and code layout: boundaries, ownership, coupling, concurrency, retries, layers, and where a module belongs. Use when the user asks to assess the architecture or folder structure, or find races or duplicate effects. To choose a new design, use compare-designs."
+description: "Audits system design and code layout: boundaries, coupling, concurrency, retries, layers, and where a module belongs. Use when the user asks to assess the architecture or folder structure, or find races or duplicate effects. To choose a new design, use compare-designs."
 license: GPL-2.0
 metadata:
-  version: "2.3.0"
+  version: "2.3.1"
   category: audit
 ---
 

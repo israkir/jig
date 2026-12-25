@@ -1,9 +1,9 @@
 ---
 name: audit-data
-description: "Traces figures from source to storage to API to screen and checks that they are correct, complete, fresh, and honest about gaps. Use when the user says a number looks wrong, data is missing or stale, or asks to check a data pipeline, sync, or backfill."
+description: "Traces figures from source to storage to API to screen and checks that they are correct, complete, and fresh. Use when the user says a number looks wrong, data is missing or stale, or asks to check a data pipeline, sync, or backfill."
 license: GPL-2.0
 metadata:
-  version: "2.3.0"
+  version: "2.3.1"
   category: audit
 ---
 

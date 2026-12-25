@@ -1,9 +1,9 @@
 ---
 name: shape-feature
-description: "Questions an idea or feature request as a product manager and cuts it to the smallest useful first slice. Use when the user asks whether or what to build, wants an idea or redesign thought through, or a request is vague. To order many items, use plan-roadmap."
+description: "Questions an idea as a product manager and cuts it to the smallest useful first slice. Use when the user asks whether or what to build, wants an idea or redesign thought through, or a request is vague. To order many items, use plan-roadmap."
 license: GPL-2.0
 metadata:
-  version: "2.2.0"
+  version: "2.2.1"
   category: plan
 ---
 
