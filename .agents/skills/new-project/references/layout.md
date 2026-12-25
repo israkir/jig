@@ -9,8 +9,22 @@ One repository. Processes run on the host. Postgres runs in a container and list
 | `{{slug}}` | Lowercase letters, digits, and hyphens. Used in paths, the compose project, and the container name | `half-light` |
 | `{{db}}` | `{{slug}}` with hyphens replaced by underscores. Must match `^[a-z][a-z0-9_]*$`. Database name, role, and schema | `half_light` |
 | `{{title}}` | The name a person reads | `Half Light` |
+| `{{web_port}}` | 3000 plus the offset below | `3050` |
+| `{{api_port}}` | 8000 plus the offset | `8050` |
+| `{{db_port}}` | 5432 plus the offset. The port on the host: inside the container Postgres keeps 5432 | `5482` |
 
 The database password in the starter is `{{db}}`. It is for the loopback container only.
+
+### Ports
+
+Each project keeps its own fixed ports, so several run at the same time. Choose one offset for all three: the smallest multiple of 10, from 10 up, where all three ports are free. Offset 0 is not used, because those are the defaults other tools take.
+
+A port is free when nothing listens on it and no other project on this machine claims it. A project that is stopped now still owns its ports. Check both:
+
+- Listening: `lsof -nP -iTCP -sTCP:LISTEN`
+- Claimed: search the projects beside this one for each port, in their `Makefile`, `package.json`, Compose files, `.env.example`, and `.claude/launch.json`
+
+In a repository that already has a surface, keep its ports and give the new surface the same offset when that port is free.
 
 ## Tree
 
@@ -68,13 +82,13 @@ apps/api/tests
 apps/api/alembic                   only with the database surface
 ```
 
-`GET /api/health` returns `{"status": "ok"}`. With the database surface, `GET /api/ready` runs `SELECT 1` and answers 503 when Postgres cannot be reached. The app and Alembic both read `DATABASE_URL`, or `postgresql://{{db}}:{{db}}@127.0.0.1:5432/{{db}}`. A host other than loopback is refused. The migration connection pins `search_path=public`. Tables are created as `{{db}}.<table>`. The version table stays `alembic_version_{{db}}` in `public`.
+`GET /api/health` returns `{"status": "ok"}`. With the database surface, `GET /api/ready` runs `SELECT 1` and answers 503 when Postgres cannot be reached. The app and Alembic both read `DATABASE_URL`, or `postgresql://{{db}}:{{db}}@127.0.0.1:{{db_port}}/{{db}}`. A host other than loopback is refused. The migration connection pins `search_path=public`. Tables are created as `{{db}}.<table>`. The version table stays `alembic_version_{{db}}` in `public`.
 
 Ruff line length is 100. Mypy checks `app`. Pytest collects `tests/`. Schema changes after the first revision go through Alembic.
 
 ## Web
 
-Next.js App Router, React 19, TypeScript. npm installs it. The dev server binds `127.0.0.1:3000`. Configuration stays at `apps/web/`. Application code stays in `src/`. The UI font is IBM Plex Sans, and the monospace font is IBM Plex Mono.
+Next.js App Router, React 19, TypeScript. npm installs it. The dev server binds `127.0.0.1:{{web_port}}`. Configuration stays at `apps/web/`. Application code stays in `src/`. The UI font is IBM Plex Sans, and the monospace font is IBM Plex Mono.
 
 ```
 apps/web/.prettierignore
@@ -87,7 +101,7 @@ apps/web/src/lib/
 
 `apps/web/.prettierignore` keeps `fe-format` out of Next's build output. ESLint ignores are `globalIgnores` in `eslint.config.mjs`. There is no `.eslintignore`.
 
-`package.json` sets `engines.node` to 22.13 or newer, which Vitest and ESLint need. A browser call goes to a route handler under `src/app/api`. It does not call port 8000. Add a handler there when the web app needs the API. A route-private file follows the source-structure standard: `_components` and `_lib` under the route, shared UI in `src/components`, shared modules in `src/lib`.
+`package.json` sets `engines.node` to 22.13 or newer, which Vitest and ESLint need. A browser call goes to a route handler under `src/app/api`. It does not call port `{{api_port}}`. Add a handler there when the web app needs the API. A route-private file follows the source-structure standard: `_components` and `_lib` under the route, shared UI in `src/components`, shared modules in `src/lib`.
 
 A visible time states its kind in sentence case. Unless the time is the user's own action, the label also states the source, for example "As of 14:32 · Exchange" or "Synced 2m ago · This API". The page states one provenance. A row adds its own time only when its kind or its source differs from that page.
 
@@ -97,7 +111,7 @@ One Postgres 18 container, one role, one database, and one schema. The role, dat
 
 The schema standard is `../../audit-database/references/database-contract.md`. Read it before adding a table, and answer the questions under Before a table in that change.
 
-Objects are schema-qualified. The migration connection pins `search_path=public`. The version table is `alembic_version_{{db}}` in `public`. Bind `127.0.0.1:5432` only.
+Objects are schema-qualified. The migration connection pins `search_path=public`. The version table is `alembic_version_{{db}}` in `public`. Bind `127.0.0.1:{{db_port}}` only.
 
 Add Redis when the user asks for a queue, and a document store when they ask for documents. A fast-growing time series uses the monthly range partitions in the database standard. TimescaleDB is an exception recorded in that project's `AGENTS.md`. The image for that exception is `docker.io/timescale/timescaledb:2.31.0-pg18`.
 
@@ -133,8 +147,8 @@ When the API and the database are both present, replace `apps/api/src/app/infras
 
 - API or web: name the layers and the one direction they may import.
 - A surface that declares libraries, including the API and the web app: a library you add is the newest stable release that resolves with the floors already declared in that manifest and passes `make check`.
-- API: Domain code imports no framework and does no IO. HTTP lives in `app/api`. Postgres lives in `app/infrastructure`. Ruff line length is 100, and `uv run mypy` stays clean for `app`. The API listens on `127.0.0.1:8000`. A timestamp field's name states the moment: event, source publication, time this API served the payload, or a user action.
-- Web: The web app listens on `127.0.0.1:3000`. Browser calls go through this app's route handlers. A visible time states its kind and, unless it is the user's own action, its source.
-- Database: The database name, role, and schema are `{{db}}` on `127.0.0.1:5432`. A host other than loopback is refused. Objects are schema-qualified. The migration connection pins `search_path=public`. The version table is `alembic_version_{{db}}` in `public`. An applied revision is not edited.
+- API: Domain code imports no framework and does no IO. HTTP lives in `app/api`. Postgres lives in `app/infrastructure`. Ruff line length is 100, and `uv run mypy` stays clean for `app`. The API listens on `127.0.0.1:{{api_port}}`. A timestamp field's name states the moment: event, source publication, time this API served the payload, or a user action.
+- Web: The web app listens on `127.0.0.1:{{web_port}}`. Browser calls go through this app's route handlers. A visible time states its kind and, unless it is the user's own action, its source.
+- Database: The database name, role, and schema are `{{db}}` on `127.0.0.1:{{db_port}}`. A host other than loopback is refused. Objects are schema-qualified. The migration connection pins `search_path=public`. The version table is `alembic_version_{{db}}` in `public`. An applied revision is not edited.
 - API, web, or secrets: `.github/workflows/check.yml` runs `make check` and holds no age key. The host runs each `apps/<name>` entrypoint on `127.0.0.1`. Production includes the secrets surface and runs that same entrypoint with `APP_ENV=production`, the production store, and `sslmode=verify-full`. A Dockerfile at `apps/<name>/Dockerfile` is added only when the user asks to ship that process: pinned base, non-root user, healthcheck calling `GET /api/health`, process listening on all interfaces, `assets/dockerignore` copied to `apps/<name>/.dockerignore`, build context that app directory, built with the Compose container command. When the database is present, `be-migrate` runs once before the process starts and is not the container command. Helm, Terraform, Kubernetes, and a cloud secret manager are an exception.
 - Secrets: `APP_ENV` is unset or `production`. Unset keeps the loopback starter password, which is not in the store. `production` refuses that password, a missing `DATABASE_URL`, and a database URL without `sslmode=verify-full`. Agents do not read the age key, decrypt the store, or print secret values.

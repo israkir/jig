@@ -3,7 +3,7 @@ name: new-project
 description: "Scaffolds a working API, web app, Postgres database, or encrypted secrets with one verify command and CI. Use when the user asks to start a project or add one of those parts to a repository."
 license: GPL-2.0
 metadata:
-  version: "2.2.0"
+  version: "2.3.0"
   category: build
 ---
 
@@ -29,12 +29,14 @@ A named subset is the whole job. Do not add a surface they left out. A new proje
 
 Take the project name from the user. Derive the three tokens in `references/layout.md`: `{{slug}}`, `{{db}}`, and `{{title}}`. Stop and ask once when the name would not make a legal database identifier.
 
+Choose `{{web_port}}`, `{{api_port}}`, and `{{db_port}}` as Ports in `references/layout.md` describes, so the project runs beside the others on this machine.
+
 ## New repository
 
 The repository has none of these surfaces yet.
 
 1. Copy the files for each chosen surface from `assets/`. The map is in `references/layout.md`. When the API or the web surface is included, follow the source-structure standard that `references/layout.md` cites. When the database surface is included, follow the database standard that `references/layout.md` cites.
-2. Replace `{{slug}}`, `{{db}}`, and `{{title}}` in every copied file.
+2. Replace `{{slug}}`, `{{db}}`, `{{title}}`, and the three port tokens in every copied file.
 3. Copy `assets/Makefile` to `Makefile`. Remove every target the project does not have, using the trim list in `references/makefile.md`.
 4. Write `AGENTS.md` from `assets/AGENTS.md` and `CLAUDE.md` from `assets/CLAUDE.md`. Replace `{{surfaces}}` with the chosen surfaces. Put the section from `../audit-agent-setup/assets/working-agreement.md` in place of `{{working_agreement}}`, so every agent works the same way. Keep the Commands, Verify, How to work, Conventions, Rules, and Exceptions sections.
 5. Copy `assets/gitignore` to `.gitignore` and `assets/README.md` to `README.md`.
@@ -59,4 +61,4 @@ From the repository root, run `make help` and confirm only the chosen surfaces a
 
 Then start what was created and load `GET /api/health` or the home page once. Stop what you started.
 
-Report the commands you ran and any failure. A command you did not run is not done.
+Report the ports you chose, the commands you ran, and any failure. A command you did not run is not done.

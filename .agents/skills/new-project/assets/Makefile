@@ -44,7 +44,7 @@ help:
 	@printf '\n'
 	@printf '%b\n' "$(C_SEC_FE)Web (apps/web):$(C_RESET)"
 	@printf '%b\n' "  $(C_SEC_FE)fe-install$(C_RESET)$(C_DIM)   npm install$(C_RESET)"
-	@printf '%b\n' "  $(C_SEC_FE)fe-dev$(C_RESET)$(C_DIM)       npm run dev on http://127.0.0.1:3000$(C_RESET)"
+	@printf '%b\n' "  $(C_SEC_FE)fe-dev$(C_RESET)$(C_DIM)       npm run dev on http://127.0.0.1:{{web_port}}$(C_RESET)"
 	@printf '%b\n' "  $(C_SEC_FE)fe-build$(C_RESET)$(C_DIM)     npm run build$(C_RESET)"
 	@printf '%b\n' "  $(C_SEC_FE)fe-lint$(C_RESET)$(C_DIM)      Typecheck and eslint$(C_RESET)"
 	@printf '%b\n' "  $(C_SEC_FE)fe-format$(C_RESET)$(C_DIM)    prettier$(C_RESET)"
@@ -52,22 +52,22 @@ help:
 	@printf '\n'
 	@printf '%b\n' "$(C_SEC_BE)API (apps/api):$(C_RESET)"
 	@printf '%b\n' "  $(C_SEC_BE)be-install$(C_RESET)$(C_DIM)   uv sync$(C_RESET)"
-	@printf '%b\n' "  $(C_SEC_BE)be-dev$(C_RESET)$(C_DIM)       uvicorn with reload on http://127.0.0.1:8000$(C_RESET)"
+	@printf '%b\n' "  $(C_SEC_BE)be-dev$(C_RESET)$(C_DIM)       uvicorn with reload on http://127.0.0.1:{{api_port}}$(C_RESET)"
 	@printf '%b\n' "  $(C_SEC_BE)be-migrate$(C_RESET)$(C_DIM)   alembic upgrade head$(C_RESET)"
 	@printf '%b\n' "  $(C_SEC_BE)be-lint$(C_RESET)$(C_DIM)      ruff check and ruff format check$(C_RESET)"
 	@printf '%b\n' "  $(C_SEC_BE)be-format$(C_RESET)$(C_DIM)    ruff format$(C_RESET)"
 	@printf '%b\n' "  $(C_SEC_BE)be-test$(C_RESET)$(C_DIM)      pytest$(C_RESET)"
 	@printf '\n'
 	@printf '%b\n' "$(C_SEC_PG)Database:$(C_RESET)"
-	@printf '%b\n' "  $(C_SEC_PG)storage-up$(C_RESET)$(C_DIM)     Start Postgres on 127.0.0.1:5432$(C_RESET)"
+	@printf '%b\n' "  $(C_SEC_PG)storage-up$(C_RESET)$(C_DIM)     Start Postgres on 127.0.0.1:{{db_port}}$(C_RESET)"
 	@printf '%b\n' "  $(C_SEC_PG)storage-down$(C_RESET)$(C_DIM)   Stop this project's Postgres$(C_RESET)"
 	@printf '%b\n' "  $(C_SEC_PG)storage-reset$(C_RESET)$(C_DIM)  Recreate the {{db}} database$(C_RESET)"
 	@printf '\n'
 	@printf '%b\n' "$(C_BOLD)Quick start$(C_RESET)"
 	@printf '%b\n' "  $(C_DIM)make$(C_RESET) $(C_TITLE)install$(C_RESET)"
 	@printf '%b\n' "  $(C_DIM)make$(C_RESET) $(C_SEC_PG)storage-up$(C_RESET) $(C_DIM)&& make$(C_RESET) $(C_SEC_BE)be-migrate$(C_RESET)"
-	@printf '%b\n' "  $(C_DIM)make$(C_RESET) $(C_SEC_BE)be-dev$(C_RESET)$(C_DIM)               # http://127.0.0.1:8000$(C_RESET)"
-	@printf '%b\n' "  $(C_DIM)make$(C_RESET) $(C_SEC_FE)fe-dev$(C_RESET)$(C_DIM)               # http://127.0.0.1:3000$(C_RESET)"
+	@printf '%b\n' "  $(C_DIM)make$(C_RESET) $(C_SEC_BE)be-dev$(C_RESET)$(C_DIM)               # http://127.0.0.1:{{api_port}}$(C_RESET)"
+	@printf '%b\n' "  $(C_DIM)make$(C_RESET) $(C_SEC_FE)fe-dev$(C_RESET)$(C_DIM)               # http://127.0.0.1:{{web_port}}$(C_RESET)"
 
 install:
 	$(MAKE) fe-install
@@ -85,8 +85,8 @@ fe-install:
 	cd apps/web && npm install
 
 fe-dev:
-	@if lsof -ti tcp:3000 -sTCP:LISTEN >/dev/null 2>&1; then \
-		echo "Port 3000 is already in use. Stop that process, then run make fe-dev again."; \
+	@if lsof -ti tcp:{{web_port}} -sTCP:LISTEN >/dev/null 2>&1; then \
+		echo "Port {{web_port}} is already in use. Stop that process, then run make fe-dev again."; \
 		exit 1; \
 	fi
 	cd apps/web && npm run dev
@@ -108,11 +108,11 @@ be-install:
 	cd apps/api && uv sync
 
 be-dev:
-	@if lsof -ti tcp:8000 -sTCP:LISTEN >/dev/null 2>&1; then \
-		echo "Port 8000 is already in use. Stop that process, then run make be-dev again."; \
+	@if lsof -ti tcp:{{api_port}} -sTCP:LISTEN >/dev/null 2>&1; then \
+		echo "Port {{api_port}} is already in use. Stop that process, then run make be-dev again."; \
 		exit 1; \
 	fi
-	cd apps/api && uv run uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+	cd apps/api && uv run uvicorn app.main:app --reload --host 127.0.0.1 --port {{api_port}}
 
 be-migrate:
 	cd apps/api && uv run alembic upgrade head

@@ -10,7 +10,7 @@ _LOOPBACK = {"127.0.0.1", "localhost", "::1"}
 def database_url() -> str:
     configured = os.environ.get(
         "DATABASE_URL",
-        "postgresql://{{db}}:{{db}}@127.0.0.1:5432/{{db}}",
+        "postgresql://{{db}}:{{db}}@127.0.0.1:{{db_port}}/{{db}}",
     )
     url = configured.replace("postgresql+psycopg://", "postgresql://", 1)
     try:

@@ -28,13 +28,13 @@ Copy a row only when its surface was chosen. Combined targets call the surface t
 | `test` | API or web | `fe-test`, then `be-test` |
 | `check` | API or web | `lint`, then `test`. The one command an agent runs after every change |
 | `fe-install` | Web | `npm install` in `apps/web` |
-| `fe-dev` | Web | Stop if port 3000 is in use, then `npm run dev` |
+| `fe-dev` | Web | Stop if port `{{web_port}}` is in use, then `npm run dev` |
 | `fe-build` | Web | `npm run build` |
 | `fe-lint` | Web | `typecheck`, then `lint` |
 | `fe-format` | Web | `npm run format` |
 | `fe-test` | Web | `npm test` |
 | `be-install` | API | `uv sync` in `apps/api` |
-| `be-dev` | API | Stop if port 8000 is in use, then uvicorn on `127.0.0.1:8000` with reload |
+| `be-dev` | API | Stop if port `{{api_port}}` is in use, then uvicorn on `127.0.0.1:{{api_port}}` with reload |
 | `be-lint` | API | `ruff check` and `ruff format --check` |
 | `be-format` | API | `ruff check --fix` and `ruff format` |
 | `be-test` | API | `uv run pytest` |
