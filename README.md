@@ -69,14 +69,17 @@ Some skills read a standard that belongs to another one. The [Skills](#skills) t
 
 Run either command without `-g` inside the project and commit what it adds. Everyone who clones the project has the skills.
 
-### Update or remove
+### List, update, or remove
 
 | To | On your machine | In a project |
 |----|-----------------|--------------|
+| See what is installed | `npx skills list -g` | `npx skills list` |
 | Update what you installed | `npx skills update -g` | `npx skills update -p -y --prune` |
 | Update, and add every skill you do not have | `npx skills update -g --discover` | `npx skills update -p -y --discover --prune` |
 | Remove one | `npx skills remove commit -g` | `npx skills remove commit` |
 | Remove all of jig | `npx skills remove israkir/jig -g` | `npx skills remove israkir/jig` |
+
+The list includes skills from other places too. The ones from here show `Source: israkir/jig`.
 
 If you chose only some skills, leave out `--discover`: it installs the rest.
 
@@ -166,7 +169,7 @@ A skill is a folder in `.agents/skills/`. `SKILL.md` is the procedure, usually 2
 
 **What the standards assume.** Most apply to any stack. `audit-database` is written for Postgres, the layout part of `audit-architecture` and `new-project` for FastAPI and Next.js, and the secrets part of `audit-security` for SOPS and age. A project with its own written standard is judged by that one first.
 
-**What has been tested.** CI checks the files and the command-line tool. `jig eval` asks a model which skill it would load for about 100 realistic requests. That shows the right skill is chosen, and not that its result is good. Try a skill on your own project before you rely on it.
+**What has been tested.** CI checks the files and the command-line tool. `jig eval` asks a model which skill it would load for more than 120 realistic requests. That shows the right skill is chosen, and not that its result is good. Try a skill on your own project before you rely on it.
 
 <a name="contributing"></a>
 

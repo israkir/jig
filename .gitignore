@@ -35,7 +35,7 @@ Desktop.ini
 # Pull request draft
 PULL_REQUEST.md
 
-# Python (CLI uses inline python3; ignore caches if scripts grow)
+# Python
 __pycache__/
 *.py[cod]
 .Python
