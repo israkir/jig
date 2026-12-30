@@ -59,6 +59,7 @@ It reports what to fix and changes nothing until you choose. That is all you nee
 | To | Run |
 |----|-----|
 | See what is installed | `npx skills list -g` |
+| See what is out of date | `npx skills check -g --source israkir/jig` |
 | Update | `npx skills update -g` |
 | Remove one skill | `npx skills remove commit -g` |
 | Remove all of jig | `npx skills remove israkir/jig -g` |
@@ -88,6 +89,7 @@ Run the install command without `-g` inside the project and commit what it adds.
 | To | Run in the project |
 |----|--------------------|
 | See what is installed | `npx skills list` |
+| See what is out of date | `npx skills check -p --source israkir/jig` |
 | Update | `npx skills update -p -y --prune` |
 | Remove one skill | `npx skills remove commit` |
 | Remove all of jig | `npx skills remove israkir/jig` |
