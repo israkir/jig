@@ -173,7 +173,7 @@ Open a group to see its skills. "Also install" matters only when you [install so
 | [`integrate-service`](.agents/skills/integrate-service/SKILL.md) | Add a vendor API, SDK, or webhook | `audit-integration`, `audit-security` |
 | [`upgrade-dependencies`](.agents/skills/upgrade-dependencies/SKILL.md) | Add or upgrade packages | `audit-dependencies`, `new-project` |
 | [`improve-performance`](.agents/skills/improve-performance/SKILL.md) | Find the largest cost, fix it, show before and after | |
-| [`improve-design`](.agents/skills/improve-design/SKILL.md) | Redesign a page, component, or design system around what its users need, with visuals over text | `audit-frontend` |
+| [`improve-design`](.agents/skills/improve-design/SKILL.md) | Redesign a page, component, or design system so each panel answers its reader's question, with visuals over text | `audit-frontend` |
 | [`improve-seo`](.agents/skills/improve-seo/SKILL.md) | Set up and improve how search engines and AI answers find a site, and judge the last round | `audit-frontend` |
 | [`commit`](.agents/skills/commit/SKILL.md) | Commit, branch, squash, or draft and open a pull request, only when asked | |
 
