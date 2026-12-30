@@ -166,7 +166,7 @@ Open a group to see its skills. "Also install" matters only when you [install so
 | [`refactor`](.agents/skills/refactor/SKILL.md) | Change the shape of code and not its behaviour | `audit-architecture`, `audit-tests` |
 | [`simplify-change`](.agents/skills/simplify-change/SKILL.md) | Make the change you just wrote shorter and plainer | |
 | [`clean-project`](.agents/skills/clean-project/SKILL.md) | Clear unused files, old config, stale docs, and merged branches, asking when unsure | `audit-dependencies`, `audit-tests`, `refactor` |
-| [`free-disk-space`](.agents/skills/free-disk-space/SKILL.md) | Find what fills the machine, such as caches, builds, containers, models, and agents' data, and remove only what you say yes to | `clean-project` |
+| [`free-disk-space`](.agents/skills/free-disk-space/SKILL.md) | Check the known places for caches, builds, containers, models, and agents' data, and remove only what you say yes to | `clean-project` |
 | [`write-tests`](.agents/skills/write-tests/SKILL.md) | Guard one named break | `audit-tests` |
 | [`integrate-service`](.agents/skills/integrate-service/SKILL.md) | Add a vendor API, SDK, or webhook | `audit-integration`, `audit-security` |
 | [`upgrade-dependencies`](.agents/skills/upgrade-dependencies/SKILL.md) | Add or upgrade packages | `audit-dependencies`, `new-project` |
