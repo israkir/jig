@@ -40,6 +40,12 @@ clean-project:
   - half the docs are outdated and there are leftover scripts and configs everywhere, sort it out
   - remove old worktrees and whatever else is lying around
 
+free-disk-space:
+  - my disk is almost full, find out whats eating it
+  - clear the npm and docker caches and old builds across all my projects, i need space
+  - claude and cursor take up gigabytes on my laptop, what can go
+  - i have a bunch of local llm models and old chat history from coding agents, tidy that up
+
 write-tests:
   - nothing guards the discount rounding, cover it
   - add a test that a refund cant be bigger than the payment

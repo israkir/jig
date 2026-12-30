@@ -1,9 +1,9 @@
 ---
 name: audit-features
-description: "Audits shipped features: whether each does what the product claims, finishes its job, has right figures, and is easy to use. Use when the user asks to review or improve existing features as a product manager, or prove documented claims."
+description: "Audits shipped features: whether each does what the product claims, finishes its job, has right figures, and is easy to use. Use when the user asks to review or improve existing features, or prove documented claims."
 license: GPL-2.0
 metadata:
-  version: "2.3.3"
+  version: "2.3.4"
   category: audit
 ---
 

@@ -1,9 +1,9 @@
 ---
 name: audit-legal
-description: "Audits a project's legal position: licences to operate, financial advice, privacy, data and vendor terms, liability. Use when the user asks if a product is legal or compliant, or about GDPR, disclaimers, terms, or the right to use data."
+description: "Audits a project's legal position: licences, financial advice, privacy, data and vendor terms, liability. Use when the user asks if a product is legal or compliant, or about GDPR, disclaimers, terms, or the right to use data."
 license: GPL-2.0
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
   category: audit
 ---
 
