@@ -3,7 +3,7 @@ name: improve-performance
 description: "Measures where time, memory, or tokens go across database, API, network, and browser, then fixes the largest cost. Use when the user says something is slow, heavy, or polls too much, or asks to speed it up."
 license: GPL-2.0
 metadata:
-  version: "2.0.1"
+  version: "2.0.2"
   category: build
 ---
 
@@ -16,7 +16,7 @@ The result is a number that got better for a user, with the same answers as befo
 1. Name the action that is slow and who waits for it, such as "open Briefing, cold". Agree a target, or state one.
 2. Measure that action end to end, cold and warm, at least five times. Use realistic data and a production build for a web page. Keep the command, the median, and the slowest.
 3. Split the time by layer until it adds up: browser, network, API, calls to other services, database. Use what exists first: request logs, `Server-Timing`, `EXPLAIN (ANALYZE, BUFFERS)`, `pg_stat_statements`, the browser's network and performance tools. Count calls as well as durations, because one fast query run 400 times is slow.
-4. Show the breakdown and name the largest part. If nothing stands out, say so and do not optimize by guess.
+4. Show the breakdown and name the largest part. If nothing stands out, say so and do not optimise by guess.
 
 For memory, measure peak use and what holds it. For tokens, measure input, cached, and output separately.
 

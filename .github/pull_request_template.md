@@ -22,16 +22,17 @@ Fixes #
 
 ## Testing
 
-<!-- Name the verify command this project uses. Read it from AGENTS.md.
-     A project scaffolded with new-project uses `make check`.
-     Paste that command and what it printed. -->
+<!-- Paste what each command printed. For a skill, say what it did on a real project. -->
 
-- [ ] The project's verify command passes
-- [ ] Tests cover the behaviour this change adds or fixes
+- [ ] `./bin/jig check` passes
+- [ ] `python3 -m unittest discover tests` passes
+- [ ] `./bin/jig eval --runs 5` was run, if a skill's name or description changed
+- [ ] Tests cover the behaviour this change adds or fixes in `bin/jig`
 
 ## Checklist
 
 - [ ] The summary matches the diff
+- [ ] `metadata.version` is raised for each changed skill
 - [ ] Docs updated when setup or use changed
 - [ ] No secrets
 - [ ] A breaking change is named in the summary

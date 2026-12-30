@@ -1,9 +1,9 @@
 ---
 name: improve-design
-description: "Improves how a page, component, or design system looks and shows information: layout, colour, type, charts over text. Use when the user wants a better look, a restyle, or data shown better."
+description: "Redesigns a page, component, or design system around what its users need: layout, colour, type, charts over text. Use when the user wants a better look, a restyle, or data shown better."
 license: GPL-2.0
 metadata:
-  version: "1.1.0"
+  version: "1.2.0"
   category: build
 ---
 
@@ -11,31 +11,62 @@ metadata:
 
 The result is a screen that people understand faster and like more, that does everything it did before, and that leaves the project's design standard better than it was.
 
-Read `references/visual-contract.md`, the standard. The project's own conventions are the starting point and not the limit: follow them by default, and add a new concept or change a convention when the reader's gain justifies it.
+Read `references/visual-contract.md`, the standard. The project's own conventions are the starting point and not the limit: follow them by default, add a new concept when the reader's gain justifies it, and change a convention when it is justified and the user approves.
 
-1. **Learn the purpose.** From the product, its docs, and the code, write three lines: who opens this, what they decide or do here, and the order in which they need the facts. For a component, list the places that use it. Ask only when the repository cannot tell you.
-2. **Learn the conventions.** Find the tokens, theme, shared components, icon and chart libraries, and any design, brand, or writing guide. Open two or three neighbouring screens, if there are any. Tell apart a rule somebody chose from a habit that was only copied.
-3. **Look at it running.** Take screenshots at a phone and a desktop width, and in each theme the project has, with real data and with the longest, the empty, and the missing value, and in the loading and error states. When the data has no such case, feed it in for the screenshot and do not save it. Keep them for the comparison. With no way to see the screen, say that every judgement comes from source and is unproven.
-4. **Judge it.** List each fact and action on the screen with its present form and the form that suits it (VIS3). Then check the rest of the standard. Give the cause and what it costs the reader, not taste: "the one tank that needs action looks like the other three", not "looks dated".
-5. **Propose.** Take the few changes that matter most, in three groups:
+## Spend effort where it counts
+
+Every rule and every level is covered on every run. What is saved is repeated work, never a check.
+
+- **Read once.** Read the standard in full at the start, then refer to rules by id. Search for names first, open together the files and parts that matter, and skip generated and vendored code. Open a file again only when it has changed or a detail is missing.
+- **Write the context down once.** Keep the persona, the levels, the conventions, and the list of facts as short working notes in the conversation, and work from them in every later step.
+- **Match depth to the request.** For one element, a line each on the product and the page is enough. For a page, go deep on all five levels.
+- **Prove the design in one theme.** Themes share one layout and differ in their colour values, so work in the theme the user named, or the default one. Take screenshots of that theme only, and ask before you apply the design to the rest. If a theme has its own layout or components, say so and treat it as a separate screen.
+- **Keep to about seven screenshots a screen.** Every width, theme, and case is still checked, in text first and in an image where the look matters.
+   - Before, two: real data at a phone and a desktop width, in the chosen theme.
+   - After, up to five: the same two; one that holds the longest, the empty, and the missing value together, in different rows or panels; and one each for loading and error when their look changed.
+   - Add one when a text check finds a fault that has to be seen, or when a fix needs a second look. Say why in a few words.
+   - Capture only the changed part when the rest of the page does not matter, at the lowest resolution that is still easy to read.
+- **Measure in text what text can prove.** Values, contrast, sizes, overflow, focus order, and names come from the page's structure and computed styles, for every case at each width and theme, in one script where possible. Use an image for what only the eye can judge: order, balance, and whether a visual is understood at a glance.
+- **Decide, then build.** Settle the form in the sketch, where a change is cheap. Make related edits together, check them in text as you go, and take the screenshots when the build is complete.
+- **Report by exception.** Give the evidence for each rule with a finding or a change. Name the other rules in one line as checked and met, or as not applicable.
+
+Do not save on the accuracy of values, the check that no fact or action was lost, keyboard and tap access, or the user's approval.
+
+## Steps
+
+1. **Learn the purpose.** From the product, its docs, and the code, write a few lines: the persona who opens this (VIS1), what they decide or do here, the needs they bring (VIS24), and the order in which they need the facts. Make every later judgement as that person: a ward nurse in the middle of a shift and a hospital's finance lead need different words for the same number. Ask only when the repository cannot tell you. Then read the context from the outside in, whatever the size of the request, because a part that is right alone can be wrong where it sits:
+   - **Product:** what it is for, its subject and tone, its main journeys, and how its screens are organised.
+   - **Page:** its job in the journey, where the reader comes from and goes next, and what they must see first.
+   - **Panel or section:** the question it answers, and how it relates to the panels beside it.
+   - **Component:** its job, its variants and states, the data it takes, and every place that uses it.
+   - **Element:** each label, value, icon, and control: what it means, where its value comes from, and what it does.
+2. **Learn the conventions.** Find the tokens, theme, shared components, icon and chart libraries, and any design, brand, or writing guide. Cover every side of the styling: colour, type, spacing, grid and breakpoints, borders, radius and shadow, icons, chart style, motion, states such as hover, focus, and disabled, and how styles are written and overridden in the code. Read two or three neighbouring screens in source, if there are any, and look at the closest one only when the source does not show how it looks. Tell apart a rule somebody chose from a habit that was only copied.
+3. **Look at it running.** Check it at a phone and a desktop width, and in each theme the project has, with real data and with the longest, the empty, and the missing value, and in the loading and error states. Take the screenshots set out above, and check the rest in text. When the data has no such case, feed it in for the check and do not save it. Keep the screenshots for the comparison. With no way to see the screen, say that every judgement comes from source and is unproven.
+4. **Judge it.** Go through the same levels, and fix a problem at the level that causes it: a crowded panel may be a page with the wrong order. When that level is outside the request, report it and offer the fix. List each fact and action on the screen with its present form and the form that suits it (VIS3). Choose each visual, and then its tool, by VIS23. List each explanation too, and decide whether it is removed, shortened, moved, or kept (VIS20). Mark each fact shown more than once (VIS21), and what should condense on a narrow screen (VIS22). Match each need to the part that serves it (VIS24), walk the main task from start to end as the persona (VIS25), and judge the place of each panel, across pages and in the page, and of each element in its panel (VIS26). Then check the rest of the standard. Give the cause and what it costs the reader, not taste: "the one tank that needs action looks like the other three", not "looks dated".
+5. **Explore, then propose.** Before settling, think of two or three directions that differ in their idea and not in their styling: one that opens with the decision, one with what changed, one with a comparison, or one built on a picture that belongs to the subject. Look beyond the present layout, and to how other fields answer the same question. Put each in a line or two of text, judge them by the needs, the truth of the data, and the cost to build, and keep the best, with a good part of another when it fits. Say in one line why the others lost. For one element, one alternative is enough.
+
+   Then take the few changes that matter most, in three groups:
    - **Within the conventions.** Uses the tokens and components that exist, or adds a variant in the same style.
    - **Adds a concept.** A layout, element, or way of showing information the product does not have yet, justified by VIS14.
-   - **Changes a convention.** Gives the four parts of VIS12.
+   - **Changes a convention.** Gives the five points of VIS12, and waits for approval.
 
    Look for both of the last two on purpose, and offer one whenever it would clearly beat the best result inside the rules. If nothing would, say so.
 
-   Show the order and form of the new screen in a sketch with real values. When you are going on to build, send this as a short message and continue without waiting.
+   Show the place, order, and form of each panel and what is in it in a sketch with real values, at a phone and a desktop width when the order differs, and give one line on why each visual has its form. When you are going on to build, send this as a short message and continue with the first two groups without waiting.
 6. **Build it.** Change the token or shared component, not one page's copy of it. Keep the behaviour, the data, and the wording of actions. Start with the change that gives the reader the most.
-7. **Prove it.** Take the same screenshots again and look at them beside the first ones. Fix what is not better, and revert what you cannot fix. Use every action once, check every fact from step 4 is still there, and open the other screens that share what you changed. Run the project's verify command.
+7. **Prove it.** Run the text checks again, take the second set of screenshots, look at them beside the first ones, and after a fix repeat only the ones it affects. Check that each visual answers its question at a glance with the real data, and change its form if it does not. Fix what is not better, and revert what you cannot fix. Use every action once, open everything that was condensed by tap and by keyboard, check every fact from step 4 is still there, read the screen as the persona and confirm they can still decide without the text you cut, and check the other screens that share what you changed, in text first and with a screenshot of any that moved. Run the project's verify command.
+8. **Carry it to the other themes.** Shared layout and components reach every theme as soon as they change, so check the others in text now: contrast, and any colour that is fixed or missing. Until the user answers, a new colour token takes the nearest existing value in each of them, so that nothing is left broken. Show the finished theme, list the colour values each other theme needs, and ask for approval to apply them. After a yes, apply them and run the text checks again. Take a screenshot of another theme only when a check fails in a way that has to be seen, or when the user asks.
 
 ## When to stop and ask
 
 - The user asked for an opinion, an assessment, or suggestions: stop after step 5.
-- The user asked for the change: build the first two groups without waiting. Build a changed convention too when the request allows new conventions, or when it alters no screen outside the request. Otherwise finish the rest, then ask about it in one message.
+- The user asked for the change: build the first two groups without waiting. Then ask about each changed convention, and about making a new concept a standard, in one message with the justification points and what you recommend. A general request for a new look is not approval. A request that names the convention to change is. On a no, the convention stays and the design works inside it.
+- The product has more than one theme: finish one, then ask before setting colour values for the others (step 8).
+- A panel would be better on another page, or two pages would be better merged or split: finish what stays on the screen in the request, then ask, with the need it serves, both pages before and after, and the links that change. Moving things within the screen needs no question.
 - Always ask before adding a dependency, changing the logo or the brand colour's value, or removing a fact or action. Where the brand colour is used is an ordinary convention.
 
-A change in what the screen does, and not how it shows it, is the shape-feature skill. Broken behaviour or wrong values are the audit-frontend skill, except that a wrong label or value inside the part you redraw is corrected and reported, because a new visual must not repeat it.
+A change in what the screen does, and not how it shows it, is the shape-feature skill. When a need cannot be met without one, name the need, suggest the change in a line, and do not build it here. Broken behaviour or wrong values are the audit-frontend skill, except that a wrong label or value inside the part you redraw is corrected and reported, because a new visual must not repeat it.
 
 ## Report
 
-Say what a reader can now see at once that they could not before. Then list what changed, each concept added and why, each convention that changed with its four parts, where both are written down, the screens still to move, the screens and widths you looked at, and what you could not check.
+Say what a reader can now see at once that they could not before. Name the persona you judged for, the needs now served better and those still not met, and any level of the context you could not learn. Then list what changed, the explanations removed or shortened and what shows their content now, the repeats merged, what condenses at which width, each concept added and why, each convention that changed with its five points and approval, where both are written down, each change still waiting for an answer, the themes done and those waiting for approval, the screens still to move, the screens and widths you looked at, and what you could not check.
