@@ -17,6 +17,9 @@ coverage/
 *.tsbuildinfo
 npm-debug.log*
 
+# Logs and the record of make stack-up
+.stack/
+
 # Next.js and the API both load these. .env.example stays.
 .env
 .env.*

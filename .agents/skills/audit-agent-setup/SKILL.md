@@ -1,19 +1,19 @@
 ---
 name: audit-agent-setup
-description: "Audits how a repository is set up for coding agents: AGENTS.md, working rules, skills, hooks, verify command. Use when the user asks to check, shorten, create, or improve agent instructions."
+description: "Audits how a repository is set up for coding agents: AGENTS.md, rules, skills, hooks, verify command, local start. Use when the user asks to check, shorten, create, or improve agent instructions."
 license: GPL-2.0
 metadata:
-  version: "2.3.1"
+  version: "2.4.0"
   category: audit
 ---
 
 # Audit the agent setup
 
-The standard is `references/agent-setup-rules.md`. Read it first. The aim is less text that is all true, not more rules, and the same behaviour in every agent.
+The standard is `references/agent-setup-rules.md`, and `references/local-development.md` for how the project starts on a developer's machine. Read both first. When the user asks about one of them, audit that one only. The aim is less text that is all true, not more rules, and the same behaviour in every agent.
 
 ## Look
 
-Read the root and nested `AGENTS.md`, `CLAUDE.md`, provider folders (`.claude`, `.cursor`, `.codex`, `.gemini`), `.agents/skills`, the hooks, and the CI workflow. Then test what they claim: run each documented command that is safe to run, follow each link, and run the verify command once. Compare project skill names with the user's own skills (`~/.claude/skills`, `~/.agents/skills`).
+Read the root and nested `AGENTS.md`, `CLAUDE.md`, provider folders (`.claude`, `.cursor`, `.codex`, `.gemini`), `.agents/skills`, the hooks, and the CI workflow. Then test what they claim: run each documented command that is safe to run, follow each link, and run the verify command once. Start the project and sign in as an agent would, unless it is already running, and stop only what you started. Compare project skill names with the user's own skills (`~/.claude/skills`, `~/.agents/skills`).
 
 For each line of `AGENTS.md`, ask whether an agent would go wrong without it. If not, propose removing it.
 

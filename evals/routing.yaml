@@ -6,6 +6,7 @@ new-project:
   - start a new app called tidepool, i want a fastapi backend and postgres
   - this repo has only the api, add a next.js web app to it the same way
   - set up encrypted secrets in this repo, right now everybody passes a .env around
+  - this app has no accounts yet, scaffold google sign-in for it
 
 deliver-feature:
   - yes the plan looks good, implement all of it
@@ -121,6 +122,7 @@ audit-agent-setup:
   - are claude and cursor both reading the right instructions in this repo
   - agents keep ignoring our rules, look at how the repo is set up for them
   - i use cursor at home and codex at work, make them act the same in this repo
+  - does this repo start and sign in locally the same way as our standard says, or has it drifted
 
 audit-ai-system:
   - our support bot spends too many tokens and nobody knows if answers got worse, assess it

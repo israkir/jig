@@ -1,6 +1,13 @@
 # {{title}}
 
-Run `make help`.
+```bash
+make install
+make dev
+```
+
+{{run_notes}}
+
+`make help` lists every command. No `.env` file, key, or account is needed.
 
 This repository uses one stack. Install the tools for the parts that are present. A missing tool means those targets cannot run. A different language, framework, or database is an exception recorded in `AGENTS.md`.
 

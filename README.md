@@ -162,7 +162,7 @@ Open a group to see its skills. "Also install" matters only when you [install so
 
 | Skill | What it is for | Also install |
 |-------|----------------|--------------|
-| [`new-project`](.agents/skills/new-project/SKILL.md) | Start an API, web app, or database, or add one to a repository | `audit-agent-setup`, `audit-architecture`, `audit-database`, `audit-security` |
+| [`new-project`](.agents/skills/new-project/SKILL.md) | Start an API, web app, database, or sign-in, or add one to a repository | `audit-agent-setup`, `audit-architecture`, `audit-database`, `audit-security` |
 | [`deliver-feature`](.agents/skills/deliver-feature/SKILL.md) | Take an agreed feature or plan to a tested, working change | `improve-design` |
 | [`fix-bug`](.agents/skills/fix-bug/SKILL.md) | Find the cause of a failure and fix it with a test | `audit-tests` |
 | [`refactor`](.agents/skills/refactor/SKILL.md) | Change the shape of code and not its behaviour | `audit-architecture`, `audit-tests` |
@@ -208,7 +208,7 @@ Open a group to see its skills. "Also install" matters only when you [install so
 
 | Skill | What it is for | Also install |
 |-------|----------------|--------------|
-| [`audit-agent-setup`](.agents/skills/audit-agent-setup/SKILL.md) | `AGENTS.md`, working rules, skills, and hooks, for every agent | |
+| [`audit-agent-setup`](.agents/skills/audit-agent-setup/SKILL.md) | `AGENTS.md`, working rules, skills, hooks, and local start, for every agent | |
 | [`audit-ai-system`](.agents/skills/audit-ai-system/SKILL.md) | Model calls, tools, loop limits, evaluation, and token cost | `audit-security` |
 | [`audit-architecture`](.agents/skills/audit-architecture/SKILL.md) | Boundaries, coupling, races, retries, and where code belongs | `audit-frontend` |
 | [`audit-data`](.agents/skills/audit-data/SKILL.md) | Whether figures are right, complete, and fresh | |

@@ -10,7 +10,9 @@ Surfaces: {{surfaces}}.
 |------|---------|
 | Install | `make install` |
 | Verify everything | `make check` |
-| Run | See the quick start in `make help` |
+| Run | `make dev`, or `make stack-up` and `make stack-down` in the background |
+
+{{run_notes}}
 
 ## Verify
 

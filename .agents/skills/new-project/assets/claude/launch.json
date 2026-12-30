@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "api",
+      "runtimeExecutable": "make",
+      "runtimeArgs": ["be-dev"],
+      "port": {{api_port}}
+    },
+    {
+      "name": "web",
+      "runtimeExecutable": "make",
+      "runtimeArgs": ["fe-dev"],
+      "port": {{web_port}}
+    }
+  ]
+}
