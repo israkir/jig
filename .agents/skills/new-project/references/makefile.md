@@ -1,6 +1,6 @@
 # Makefile
 
-Run targets from the repository root. `make` with no target prints help. `NO_COLOR=1` clears every color.
+Run targets from the repository root. `make` with no target prints help. `NO_COLOR=1` clears every colour.
 
 ## Colors
 
@@ -52,7 +52,7 @@ The container runtime is `docker` when `docker version` succeeds, otherwise `pod
 ## Help order
 
 1. Project title and "available targets".
-2. Combined targets, in title color.
+2. Combined targets, in title colour.
 3. Web group, in `C_SEC_FE`, labeled `Web (apps/web)`.
 4. API group, in `C_SEC_BE`, labeled `API (apps/api)`.
 5. Database group, in `C_SEC_PG`, labeled `Database`.
@@ -70,7 +70,7 @@ When web and API are both absent, delete `install`, `lint`, `test`, and `check` 
 
 ## Secrets
 
-Add this group only when the secrets surface was chosen. Add `C_SEC_KEY := \033[1;31m` next to the other color variables, and clear it in the `NO_COLOR` branch. Add the names to `.PHONY`. Insert the help lines inside `help`, after the Database group and before Quick start. Add `secrets-scan` to `check`. `check` does not decrypt. `secrets-check`, `secrets-edit`, `secrets-view`, and `secrets-run` do. `secrets-view` prints values. An agent does not run it.
+Add this group only when the secrets surface was chosen. Add `C_SEC_KEY := \033[1;31m` next to the other colour variables, and clear it in the `NO_COLOR` branch. Add the names to `.PHONY`. Insert the help lines inside `help`, after the Database group and before Quick start. Add `secrets-scan` to `check`. `check` does not decrypt. `secrets-check`, `secrets-edit`, `secrets-view`, and `secrets-run` do. `secrets-view` prints values. An agent does not run it.
 
 ```makefile
 	@printf '%b\n' "$(C_SEC_KEY)Secrets:$(C_RESET)"

@@ -120,12 +120,12 @@ ChatGPT on the web and Cursor's cloud agents do not read the skills on your mach
 
 ## Skills
 
-"Also install" matters only when you [install some of the skills](#install-only-some-skills): it names the skills whose files this one reads. `deliver-feature` reads none, but hands steps to `shape-feature`, `compare-designs`, `write-tests`, `simplify-change`, `review-change`, and `commit`.
+"Also install" matters only when you [install some of the skills](#install-only-some-skills): it names the skills whose files this one reads. `deliver-feature` also hands steps to `shape-feature`, `compare-designs`, `write-tests`, `simplify-change`, `review-change`, and `commit`.
 
 | | Skill | What it is for | Also install |
 |-|-------|----------------|--------------|
 | Build | [`new-project`](.agents/skills/new-project/SKILL.md) | Start an API, web app, or database, or add one to a repository | `audit-agent-setup`, `audit-architecture`, `audit-database`, `audit-security` |
-|  | [`deliver-feature`](.agents/skills/deliver-feature/SKILL.md) | Take an agreed feature or plan to a tested, working change | |
+|  | [`deliver-feature`](.agents/skills/deliver-feature/SKILL.md) | Take an agreed feature or plan to a tested, working change | `improve-design` |
 |  | [`fix-bug`](.agents/skills/fix-bug/SKILL.md) | Find the cause of a failure and fix it with a test | `audit-tests` |
 |  | [`refactor`](.agents/skills/refactor/SKILL.md) | Change the shape of code and not its behaviour | `audit-architecture`, `audit-tests` |
 |  | [`simplify-change`](.agents/skills/simplify-change/SKILL.md) | Make the change you just wrote shorter and plainer | |
@@ -137,7 +137,7 @@ ChatGPT on the web and Cursor's cloud agents do not read the skills on your mach
 |  | [`improve-design`](.agents/skills/improve-design/SKILL.md) | Improve how a page, component, or design system looks and shows information | `audit-frontend` |
 |  | [`improve-seo`](.agents/skills/improve-seo/SKILL.md) | Set up and improve how search engines and AI answers find a site, and judge the last round | `audit-frontend` |
 |  | [`commit`](.agents/skills/commit/SKILL.md) | Commit, branch, squash, or draft and open a pull request, only when asked | |
-| Decide | [`shape-feature`](.agents/skills/shape-feature/SKILL.md) | Question an idea and cut it to a first slice | |
+| Decide | [`shape-feature`](.agents/skills/shape-feature/SKILL.md) | Question an idea and cut it to a first slice | `improve-design` |
 |  | [`plan-roadmap`](.agents/skills/plan-roadmap/SKILL.md) | Find, number, log, and pick up backlog items, or check the roadmap | `shape-feature` |
 |  | [`compare-designs`](.agents/skills/compare-designs/SKILL.md) | Compare ways to build something and recommend one | `audit-ai-system` |
 | Check work | [`review-change`](.agents/skills/review-change/SKILL.md) | Review a diff, branch, or pull request | `audit-tests` |
@@ -149,7 +149,7 @@ ChatGPT on the web and Cursor's cloud agents do not read the skills on your mach
 |  | [`audit-data`](.agents/skills/audit-data/SKILL.md) | Whether figures are right, complete, and fresh | |
 |  | [`audit-database`](.agents/skills/audit-database/SKILL.md) | Postgres schema, indexes, and migrations | |
 |  | [`audit-dependencies`](.agents/skills/audit-dependencies/SKILL.md) | Outdated, vulnerable, and unused packages | `audit-security`, `new-project` |
-|  | [`audit-features`](.agents/skills/audit-features/SKILL.md) | Whether shipped features do what they claim | |
+|  | [`audit-features`](.agents/skills/audit-features/SKILL.md) | Whether shipped features do what they claim, with right figures, and are easy to use | `improve-design` |
 |  | [`audit-frontend`](.agents/skills/audit-frontend/SKILL.md) | A live page in the browser, accessibility, data fetching, and bundle size | `audit-architecture`, `audit-restful-api`, `audit-security`, `audit-tests` |
 |  | [`audit-integration`](.agents/skills/audit-integration/SKILL.md) | Existing vendor clients and webhooks | |
 |  | [`audit-legal`](.agents/skills/audit-legal/SKILL.md) | What the law and vendor terms allow: licences to operate, financial advice, privacy, data rights, and liability | `audit-dependencies` |

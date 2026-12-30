@@ -145,6 +145,8 @@ audit-dependencies:
   - do we still need all these npm packages? dont change anything yet
 
 audit-features:
+  - make the watchlist feature better, is it complete, correct and easy to use
+  - the search we shipped feels half done, go through it and improve what is there
   - go through all features as a product manager and make what we have solid, nothing new
   - does the app really do everything the readme says
   - we show the same info on three pages, find overlaps in the product
