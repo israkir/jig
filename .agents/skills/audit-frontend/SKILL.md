@@ -3,7 +3,7 @@ name: audit-frontend
 description: "Audits a web front end in browser and source: data against the API, states, layout, accessibility, fetching, bundle size. Use when the user asks to check a page, screen, flow, recent UI work, a11y, or React code. To restyle it, use improve-design."
 license: GPL-2.0
 metadata:
-  version: "1.2.4"
+  version: "1.2.5"
   category: audit
 ---
 
@@ -20,7 +20,7 @@ The project's own design and wording rules win where they differ. A slow page wh
 
 **In the browser.** Start the app the way the project documents, and confirm the server is running the code under audit. Use a documented test account, never the person's own. With no test account or no browser tool, the pages you could not reach are unproven: say so, and do not pass them from source.
 
-For each page, do the main action and one alternate by clicking and typing, with the network log open. Compare what is shown with what the API returned. Check phone and desktop widths, and the console. Read the accessibility tree or the page text for content, and take a screenshot only to judge appearance, in one theme. Check contrast in the other themes from the computed styles. Measure what the user gets, not one element's box: a small button can have a larger hit area in a pseudo-element. Pick data that can break it: the largest, the empty, the newest, and one that failed to load.
+For each page, do the main action and one alternate by clicking and typing, with the network log open. Compare what is shown with what the API returned. Check a phone width, a desktop width, and one between, and the console. Read the accessibility tree or the page text for content, and take a screenshot only to judge appearance, in one theme. Check contrast in the other themes from the computed styles. Measure what the user gets, not one element's box: a small button can have a larger hit area in a pseudo-element. Pick data that can break it: the largest, the empty, the newest, and one that failed to load.
 
 **In source.** List the routes, client components, the fetch module, caches, and stores. Follow one list route and one detail route from the server to the screen. Use both by keyboard only. Build for production locally, then record bundle sizes and measure against the budgets.
 
