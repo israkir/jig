@@ -3,7 +3,7 @@ name: audit-tests
 description: "Audits a test suite for missing guards, tests that cannot fail, mocks of own code, duplicates, and slow runs. Use when the user asks to check, prune, or speed up tests. To add a test, use write-tests."
 license: GPL-2.0
 metadata:
-  version: "2.3.0"
+  version: "2.3.1"
   category: audit
 ---
 

@@ -40,7 +40,8 @@ Cheapest first. Run the lowest tier that can catch the break.
 | T1 offline unit | No network, database, wall clock, or secret | The whole package runs in about 30 s. |
 | T2 database | Needs the project's test database | Marker `db`. Run serially. Never mock the database when database behaviour is the point. |
 | T3 smoke | One browser path per product | Synthetic data only. At most one. |
-| Live | Real provider calls | Marker `live`. Never in the default run. |
+
+No test calls a real outside service. Fake its reply at the network boundary.
 
 ## What each change needs
 
