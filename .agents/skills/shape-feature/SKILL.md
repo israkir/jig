@@ -1,9 +1,9 @@
 ---
 name: shape-feature
-description: "Questions an idea and cuts it to the smallest useful first slice. Use when the user asks whether or what to build, wants an idea or redesign thought through, or a request is vague. To order many items, use plan-roadmap."
+description: "Questions an idea and cuts it to the smallest useful version. Use when the user asks whether or what to build, wants an idea or redesign thought through, or a request is vague. To order many items, use plan-roadmap."
 license: GPL-2.0
 metadata:
-  version: "2.2.3"
+  version: "2.3.0"
   category: plan
 ---
 
@@ -20,9 +20,9 @@ The standard is `references/product-contract.md`. Read it first. A request is a 
 ## <name>
 Recommendation: build | build smaller | not yet | no, because <one sentence>
 Problem: <who, and what they cannot do today>. Evidence: <source>
-First slice: <what ships>. Later: <item: what would bring it back>
+First version: <what ships>. Later: <item: what would bring it back>
 Not included: <list>
-Acceptance: <given, when, then: one line each, specific enough to test>
+Acceptance criteria: <given, when, then: one line each, specific enough to test>
 Success: <what will be observably different, and when to look>
 Cost and risk: <upkeep, data, privacy, money, what it makes harder>
 Questions for you: <only if any, with a suggested answer>

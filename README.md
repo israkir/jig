@@ -188,7 +188,7 @@ Open a group to see its skills. "Also install" matters only when you [install so
 
 | Skill | What it is for | Also install |
 |-------|----------------|--------------|
-| [`shape-feature`](.agents/skills/shape-feature/SKILL.md) | Question an idea and cut it to a first slice | `improve-design` |
+| [`shape-feature`](.agents/skills/shape-feature/SKILL.md) | Question an idea and cut it to a first version | `improve-design` |
 | [`plan-roadmap`](.agents/skills/plan-roadmap/SKILL.md) | Find, number, log, and pick up backlog items, or check the roadmap | `shape-feature` |
 | [`compare-designs`](.agents/skills/compare-designs/SKILL.md) | Compare ways to build something and recommend one | `audit-ai-system` |
 

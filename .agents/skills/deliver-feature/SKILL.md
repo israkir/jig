@@ -3,7 +3,7 @@ name: deliver-feature
 description: "Takes an agreed feature or plan to a tested, working change. Use when the user asks to build or implement a feature or an approved plan. If what to build is unclear, use shape-feature. For a bug, use fix-bug. To put it live, use release-project."
 license: GPL-2.0
 metadata:
-  version: "2.3.1"
+  version: "2.4.0"
   category: build
 ---
 
@@ -22,8 +22,8 @@ High risk means it rewrites or deletes stored data, changes sign-in or permissio
 
 ## Build
 
-1. List the agreed items where the user can see them, and mark each one as it is finished.
-2. Turn each acceptance example into a test with the write-tests skill, before the code it guards.
+1. Run the project's verify command before the first edit, so that a failure that was already there is known and reported. List the agreed items where the user can see them, and mark each one as it is finished.
+2. Turn each acceptance criterion into a test with the write-tests skill, before the code it guards. If a criterion proves wrong or cannot be met, say so and ask. Do not reword it to fit what was built.
 3. Build only what was agreed, in the project's structure and conventions. Extend what exists. For a new screen, or a new part of one, read `../improve-design/references/visual-contract.md` before you lay it out, and settle who reads it, what they need, and the form of each fact. List anything else worth doing at the end and leave it undone.
 4. Keep going until every agreed item is done. Stop early only for a decision that is the user's, or before a risky step they have not approved.
 5. If the work spans repositories, ask before changing one the user did not name, read each one's `AGENTS.md`, keep one change per repository, and note the order they must be released in.

@@ -104,7 +104,13 @@ TODO Doing nothing, the smallest change, and the one chosen, with the reason.
 
 ## Required Changes
 
-TODO The first useful slice, inside this repository's charter. Then what is left out, and why.
+TODO The smallest change that closes the gap, inside this repository's charter. Then what is left
+out, and why.
+
+## Success And Risk
+
+TODO What will be observably different, and the date to look. Then what it costs to keep, and any
+risk to data, privacy, security or money.
 
 ## Acceptance Criteria
 

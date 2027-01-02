@@ -3,7 +3,7 @@ name: compare-designs
 description: "Compares ways to build a large change and recommends one. Use when the user asks how to build something large, to choose between approaches or tools, revamp an architecture, or design an AI system."
 license: GPL-2.0
 metadata:
-  version: "1.0.3"
+  version: "1.0.4"
   category: plan
 ---
 
@@ -28,7 +28,7 @@ Today: <what exists and where>
 
 Recommendation: <option>, accepting <trade-off>.
 Gets harder: <...>. Deferred: <item: what would bring it back>
-First slice: <the smallest step that proves it>
+First step: <the smallest step that proves it>
 Touches: <directories, repositories, stored data>
 Holds as long as: <the test, lint rule, or command that fails when this is broken>
 ```

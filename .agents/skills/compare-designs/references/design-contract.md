@@ -10,7 +10,7 @@ The shape-feature skill decides whether to build. This skill decides how. A requ
 | DSN4 | mandatory | For every option, state benefits, costs, risks, and how hard it is to reverse. A cost the change makes someone else pay (ops, support, a later migration) is named. |
 | DSN5 | mandatory | Choose one option and state why in one sentence that names the trade-off accepted. "Best practice" and "cleaner" are not reasons. |
 | DSN6 | mandatory | Name the consequences: what becomes easier, what becomes harder, and what is deferred. A deferred item names the signal that would revive it. |
-| DSN7 | mandatory | Bound the first implementation slice that proves the decision. Everything else waits. The slice is small enough that a wrong choice can still be reversed. |
+| DSN7 | mandatory | Bound the first step: the smallest implementation that proves the decision. Everything else waits. The step is small enough that a wrong choice can still be reversed. |
 | DSN8 | mandatory | Stop after the comparison and wait for the user to accept, cut, or reject. Application code, schemas, and config wait until then. A plan the user already approved that states the same choice is the acceptance. |
 | DSN9 | mandatory | Hand off by kind after acceptance: a product question to the shape-feature skill, a behaviour-preserving restructure to the refactor skill, a vendor call to the integrate-service skill, a package change to the upgrade-dependencies skill, and new behaviour to the deliver-feature skill. |
 | DSN10 | mandatory | A trivial change skips the comparison: a typo, copy, a one-line fix, or a change whose only option is forced by an already-accepted decision. |
@@ -21,4 +21,4 @@ The shape-feature skill decides whether to build. This skill decides how. A requ
 
 ## Evidence
 
-DSN1: the force line. DSN2: the status-quo paragraph and the files read. DSN3 and DSN4: the options table. DSN5: the choice sentence. DSN6: the consequences. DSN7: the first-slice line. DSN8: the stop before code, and the user's answer. DSN9: the skill named for the next step. DSN10: the one option and what forces it. DSN11: the questions asked and the answers. DSN12: the implementation paths. DSN13: the verification command or test. DSN14: no new file in the diff, the entry in the existing log, or the commit message.
+DSN1: the force line. DSN2: the status-quo paragraph and the files read. DSN3 and DSN4: the options table. DSN5: the choice sentence. DSN6: the consequences. DSN7: the first-step line. DSN8: the stop before code, and the user's answer. DSN9: the skill named for the next step. DSN10: the one option and what forces it. DSN11: the questions asked and the answers. DSN12: the implementation paths. DSN13: the verification command or test. DSN14: no new file in the diff, the entry in the existing log, or the commit message.
