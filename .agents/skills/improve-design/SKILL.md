@@ -3,7 +3,7 @@ name: improve-design
 description: "Redesigns a page, component, or design system so each panel answers its question: charts over text, layout, colour, type. Use when the user wants a better look, a restyle, or clearer data."
 license: GPL-2.0
 metadata:
-  version: "1.4.0"
+  version: "1.5.0"
   category: build
 ---
 
@@ -34,6 +34,7 @@ Every rule and every level is covered on every run. What is saved is repeated wo
    - Add one when a text check finds a fault that has to be seen, or when a fix needs a second look. Say why in a few words.
    - Capture only the changed part when the rest of the page does not matter, at the lowest resolution that is still easy to read.
 - **Measure in text what text can prove.** Values, contrast, sizes, overflow, focus order, and names come from the page's structure and computed styles, for every case at each width and theme, in one script where possible. Use an image for what only the eye can judge: order, balance, and whether a visual is understood at a glance.
+- **Count the running text.** For each panel, count the words in view that stand in sentences, before and after, in one script. The count shows where to look first. It is not a verdict or a target: a script can miss a drawing, and a warning or a legal text stays however long it is. Look at the panel before you judge it.
 - **Decide, then build.** Settle the form in the sketch, where a change is cheap. Make related edits together, check them in text as you go, and take the screenshots when the build is complete.
 - **Report by exception.** Give the evidence for each rule with a finding or a change. Name the other rules in one line as checked and met, or as not applicable. This is for rules, not panels: the report names every panel with its verdict.
 

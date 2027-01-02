@@ -3,7 +3,7 @@ name: deliver-feature
 description: "Takes an agreed feature or plan to a tested, working change. Use when the user asks to build, implement, or ship a feature or an approved plan. If it is unclear what to build, use shape-feature. For a bug, use fix-bug."
 license: GPL-2.0
 metadata:
-  version: "2.2.2"
+  version: "2.3.0"
   category: build
 ---
 
@@ -31,7 +31,7 @@ High risk means it rewrites or deletes stored data, changes sign-in or permissio
 ## Prove it
 
 1. Run the project's verify command.
-2. Use the feature in the running app as its user would, including one empty or failing case. Confirm the running process has the new code.
+2. Use the feature in the running app as its user would, including one empty or failing case. Confirm the running process has the new code. For a new screen, or a new part of one, look at each new panel at a phone and a desktop width and ask where its answer comes from. When it comes from a sentence and a visual, a number, or a table would give it sooner (VIS3, VIS30), build that form now, and move or shorten the explanation by VIS20. Warnings stay in view.
 3. Tidy your own diff with the simplify-change skill, then check it with the review-change skill. For a high-risk change, give the review to a second agent that has not seen your reasoning. Where there is none, reread the diff from the top as if someone else wrote it.
 4. Update the docs the change made untrue.
 
