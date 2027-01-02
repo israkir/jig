@@ -3,7 +3,7 @@ name: audit-production-readiness
 description: "Audits release, rollback, backup, alerts, runbook, limits, and cost. Use when the user asks if a service is ready to ship, can be rolled back or restored, or costs too much. For a live problem, use investigate-production."
 license: GPL-2.0
 metadata:
-  version: "2.3.2"
+  version: "2.3.3"
   category: audit
 ---
 

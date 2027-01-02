@@ -1,9 +1,9 @@
 ---
 name: audit-observability
-description: "Audits logs, error responses, health and readiness checks, request ids, and alerts. Use when the user asks to check or improve logging, error shape, health endpoints, monitoring, or noisy or missing alerts."
+description: "Audits logs, error responses, health checks, request ids, and alerts. Use when the user asks to check or improve logging, error shape, monitoring, or noisy or missing alerts."
 license: GPL-2.0
 metadata:
-  version: "2.3.0"
+  version: "2.3.1"
   category: audit
 ---
 

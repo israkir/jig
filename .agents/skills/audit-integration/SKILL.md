@@ -1,9 +1,9 @@
 ---
 name: audit-integration
-description: "Audits an existing vendor client, SDK use, or webhook handler: pinned version, real responses, idempotency, signatures, timeouts. Use when the user asks to check an existing integration. To add one, use integrate-service."
+description: "Audits an existing vendor client, SDK use, or webhook: version, real responses, idempotency, signatures, timeouts. Use when the user asks to check an integration. To add one, use integrate-service."
 license: GPL-2.0
 metadata:
-  version: "2.3.3"
+  version: "2.3.4"
   category: audit
 ---
 

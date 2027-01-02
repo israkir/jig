@@ -32,7 +32,7 @@
 
 ---
 
-In a workshop, a jig holds the work so every cut lands in the same place. This repository does that for a coding agent: 35 skills that take a request to a verified change, and the engineering standards they check against. [Claude Code](https://claude.com/product/claude-code), [Codex and ChatGPT](https://learn.chatgpt.com/docs), [Cursor](https://cursor.com), and [Antigravity](https://antigravity.google) read the same files and follow the same steps.
+In a workshop, a jig holds the work so every cut lands in the same place. This repository does that for a coding agent: 36 skills that take a request to a verified change, and the engineering standards they check against. [Claude Code](https://claude.com/product/claude-code), [Codex and ChatGPT](https://learn.chatgpt.com/docs), [Cursor](https://cursor.com), and [Antigravity](https://antigravity.google) read the same files and follow the same steps.
 
 <a name="start"></a>
 
@@ -130,6 +130,7 @@ Say what you want, and the agent picks the skill from your words.
 | Improve a screen | *The dashboard is all text, make it look better* | `improve-design` |
 | Check the result | *Another agent finished this plan. Is it really done?* | `verify-delivery` |
 | Save it | *Commit this and open a pull request* | `commit` |
+| Put it live | *Everything is merged, release it* | `release-project` |
 
 To be certain which one runs, name it: `/audit-agent-setup` in Claude Code, Cursor, or Antigravity, `$audit-agent-setup` in Codex, `@audit-agent-setup` in the ChatGPT desktop app.
 
@@ -176,8 +177,9 @@ Open a group to see its skills. "Also install" matters only when you [install so
 | [`improve-design`](.agents/skills/improve-design/SKILL.md) | Redesign a page, component, or design system so each panel answers its reader's question, with visuals over text | `audit-frontend` |
 | [`improve-seo`](.agents/skills/improve-seo/SKILL.md) | Set up and improve how search engines and AI answers find a site, and judge the last round | `audit-frontend` |
 | [`commit`](.agents/skills/commit/SKILL.md) | Commit, branch, squash, or draft and open a pull request, only when asked | |
+| [`release-project`](.agents/skills/release-project/SKILL.md) | Put finished versions live in a safe order, or take them back, only when asked | |
 
-`deliver-feature` also hands steps to `shape-feature`, `compare-designs`, `write-tests`, `simplify-change`, `review-change`, and `commit`.
+`deliver-feature` also hands steps to `shape-feature`, `compare-designs`, `write-tests`, `simplify-change`, `review-change`, `commit`, and `release-project`.
 
 </details>
 

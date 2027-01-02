@@ -30,6 +30,12 @@ commit:
   - squash the last 4 into one
   - write me the pr description for this branch, dont open it
 
+release-project:
+  - everything is merged, put it live
+  - deploy the api and then the web app to production
+  - the new version broke checkout, go back to the one before
+  - which services changed since the last deploy? release those in the right order
+
 refactor:
   - payments.py is 2000 lines, split it up without breaking anything
   - rename Customer to Account everywhere

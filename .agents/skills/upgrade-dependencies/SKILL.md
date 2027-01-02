@@ -1,9 +1,9 @@
 ---
 name: upgrade-dependencies
-description: "Upgrades or adds packages, images, and CI actions to the newest stable releases that work together. Use when the user asks to upgrade, bump, update, or add a dependency. To only list what is outdated, use audit-dependencies."
+description: "Upgrades or adds packages, images, and CI actions at the newest stable releases that work together. Use when the user asks to upgrade, bump, or add a dependency. To list what is outdated, use audit-dependencies."
 license: GPL-2.0
 metadata:
-  version: "2.1.0"
+  version: "2.1.1"
   category: build
 ---
 

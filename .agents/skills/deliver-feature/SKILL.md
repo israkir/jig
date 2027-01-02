@@ -1,9 +1,9 @@
 ---
 name: deliver-feature
-description: "Takes an agreed feature or plan to a tested, working change. Use when the user asks to build, implement, or ship a feature or an approved plan. If it is unclear what to build, use shape-feature. For a bug, use fix-bug."
+description: "Takes an agreed feature or plan to a tested, working change. Use when the user asks to build or implement a feature or an approved plan. If what to build is unclear, use shape-feature. For a bug, use fix-bug. To put it live, use release-project."
 license: GPL-2.0
 metadata:
-  version: "2.3.0"
+  version: "2.3.1"
   category: build
 ---
 
@@ -35,4 +35,4 @@ High risk means it rewrites or deletes stored data, changes sign-in or permissio
 3. Tidy your own diff with the simplify-change skill, then check it with the review-change skill. For a high-risk change, give the review to a second agent that has not seen your reasoning. Where there is none, reread the diff from the top as if someone else wrote it.
 4. Update the docs the change made untrue.
 
-Report what works now, the commands you ran with their results, what you could not check, and what the user must do, such as a restart, a migration, or a backfill. Commit only when asked, with the commit skill.
+Report what works now, the commands you ran with their results, what you could not check, and what the user must do, such as a restart, a migration, or a backfill. Commit only when asked, with the commit skill. Put it live only when asked, with the release-project skill.

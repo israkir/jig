@@ -1,9 +1,9 @@
 ---
 name: free-disk-space
-description: "Frees disk space on a machine: caches, build output, containers, local models, coding agents' data, duplicates. Use when the user asks what fills the disk or to clear these. For unused files in one project, use clean-project."
+description: "Frees disk space: caches, build output, containers, local models, coding agents' data. Use when the user asks what fills the disk or to clear these. For files in one project, use clean-project."
 license: GPL-2.0
 metadata:
-  version: "1.1.0"
+  version: "1.1.1"
   category: build
 ---
 
