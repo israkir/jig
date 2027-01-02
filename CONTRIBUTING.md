@@ -34,6 +34,15 @@ A standard is a file of numbered rules in `references/`. Each rule has an id wit
 
 Cite a file of another skill as `` `../other-skill/references/file.md` ``. Paths are checked.
 
+## Give the evidence
+
+When a change rests on a decision someone could question, add a row to [`docs/evidence.md`](docs/evidence.md): the decision, the reason, and the source.
+
+- Open the source and read it. A search summary or an agent's memory is not a source.
+- Prefer the specification, the vendor's own documentation, or the original author. Claim no more than the page says.
+- Label it documented, reported, practice, or ours. "Ours" is a fair answer. A source that does not quite fit is not.
+- Name no private project.
+
 ## Check it
 
 ```bash

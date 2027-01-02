@@ -25,6 +25,7 @@ People install with `npx skills add israkir/jig`. `bin/jig` is for working on th
 - `.agents/skills/<id>/SKILL.md` is the procedure, `references/` the standard, `assets/` the templates. These are the only copies. `.claude/skills` is not committed here.
 - `bin/jig` is Python 3, standard library only.
 - `evals/routing.yaml` holds the requests each skill should answer.
+- `docs/evidence.md` gives the reason and source behind decisions, for people. Skills do not link to it, because it is not installed with them.
 
 ## How to work
 

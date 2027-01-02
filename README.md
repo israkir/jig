@@ -240,6 +240,8 @@ A skill is a folder in `.agents/skills/`. `SKILL.md` is the procedure, `referenc
 
 **What has been tested.** CI checks the files and the command-line tool. `jig eval` asks a model which skill it would load for more than 120 realistic requests. That shows the right skill is chosen, and not that its result is good. Try a skill on your own project before you rely on it.
 
+**Why it works this way.** [Evidence](docs/evidence.md) gives the reason and the source for each planning, release, and format decision, and says which ones are only our own judgment.
+
 <a name="contributing"></a>
 
 ## Contributing
